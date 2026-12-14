@@ -1,4 +1,4 @@
-class_name QAReplay
+class_name QaReplay
 extends Node
 ## Records the local player's input tick by tick, and plays it back through
 ## the same controller (docs/QA.md §4). A replay is a JSON file:
@@ -11,9 +11,11 @@ extends Node
 ## are the look at the start of the tick, in radians. One row per physics
 ## tick, so a replay is only valid at the tick rate it was recorded at.
 ##
-## Record by playing (tools/qa/play.gd --record), or from a bot (the recorder
+## Record by playing (tools/godot/qa/play.gd --record), or from a bot (the recorder
 ## reads player.input_override when one is set). Replays capture on-foot play;
 ## flight input (M2) is added when the helm lands.
+
+signal finished
 
 enum Mode { RECORD, PLAY }
 
@@ -35,11 +37,9 @@ var _alt_was := false
 var _bot_held := {false: false, true: false}
 var _bot_tap := {false: false, true: false}
 
-signal finished
-
 
 func _init(main_scene: Node = null, as_mode := Mode.RECORD) -> void:
-	name = "QAReplay"
+	name = "QaReplay"
 	mode = as_mode
 	main = main_scene
 	process_physics_priority = -1000  # before the player reads its input
@@ -71,7 +71,7 @@ func save(path: String) -> Error:
 	return OK
 
 
-## A bot tells the recorder about its presses (QABot.pressed / released).
+## A bot tells the recorder about its presses (QaBot.pressed / released).
 func note_press(alt: bool) -> void:
 	_bot_held[alt] = true
 	_bot_tap[alt] = true
@@ -146,12 +146,21 @@ func _sample(player: PlayerController) -> Array:
 	else:
 		flags |= USE if Input.is_action_pressed("interact") else 0
 		flags |= ALT if Input.is_action_pressed("interact_alt") else 0
-	return [snappedf(move.x, 0.001), snappedf(move.y, 0.001), flags,
-		snappedf(player.rotation.y, 0.00001), snappedf(player.get_pitch(), 0.00001)]
+	return [
+		snappedf(move.x, 0.001),
+		snappedf(move.y, 0.001),
+		flags,
+		snappedf(player.rotation.y, 0.00001),
+		snappedf(player.get_pitch(), 0.00001)
+	]
 
 
 func _exit_tree() -> void:
 	if mode == Mode.RECORD and save_path != "":
 		var err := save(save_path)
-		print("QA replay: %d ticks %s %s" % [ticks.size(),
-			"saved to" if err == OK else "NOT saved to", save_path])
+		print(
+			(
+				"QA replay: %d ticks %s %s"
+				% [ticks.size(), "saved to" if err == OK else "NOT saved to", save_path]
+			)
+		)

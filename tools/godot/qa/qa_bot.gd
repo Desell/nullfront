@@ -1,17 +1,21 @@
-class_name QABot
+class_name QaBot
 extends Node
 ## A scripted crew member for QA (docs/QA.md §4). It drives the real player
 ## controller, interactor and (from M2) the helm through the real main scene,
 ## the same way a person does: it walks, looks at a control and presses use.
 ## Nothing is teleported or set directly unless a step says so.
 ##
-## Used by the scenario runner (tools/qa/qa_scenario.gd), the monkey
-## (tools/qa/qa_monkey.gd), input replays and GUT tests. Every action is a
+## Used by the scenario runner (tools/godot/qa/qa_scenario.gd), the monkey
+## (tools/godot/qa/qa_monkey.gd), input replays and GUT tests. Every action is a
 ## coroutine: `await bot.walk_to(0, -8)`. Each returns "" on success or a
 ## short reason on failure, so callers can report what went wrong.
 ##
 ## Hooks that only exist from a later milestone (the helm, M2) are looked up
 ## by name, never by class, so this file still parses before they land.
+
+## Emitted on every press and release, so a recorder can capture taps.
+signal pressed(alt: bool)
+signal released(alt: bool)
 
 const ARRIVE := 0.35
 const WALK_TIMEOUT := 12.0
@@ -23,13 +27,9 @@ var input := PlayerInput.new()
 ## Interactables this bot used, by path relative to main (for coverage).
 var used: Dictionary = {}
 
-## Emitted on every press and release, so a recorder can capture taps.
-signal pressed(alt: bool)
-signal released(alt: bool)
-
 
 func _init(main_scene: Node = null) -> void:
-	name = "QABot"
+	name = "QaBot"
 	if main_scene:
 		attach(main_scene)
 
@@ -47,6 +47,7 @@ func detach() -> void:
 
 # --- time -------------------------------------------------------------------
 
+
 func ticks(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame
@@ -62,13 +63,16 @@ func seconds(duration: float) -> void:
 
 # --- on foot ----------------------------------------------------------------
 
+
 ## Walks in a straight line to (x, z) in ship space, opening any closed hatch
 ## the crosshair lands on. Returns "" or why it gave up.
 ##
 ## unstick: when blocked for a second, strafe sideways for a moment and carry
 ## on (the monkey uses it to get round props). Scenarios leave it off, so a
 ## prop that newly blocks a path fails the scenario instead of being dodged.
-func walk_to(x: float, z: float, timeout := WALK_TIMEOUT, unstick := false, arrive := ARRIVE) -> String:
+func walk_to(
+	x: float, z: float, timeout := WALK_TIMEOUT, unstick := false, arrive := ARRIVE
+) -> String:
 	var target := Vector3(x, 0, z)
 	var elapsed := 0.0
 	var check_at := 1.0
@@ -102,8 +106,17 @@ func walk_to(x: float, z: float, timeout := WALK_TIMEOUT, unstick := false, arri
 		await get_tree().physics_frame
 		elapsed += get_physics_process_delta_time()
 	input.move = Vector2.ZERO
-	return "did not reach (%.2f, %.2f) in %.0f s; stuck at (%.2f, %.2f, %.2f)" % [
-		x, z, timeout, player.global_position.x, player.global_position.y, player.global_position.z]
+	return (
+		"did not reach (%.2f, %.2f) in %.0f s; stuck at (%.2f, %.2f, %.2f)"
+		% [
+			x,
+			z,
+			timeout,
+			player.global_position.x,
+			player.global_position.y,
+			player.global_position.z
+		]
+	)
 
 
 ## Walks to a point anywhere in the ship: through the doorways between
@@ -111,11 +124,17 @@ func walk_to(x: float, z: float, timeout := WALK_TIMEOUT, unstick := false, arri
 ## Props inside a room can still block the last leg; unstick helps there.
 func route_to(point: Vector3, unstick := true, arrive := ARRIVE) -> String:
 	var layout: ShipLayout = main.ship.get_layout()
-	var path := _space_path(layout, _space_near(layout, player.global_position), _space_near(layout, point))
+	var path := _space_path(
+		layout, _space_near(layout, player.global_position), _space_near(layout, point)
+	)
 	for i in path.size() - 1:
 		var door := _doorway(path[i], path[i + 1])
 		var inward := (path[i + 1].center() - path[i].center()).normalized()
-		inward = Vector3(signf(inward.x), 0, 0) if absf(inward.x) > absf(inward.z) else Vector3(0, 0, signf(inward.z))
+		inward = (
+			Vector3(signf(inward.x), 0, 0)
+			if absf(inward.x) > absf(inward.z)
+			else Vector3(0, 0, signf(inward.z))
+		)
 		for p in [door - inward * 0.8, door + inward * 0.8]:
 			var why := await walk_to(p.x, p.z, 10.0, unstick)
 			if why != "":
@@ -128,8 +147,9 @@ func _space_near(layout: ShipLayout, point: Vector3) -> ShipSpace:
 	var best_d := INF
 	for space in layout.spaces:
 		var r := space.rect
-		var d := Vector2(point.x, point.z).distance_to(Vector2(
-			clampf(point.x, r.position.x, r.end.x), clampf(point.z, r.position.y, r.end.y)))
+		var d := Vector2(point.x, point.z).distance_to(
+			Vector2(clampf(point.x, r.position.x, r.end.x), clampf(point.z, r.position.y, r.end.y))
+		)
 		if d < best_d:
 			best_d = d
 			best = space
@@ -144,7 +164,9 @@ func _space_path(layout: ShipLayout, a: ShipSpace, b: ShipSpace) -> Array[ShipSp
 		var space: ShipSpace = queue.pop_front()
 		if space == b:
 			break
-		for side in [ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST]:
+		for side in [
+			ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
+		]:
 			for opening in layout.openings(space, side):
 				var other: ShipSpace = opening["other"]
 				if not came_from.has(other):
@@ -200,6 +222,7 @@ func use(target: Interactable, offset := Vector3.ZERO, hold_seconds := 0.0, alt 
 
 # --- helm (M2) ----------------------------------------------------------------
 
+
 ## The helm, or null before M2.
 func helm() -> Interactable:
 	return main.ship.get("helm") as Interactable
@@ -250,6 +273,7 @@ func leave_helm() -> String:
 
 
 # --- lookup -----------------------------------------------------------------
+
 
 ## Every interactable in the ship, for the monkey and coverage reports.
 func interactables() -> Array[Interactable]:

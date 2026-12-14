@@ -92,7 +92,7 @@ jobs:
       # script error.
       - name: QA bot runs (scenarios + monkey)
         run: |
-          godot --headless --fixed-fps 60 --path . -s res://tools/qa/play.gd -- \
+          godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- \
             --scenarios res://tests/scenarios --tag ci --monkey 90 --seeds 1 \
             --report "$RUNNER_TEMP/reports/qa/report.json"
       - uses: actions/upload-artifact@v4

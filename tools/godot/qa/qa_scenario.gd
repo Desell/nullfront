@@ -1,4 +1,4 @@
-class_name QAScenario
+class_name QaScenario
 extends RefCounted
 ## Runs a scenario file (tests/scenarios/*.json) against a running main
 ## scene and returns a report (docs/QA.md §4). A scenario is a list of steps
@@ -9,29 +9,42 @@ extends RefCounted
 ##    "steps": [
 ##      {"do": "walk_to", "x": 0, "z": -8},
 ##      {"do": "use", "node": "Ship/Engineering/Breaker_lights_galley", "offset": [0, 0.33, 0]},
-##      {"do": "expect", "node": "Ship/PowerGrid", "call": "is_powered", "args": ["lights_galley"], "eq": false},
+##      {"do": "expect", "node": "Ship/PowerGrid", "call": "is_powered",
+##       "args": ["lights_galley"], "eq": false},
 ##      {"do": "wait", "seconds": 1.5}, ...]}
 ##
 ## Steps: walk_to (x, z, timeout), use (node, offset, hold, alt), look (node
 ## or point), wait (seconds), expect (node + call/args or prop, then eq / ne /
 ## gt / lt / approx + tol), expect_all_rooms_visited, take_helm (offset),
 ## fly (thrust, rotate, seconds), leave_helm, replay (file; tick-exact only as
-## the first step, from spawn), teleport (x, z; setup only, not play). Node paths are relative to the main scene. A step
-## may carry "why": a sentence shown in the report.
+## the first step, from spawn), teleport (x, z; setup only, not play). Node
+## paths are relative to the main scene. A step may carry "why": a sentence
+## shown in the report.
 ##
 ## A scenario whose `requires` names a hook the build lacks is skipped, not
 ## failed, so tests for a milestone can be written before it lands.
 
 const KNOWN_HOOKS := {"helm": "has_flight"}
-const STEPS := ["walk_to", "use", "look", "wait", "expect", "expect_all_rooms_visited",
-	"take_helm", "fly", "leave_helm", "replay", "teleport"]
+const STEPS := [
+	"walk_to",
+	"use",
+	"look",
+	"wait",
+	"expect",
+	"expect_all_rooms_visited",
+	"take_helm",
+	"fly",
+	"leave_helm",
+	"replay",
+	"teleport"
+]
 
-var bot: QABot
+var bot: QaBot
 var main: Node
 
 
-func _init(bot_: QABot) -> void:
-	bot = bot_
+func _init(qa_bot: QaBot) -> void:
+	bot = qa_bot
 	main = bot.main
 
 
@@ -72,8 +85,15 @@ func run(scenario: Dictionary) -> Dictionary:
 	for i in steps.size():
 		var step: Dictionary = steps[i]
 		var why: String = await _run_step(step)
-		report["steps"].append({"index": i, "do": step.get("do", "?"),
-			"why": step.get("why", ""), "ok": why == "", "message": why})
+		report["steps"].append(
+			{
+				"index": i,
+				"do": step.get("do", "?"),
+				"why": step.get("why", ""),
+				"ok": why == "",
+				"message": why
+			}
+		)
 		if why != "":
 			report["result"] = "fail"
 			report["message"] = "step %d (%s) failed: %s" % [i, step.get("do", "?"), why]
@@ -82,16 +102,24 @@ func run(scenario: Dictionary) -> Dictionary:
 	return report
 
 
+# One return per step kind keeps the dispatch flat and readable.
+# gdlint: disable=max-returns
 func _run_step(step: Dictionary) -> String:
 	match str(step.get("do", "")):
 		"walk_to":
-			return await bot.walk_to(float(step["x"]), float(step["z"]), float(step.get("timeout", QABot.WALK_TIMEOUT)))
+			return await bot.walk_to(
+				float(step["x"]), float(step["z"]), float(step.get("timeout", QaBot.WALK_TIMEOUT))
+			)
 		"use":
 			var target := main.get_node_or_null(str(step["node"])) as Interactable
 			if target == null:
 				return "no interactable at %s" % step["node"]
-			return await bot.use(target, _vec3(step.get("offset", [0, 0, 0])),
-				float(step.get("hold", 0.0)), bool(step.get("alt", false)))
+			return await bot.use(
+				target,
+				_vec3(step.get("offset", [0, 0, 0])),
+				float(step.get("hold", 0.0)),
+				bool(step.get("alt", false))
+			)
 		"look":
 			if step.has("node"):
 				var node := main.get_node_or_null(str(step["node"])) as Node3D
@@ -116,20 +144,26 @@ func _run_step(step: Dictionary) -> String:
 		"take_helm":
 			return await bot.take_helm(_vec3(step.get("offset", [0, 1.0, 0])))
 		"fly":
-			return await bot.fly(_vec3(step.get("thrust", [0, 0, 0])), _vec3(step.get("rotate", [0, 0, 0])),
-				float(step.get("seconds", 1.0)))
+			return await bot.fly(
+				_vec3(step.get("thrust", [0, 0, 0])),
+				_vec3(step.get("rotate", [0, 0, 0])),
+				float(step.get("seconds", 1.0))
+			)
 		"leave_helm":
 			return await bot.leave_helm()
 		"replay":
 			return await _replay(str(step["file"]))
 		"teleport":
-			bot.player.global_position = Vector3(float(step["x"]), float(step.get("y", 0.05)), float(step["z"]))
+			bot.player.global_position = Vector3(
+				float(step["x"]), float(step.get("y", 0.05)), float(step["z"])
+			)
 			bot.player.velocity = Vector3.ZERO
 			await bot.ticks(2)
 			return ""
 	return "unknown step '%s'" % step.get("do", "")
 
 
+# One return per failed comparison, each with its own message.
 func _expect(step: Dictionary) -> String:
 	var node := main.get_node_or_null(str(step["node"]))
 	if node == null:
@@ -141,8 +175,13 @@ func _expect(step: Dictionary) -> String:
 		if not node.has_method(method):
 			return "%s has no method %s()" % [label, method]
 		var args: Array = step.get("args", [])
-		value = node.callv(method, args.map(func(a: Variant) -> Variant: return StringName(a) if a is String else a))
-		label += ".%s(%s)" % [method, ", ".join(args.map(func(a: Variant) -> String: return str(a)))]
+		value = node.callv(
+			method,
+			args.map(func(a: Variant) -> Variant: return StringName(a) if a is String else a)
+		)
+		label += (
+			".%s(%s)" % [method, ", ".join(args.map(func(a: Variant) -> String: return str(a)))]
+		)
 	else:
 		value = node.get_indexed(NodePath(str(step["prop"])))
 		label += ":%s" % step["prop"]
@@ -154,19 +193,25 @@ func _expect(step: Dictionary) -> String:
 		return "%s is %s, expected > %s" % [label, value, step["gt"]]
 	if step.has("lt") and not float(value) < float(step["lt"]):
 		return "%s is %s, expected < %s" % [label, value, step["lt"]]
-	if step.has("approx") and absf(float(value) - float(step["approx"])) > float(step.get("tol", 0.01)):
+	if (
+		step.has("approx")
+		and absf(float(value) - float(step["approx"])) > float(step.get("tol", 0.01))
+	):
 		return "%s is %s, expected %s ± %s" % [label, value, step["approx"], step.get("tol", 0.01)]
 	return ""
 
 
+# gdlint: enable=max-returns
 func _replay(path: String) -> String:
-	var data := QAReplay.load_file(path)
+	var data := QaReplay.load_file(path)
 	if data.is_empty():
 		return "cannot read replay %s" % path
 	if int(data.get("physics_ticks_per_second", 60)) != Engine.physics_ticks_per_second:
-		return "replay was recorded at %s ticks/s, the game runs at %d" % [
-			data.get("physics_ticks_per_second"), Engine.physics_ticks_per_second]
-	var replay := QAReplay.new(main, QAReplay.Mode.PLAY)
+		return (
+			"replay was recorded at %s ticks/s, the game runs at %d"
+			% [data.get("physics_ticks_per_second"), Engine.physics_ticks_per_second]
+		)
+	var replay := QaReplay.new(main, QaReplay.Mode.PLAY)
 	main.add_child(replay)
 	replay.play(data["ticks"])
 	await replay.finished

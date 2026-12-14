@@ -1,4 +1,4 @@
-class_name QAWatch
+class_name QaWatch
 extends Node
 ## Invariants checked on every physics tick while a bot, monkey or replay
 ## plays (docs/QA.md §4). Each broken invariant is recorded once per kind,
@@ -23,7 +23,7 @@ var _outside_for := 0.0
 
 
 func _init(main_scene: Node = null) -> void:
-	name = "QAWatch"
+	name = "QaWatch"
 	process_physics_priority = 1000  # after the player has moved this tick
 	if main_scene:
 		main = main_scene
@@ -69,8 +69,14 @@ func _flag(kind: String, message: String) -> void:
 		return
 	_kinds[kind] = 1
 	var pos: Vector3 = main.local_player.global_position
-	violations.append({"kind": kind, "message": message, "tick": tick,
-		"position": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)]})
+	violations.append(
+		{
+			"kind": kind,
+			"message": message,
+			"tick": tick,
+			"position": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)]
+		}
+	)
 
 
 ## How many ticks each kind of violation lasted.

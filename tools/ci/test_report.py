@@ -2,7 +2,7 @@
 """Turns test results into one Markdown report (docs/QA.md §6).
 
 Reads GUT's JUnit XML, Python unittest output is not parsed (its log is in
-the CI job), the QA harness report from tools/qa/play.gd, and the scene
+the CI job), the QA harness report from tools/godot/qa/play.gd, and the scene
 profiler reports. Writes Markdown to stdout: CI appends it to the job
 summary and posts it as one PR comment that is updated on every push.
 
@@ -11,6 +11,7 @@ Usage:
       --perf perf-reports [--title "Tests"] [--run-url URL]
 Missing inputs are reported as "not run", never as a pass.
 """
+
 import argparse
 import json
 import pathlib
@@ -43,7 +44,10 @@ def junit_section(path):
             skipped += 1
     passed = tests - failures - skipped
     icon = "✅" if failures == 0 and tests > 0 else "❌"
-    lines = [f"**GUT:** {icon} {passed} passed, {failures} failed, {skipped} skipped/pending ({tests} tests)", ""]
+    lines = [
+        f"**GUT:** {icon} {passed} passed, {failures} failed, {skipped} skipped/pending ({tests} tests)",
+        "",
+    ]
     if failed:
         lines += ["Failed tests:", *failed, ""]
     slow.sort(reverse=True)
@@ -61,15 +65,22 @@ def qa_section(path):
     runs = report.get("runs", [])
     failed = sum(1 for r in runs if r.get("result") == "fail")
     icon = "✅" if failed == 0 and runs else "❌"
-    lines = [f"**QA bot runs:** {icon} {len(runs)} runs, {failed} failed", "",
-             "| Run | Result | Game time | Spaces visited | Controls used | Notes |",
-             "|---|---|---|---|---|---|"]
+    lines = [
+        f"**QA bot runs:** {icon} {len(runs)} runs, {failed} failed",
+        "",
+        "| Run | Result | Game time | Spaces visited | Controls used | Notes |",
+        "|---|---|---|---|---|---|",
+    ]
     for r in runs:
-        result = {"pass": "✅ pass", "fail": "❌ fail", "skip": "⏭ skip"}.get(r.get("result"), r.get("result"))
+        result = {"pass": "✅ pass", "fail": "❌ fail", "skip": "⏭ skip"}.get(
+            r.get("result"), r.get("result")
+        )
         seconds = r.get("ticks", 0) / 60.0
         note = (r.get("message") or "").replace("|", "\\|")[:160]
-        lines.append(f"| {r.get('name')} | {result} | {seconds:.0f} s | {len(r.get('rooms_visited', []))} "
-                     f"| {len(r.get('interactables_used', []))} | {note} |")
+        lines.append(
+            f"| {r.get('name')} | {result} | {seconds:.0f} s | {len(r.get('rooms_visited', []))} "
+            f"| {len(r.get('interactables_used', []))} | {note} |"
+        )
     lines.append("")
     return lines, failed == 0 and bool(runs)
 
@@ -79,8 +90,12 @@ def perf_section(folder):
     files = sorted(p.glob("*.json")) if p and p.is_dir() else []
     if not files:
         return ["**Scene profiling:** not run (no reports).", ""], True
-    lines = ["**Scene profiling** (render counters, software GPU):", "",
-             "| Scene | Draw calls | Primitives | Objects | Within budget |", "|---|---|---|---|---|"]
+    lines = [
+        "**Scene profiling** (render counters, software GPU):",
+        "",
+        "| Scene | Draw calls | Primitives | Objects | Within budget |",
+        "|---|---|---|---|---|",
+    ]
     ok = True
     for f in files:
         try:
@@ -90,8 +105,10 @@ def perf_section(folder):
         peaks = data.get("peaks", {})
         within = not data.get("problems")
         ok = ok and within
-        lines.append(f"| {data.get('scene', f.stem)} | {peaks.get('draw_calls', 0):.0f} | {peaks.get('primitives', 0):.0f} "
-                     f"| {peaks.get('objects', 0):.0f} | {'✅' if within else '❌ ' + '; '.join(data['problems'])} |")
+        lines.append(
+            f"| {data.get('scene', f.stem)} | {peaks.get('draw_calls', 0):.0f} | {peaks.get('primitives', 0):.0f} "
+            f"| {peaks.get('objects', 0):.0f} | {'✅' if within else '❌ ' + '; '.join(data['problems'])} |"
+        )
     lines.append("")
     return lines, ok
 
@@ -110,8 +127,11 @@ def main():
         out += lines
         all_ok = all_ok and ok
     if args.run_url:
-        out += [f"Logs and artifacts: [{args.run_url.rsplit('/', 1)[-1]}]({args.run_url}). "
-                "Bot reports are in the `qa-reports` artifact.", ""]
+        out += [
+            f"Logs and artifacts: [{args.run_url.rsplit('/', 1)[-1]}]({args.run_url}). "
+            "Bot reports are in the `qa-reports` artifact.",
+            "",
+        ]
     sys.stdout.write("\n".join(out) + "\n")
 
 

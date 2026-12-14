@@ -76,7 +76,7 @@ jobs:
         id: qa
         continue-on-error: true
         run: |
-          godot --headless --fixed-fps 60 --path . -s res://tools/qa/play.gd -- \
+          godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- \
             --scenarios res://tests/scenarios --monkey "$MONKEY_SECONDS" \
             --seeds "1,2,${{ github.run_number }}" \
             --report "$REPORTS/qa/report.json"

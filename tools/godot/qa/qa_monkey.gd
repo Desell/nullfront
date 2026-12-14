@@ -1,22 +1,22 @@
-class_name QAMonkey
+class_name QaMonkey
 extends RefCounted
 ## Seeded random play ("monkey testing", docs/QA.md §4). It mashes the real
 ## controls: walks, sprints, crouches and jumps in random directions, looks
 ## around, taps and holds use and alt on whatever is under the crosshair,
-## and now and then walks to a random interactable. QAWatch checks the
-## invariants every tick; QAErrorLog catches script errors. The same seed
+## and now and then walks to a random interactable. QaWatch checks the
+## invariants every tick; QaErrorLog catches script errors. The same seed
 ## gives the same run on the same build, so a seed is a repro.
 ##
 ## From M2, when the build has a helm, some rounds take the helm and fly with
 ## random stick input, then leave it.
 
-var bot: QABot
+var bot: QaBot
 var rng := RandomNumberGenerator.new()
 var actions: Dictionary = {}  # action name -> count, for the report
 
 
-func _init(bot_: QABot, seed_value: int) -> void:
-	bot = bot_
+func _init(qa_bot: QaBot, seed_value: int) -> void:
+	bot = qa_bot
 	rng.seed = seed_value
 
 
@@ -83,8 +83,12 @@ func _fly_round() -> void:
 	if await bot.take_helm() != "":
 		return
 	for i in rng.randi_range(1, 4):
-		var thrust := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
-		var rotate := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
+		var thrust := Vector3(
+			rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)
+		)
+		var rotate := Vector3(
+			rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)
+		)
 		await bot.fly(thrust, rotate, rng.randf_range(0.5, 3.0))
 	await bot.leave_helm()
 

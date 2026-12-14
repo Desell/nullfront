@@ -4,12 +4,12 @@ extends SceneTree
 ## any run failed (a broken invariant or a script error fails a run).
 ##
 ##   # every scenario in a folder (or one file), then a 120 s monkey run:
-##   godot --headless --fixed-fps 60 --path . -s res://tools/qa/play.gd -- \
+##   godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- \
 ##       --scenarios res://tests/scenarios --monkey 120 --seeds 1,2,3 \
 ##       --report /tmp/qa/report.json
 ##
 ##   # record your own play (in a window), then replay it as a scenario step:
-##   godot --path . -s res://tools/qa/play.gd -- --record /tmp/my_run.json
+##   godot --path . -s res://tools/godot/qa/play.gd -- --record /tmp/my_run.json
 ##
 ## Options: --scenarios PATH (file or folder, repeatable), --tag TAG (only
 ## scenarios listing that tag), --monkey SECONDS, --seeds N,N,..,
@@ -22,8 +22,15 @@ extends SceneTree
 
 const MAIN_SCENE := "res://scenes/main.tscn"
 
-var _args := {"scenarios": [], "tag": "", "monkey": 0.0, "seeds": [1], "time_scale": 1.0,
-	"report": "", "record": ""}
+var _args := {
+	"scenarios": [],
+	"tag": "",
+	"monkey": 0.0,
+	"seeds": [1],
+	"time_scale": 1.0,
+	"report": "",
+	"record": ""
+}
 
 
 func _initialize() -> void:
@@ -59,31 +66,64 @@ func _main() -> void:
 	Engine.time_scale = _args["time_scale"]
 	var runs: Array = []
 	for path in _scenario_files():
-		var scenario := QAScenario.load_file(path)
+		var scenario := QaScenario.load_file(path)
 		if scenario.is_empty():
-			runs.append({"kind": "scenario", "name": path, "path": path, "result": "fail",
-				"message": "not a valid scenario file"})
+			runs.append(
+				{
+					"kind": "scenario",
+					"name": path,
+					"path": path,
+					"result": "fail",
+					"message": "not a valid scenario file"
+				}
+			)
 			continue
 		if _args["tag"] != "" and not (scenario.get("tags", []) as Array).has(_args["tag"]):
 			continue
-		runs.append(await _session(func(bot: QABot) -> Dictionary:
-			var report: Dictionary = await QAScenario.new(bot).run(scenario)
-			report["kind"] = "scenario"
-			return report))
+		runs.append(
+			await _session(
+				func(bot: QaBot) -> Dictionary:
+					var report: Dictionary = await QaScenario.new(bot).run(scenario)
+					report["kind"] = "scenario"
+					return report
+			)
+		)
 	if _args["monkey"] > 0.0:
 		for seed_value in _args["seeds"]:
-			runs.append(await _session(func(bot: QABot) -> Dictionary:
-				var monkey := QAMonkey.new(bot, seed_value)
-				await monkey.run(_args["monkey"])
-				return {"kind": "monkey", "name": "monkey seed %d" % seed_value, "seed": seed_value,
-					"seconds": _args["monkey"], "result": "pass", "actions": monkey.actions,
-					"message": ""}))
+			runs.append(
+				await _session(
+					func(bot: QaBot) -> Dictionary:
+						var monkey := QaMonkey.new(bot, seed_value)
+						await monkey.run(_args["monkey"])
+						return {
+							"kind": "monkey",
+							"name": "monkey seed %d" % seed_value,
+							"seed": seed_value,
+							"seconds": _args["monkey"],
+							"result": "pass",
+							"actions": monkey.actions,
+							"message": ""
+						}
+				)
+			)
 	var failed := runs.filter(func(r: Dictionary) -> bool: return r["result"] == "fail").size()
-	var report := {"godot": Engine.get_version_info()["string"], "time_scale": Engine.time_scale,
-		"runs": runs, "failed": failed}
+	var report := {
+		"godot": Engine.get_version_info()["string"],
+		"time_scale": Engine.time_scale,
+		"runs": runs,
+		"failed": failed
+	}
 	for run in runs:
-		print("QA %s  %s%s" % [str(run["result"]).to_upper(), run["name"],
-			"  (%s)" % run["message"] if run["message"] != "" else ""])
+		print(
+			(
+				"QA %s  %s%s"
+				% [
+					str(run["result"]).to_upper(),
+					run["name"],
+					"  (%s)" % run["message"] if run["message"] != "" else ""
+				]
+			)
+		)
 	print("QA summary: %d runs, %d failed" % [runs.size(), failed])
 	if _args["report"] != "":
 		DirAccess.make_dir_recursive_absolute(_args["report"].get_base_dir())
@@ -97,10 +137,10 @@ func _main() -> void:
 func _session(body: Callable) -> Dictionary:
 	var main: Node = load(MAIN_SCENE).instantiate()
 	root.add_child(main)
-	var errors := QAErrorLog.new()
+	var errors := QaErrorLog.new()
 	errors.start()
-	var watch := QAWatch.new(main)
-	var bot := QABot.new(main)
+	var watch := QaWatch.new(main)
+	var bot := QaBot.new(main)
 	main.add_child(watch)
 	main.add_child(bot)
 	await bot.ticks(5)
@@ -114,11 +154,22 @@ func _session(body: Callable) -> Dictionary:
 	report["errors"] = errors.take_errors()
 	report["interactables_used"] = bot.used.keys()
 	var end: Vector3 = bot.player.global_position
-	report["end_position"] = [snappedf(end.x, 0.001), snappedf(end.y, 0.001), snappedf(end.z, 0.001)]
-	report["rooms_visited"] = bot.player.visited_spaces.map(func(s: StringName) -> String: return str(s))
-	if report["result"] != "skip" and (not watch.violations.is_empty() or not report["errors"].is_empty()):
+	report["end_position"] = [
+		snappedf(end.x, 0.001), snappedf(end.y, 0.001), snappedf(end.z, 0.001)
+	]
+	report["rooms_visited"] = bot.player.visited_spaces.map(
+		func(s: StringName) -> String: return str(s)
+	)
+	if (
+		report["result"] != "skip"
+		and (not watch.violations.is_empty() or not report["errors"].is_empty())
+	):
 		report["result"] = "fail"
-		var first: String = watch.violations[0]["message"] if not watch.violations.is_empty() else report["errors"][0]
+		var first: String = (
+			watch.violations[0]["message"]
+			if not watch.violations.is_empty()
+			else report["errors"][0]
+		)
 		report["message"] = (report["message"] + "; " if report["message"] != "" else "") + first
 	main.queue_free()
 	await process_frame
@@ -148,7 +199,7 @@ func _record(path: String) -> void:
 	# 5 ticks), so a replay step at the start of a scenario lines up exactly.
 	for i in 5:
 		await physics_frame
-	var recorder := QAReplay.new(main, QAReplay.Mode.RECORD)
+	var recorder := QaReplay.new(main, QaReplay.Mode.RECORD)
 	recorder.save_path = path
 	main.add_child(recorder)
 	print("QA recording to %s: play, then quit with F10 or close the window." % path)

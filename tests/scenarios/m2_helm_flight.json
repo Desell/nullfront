@@ -2,7 +2,7 @@
   "name": "m2_helm_flight",
   "milestone": "M2",
   "tags": ["ci", "smoke"],
-  "why": "M2 helm, written before M2 merged (skipped on builds without a helm): walk to the bridge, take the helm, burn, turn, leave, walk away. The interior must not move (QAWatch).",
+  "why": "M2 helm, written before M2 merged (skipped on builds without a helm): walk to the bridge, take the helm, burn, turn, leave, walk away. The interior must not move (QaWatch).",
   "requires": ["helm"],
   "steps": [
     {"do": "walk_to", "x": 0, "z": -8},

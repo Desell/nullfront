@@ -6,6 +6,7 @@ Markdown summary; exit code is always 0 (the GUT step itself fails the job).
 
 Usage: tools/ci/flaky_tests.py run1.xml run2.xml ...
 """
+
 import sys
 import xml.etree.ElementTree as ET
 
@@ -32,8 +33,10 @@ def main(paths):
     names = sorted(set().union(*runs))
     flaky = [n for n in names if len({r.get(n, "missing") for r in runs}) > 1]
     always = [n for n in names if all(r.get(n) == "fail" for r in runs)]
-    print(f"**Flake hunt:** {len(runs)} runs of {len(names)} tests; "
-          f"{len(flaky)} flaky, {len(always)} failing every run.\n")
+    print(
+        f"**Flake hunt:** {len(runs)} runs of {len(names)} tests; "
+        f"{len(flaky)} flaky, {len(always)} failing every run.\n"
+    )
     for n in flaky:
         print(f"- flaky: `{n}` ({', '.join(r.get(n, 'missing') for r in runs)})")
     for n in always:
