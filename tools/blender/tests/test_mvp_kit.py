@@ -1,6 +1,6 @@
 """Tests for the MVP ship kit builder (tools/blender/make_mvp_kit.py).
 
-    python -m unittest discover -s tools/blender/tests
+python -m unittest discover -s tools/blender/tests
 """
 
 from __future__ import annotations
@@ -102,7 +102,9 @@ class MvpKitTest(unittest.TestCase):
                 self.assertGreater(walk_area, 1.0)
                 for p in root.data.polygons:
                     if p.normal.z > 0.999 and 0.0081 < p.center.z < 0.5:
-                        self.fail(f"{name}: an upward face at z = {p.center.z:.3f} would trip the player")
+                        self.fail(
+                            f"{name}: an upward face at z = {p.center.z:.3f} would trip the player"
+                        )
 
     def test_corridor_walking_clearance(self) -> None:
         """Nothing inside the documented 1.58 x 2.5 m walking clearance."""
@@ -127,7 +129,10 @@ class MvpKitTest(unittest.TestCase):
         for v in door.data.vertices:
             inside_x = -half_w + 1e-4 < v.co.x < half_w - 1e-4
             if inside_x and abs(v.co.y) < 0.06:
-                self.assertTrue(v.co.z <= 0.02 + 1e-4 or v.co.z >= make_mvp_kit.DOOR_HEIGHT_M - 1e-4, tuple(v.co))
+                self.assertTrue(
+                    v.co.z <= 0.02 + 1e-4 or v.co.z >= make_mvp_kit.DOOR_HEIGHT_M - 1e-4,
+                    tuple(v.co),
+                )
 
     def test_moving_parts_are_children_with_unit_scale(self) -> None:
         for name, children in EXPECTED_CHILDREN.items():
@@ -152,13 +157,19 @@ class MvpKitTest(unittest.TestCase):
     def test_build_and_export_writes_blend_and_glbs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            old_src, old_out = nullfront_export.BLENDER_SOURCE_ROOT, nullfront_export.MODEL_EXPORT_ROOT
+            old_src, old_out = (
+                nullfront_export.BLENDER_SOURCE_ROOT,
+                nullfront_export.MODEL_EXPORT_ROOT,
+            )
             nullfront_export.BLENDER_SOURCE_ROOT = tmp / "art"
             nullfront_export.MODEL_EXPORT_ROOT = tmp / "models"
             try:
                 paths = make_mvp_kit.build_and_export("ship/ship_kit.blend")
             finally:
-                nullfront_export.BLENDER_SOURCE_ROOT, nullfront_export.MODEL_EXPORT_ROOT = old_src, old_out
+                nullfront_export.BLENDER_SOURCE_ROOT, nullfront_export.MODEL_EXPORT_ROOT = (
+                    old_src,
+                    old_out,
+                )
             self.assertTrue((tmp / "art" / "ship" / "ship_kit.blend").is_file())
             self.assertEqual(
                 sorted(p.name for p in paths),
