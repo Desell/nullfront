@@ -36,8 +36,8 @@ Taken from the independent reviews of PRs #3 to #7 and from PR #11.
 | 5 | **Multiplayer (headless)** | Co-op: server authority, late join gets current state, no desync under latency and loss, disconnects handled | Now: GUT calling server entry points with peer ids (`CODING_STANDARDS.md` §8). ST2/M7: host + 3 headless client processes over ENet with bots, Linux `tc netem` on loopback for 150 ms RTT and 2 % loss in CI | `tests/net/` (ST2) |
 | 6 | **Save and load** | Persistence survives: round trip, versioned format with migration, committed old saves still load, interrupted writes don't corrupt | GUT with fixture saves | `tests/fixtures/saves/` (M10; earlier if anything persists) |
 | 7 | **UI and input** | Every action on keyboard/mouse and gamepad; prompts from bindings; menus and console focus reachable by gamepad only; UX checklist items that can be automated | GUT, `Input.parse_input_event` (`test_gamepad_paths.gd`), the UX review checklist in `docs/WORKFLOW.md` | `tests/unit/` |
-| 8 | **Content validation** | Assets and data are valid: naming, scale, palette, budgets, every data resource and scene loads, scenarios are well-formed | Blender tests, `check_budgets.gd`, `test_content_integrity.gd`, `test_qa_harness.gd` | `tools/blender/tests/`, `tests/unit/` |
-| 9 | **Performance regression** | Budgets hold: static budgets per asset and scene, render counters per frame, flight-step cost | `check_budgets.gd`, `profile_scene.gd`, `bench_flight.gd` (`docs/PERFORMANCE.md` §6) | `tools/perf/budgets.json` |
+| 8 | **Content validation** | Assets and data are valid: naming, scale, palette, budgets, every data resource and scene loads, ids are set and unique per type, scenarios are well-formed | Blender tests, `check_budgets.gd`, `test_content_integrity.gd`, `test_qa_harness.gd` | `tools/blender/tests/`, `tests/unit/` |
+| 9 | **Performance regression** | Budgets hold: static budgets per asset and scene, render counters per frame, flight-step cost | `check_budgets.gd`, `profile_scene.gd` (`docs/PERFORMANCE.md` §6); `bench_flight.gd` from PR #11 | `tools/perf/budgets.json` |
 | 10 | **Build smoke** | The exported game boots without errors | Export + boot (nightly) | `.github/workflows/nightly.yml` |
 | 11 | **Human playtest** | Feel, readability, tension, motion comfort, real-GPU frame time | People (Michael, testers) with a script (§8.2) | Playtest notes as issues |
 
@@ -58,8 +58,8 @@ percentage says little about a game. Coverage is behaviour-based instead:
 | | Every PR (CI, ~minutes) | Nightly (`nightly.yml`) | By hand |
 |---|---|---|---|
 | GUT unit, scene, determinism, input, content tests | ✅ full suite | ✅ three times (flake hunt) | while iterating: only what changed |
-| Blender pipeline tests, LFS, palette drift | ✅ | — (PR CI covers them) | when assets change |
-| Bot scenarios | ✅ those tagged `ci` | ✅ all | `tools/godot/qa/play.gd` |
+| Blender pipeline tests, LFS, palette drift, CI tool tests (`tools/ci/tests/`) | ✅ | — (PR CI covers them) | when assets or tools change |
+| Bot scenarios | ✅ those tagged `ci`, `--fail-on-skip` | ✅ all, `--fail-on-skip` | `tools/godot/qa/play.gd` |
 | Monkey | ✅ 90 s, seed 1 | ✅ 600 s × seeds 1, 2 and a new seed each night | any seed to reproduce |
 | Static budgets, render counters | ✅ | ✅ longer profiling (600 frames) | reviewer on affected scenes |
 | Real-GPU frame time | — | — | min-spec PC at stress tests and milestone ends (`docs/PERFORMANCE.md`) |
@@ -68,8 +68,9 @@ percentage says little about a game. Coverage is behaviour-based instead:
 | Export | ✅ builds | ✅ builds **and boots** Linux | Windows boot by a person at milestone ends |
 | Human playtest | — | — | each milestone end (§10) and the vertical slice |
 
-A PR is never blocked on nightly. When nightly fails it opens or updates one
-issue labelled `nightly`; the QA lead triages it the next day (§7).
+A PR is never blocked on nightly. A nightly failure shows in the Actions tab
+and GitHub's failure email (`docs/REPO.md` §3); the QA lead files it as a bug
+the next day (§7).
 
 ---
 
@@ -84,9 +85,9 @@ It never sets game state directly unless a step says so.
 | `QaScenario` (`qa_scenario.gd`) | Plays a scenario file step by step (format in the file header): `walk_to`, `use`, `look`, `wait`, `expect` (call a method or read a property, compare with `eq`/`ne`/`gt`/`lt`/`approx`), `expect_all_rooms_visited`, the helm steps, `replay`, `teleport` (setup only). A scenario whose `requires` names a hook the build lacks is **skipped**, so tests for a milestone can be written before it lands. |
 | `QaMonkey` (`qa_monkey.gd`) | Seeded random play: mashes movement, sprint, crouch, jump and look, taps and holds use/alt, walks to random controls and uses them, flies random rounds at the helm. Same seed, same run on the same build, so the seed is the repro. |
 | `QaWatch` (`qa_watch.gd`) | Invariants every physics tick: the interior never moves (GDD §3), positions stay finite, the player stays inside the ship's spaces and above the deck. |
-| `QaErrorLog` (`qa_error_log.gd`) | Catches every engine and script error during a run; any error fails the run. |
+| `QaErrorLog` (`qa_error_log.gd`) | Catches every engine and script error from before the main scene loads until after it is freed, so errors in any `_ready()` and on teardown count; any error fails the run. |
 | `QaReplay` (`qa_replay.gd`) | Records a person's (or a bot's) input tick by tick and plays it back through the same controller. Replays are tick-exact from spawn on the same build. |
-| `play.gd` | The command-line runner: fresh main scene per run, JSON report, exit 1 on any failure. |
+| `play.gd` | The command-line runner: fresh main scene per run, JSON report, exit 1 on any failure. **Nothing selected is a failure**: a `--scenarios` path with no scenario files, a `--tag` that matches none, or no runs at all. Invalid scenarios (unknown step or hook, no steps) fail instead of skipping. A watchdog ends a hung run with exit 3. Its own exit codes are tested in `test_qa_play_cli.gd`. |
 
 ```sh
 # every scenario plus a 2-minute monkey run, headless, as fast as the CPU allows
@@ -97,6 +98,14 @@ godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- --mo
 # record your own play in a window (quit with F10), then add a {"do": "replay"} step
 godot --path . -s res://tools/godot/qa/play.gd -- --record tests/replays/my_bug.json
 ```
+
+**Skips.** A scenario skips when the build lacks a hook it `requires`. With
+`--fail-on-skip` (CI and nightly) a skip **fails**, unless the scenario sets
+`"may_skip": true` with a `may_skip_why`. Only a scenario written ahead of
+its milestone may set it, and **the PR that lands the hook deletes the
+flag** (for `m2_helm_flight.json`, PR #11). From then on, renaming the hook
+fails CI instead of turning the scenario into a silent skip. Allowed skips
+still show as ⚠️ in the test report.
 
 `--fixed-fps 60` makes Godot step exactly 1/60 s per frame without waiting
 for the clock, so runs are fast and use the real physics step.
@@ -113,24 +122,34 @@ not through the bot, which feeds `PlayerInput` directly.
 
 ## 5. Nightly
 
-`.github/workflows/nightly.yml`, 03:17 UTC daily and on demand: GUT three
-times (flaky tests are listed), every scenario, monkey runs (600 game
-seconds × 3 seeds, one seed new each night), scene profiling with 600
-frames, and a Linux export that is booted headless. Reports are in the
-`nightly-qa-reports` artifact for 30 days. Any failure opens or comments on
-the one open issue labelled `nightly`.
+The `qa` job in `.github/workflows/nightly.yml` (the repo's one nightly
+workflow, 03:41 UTC and on demand; `docs/REPO.md` §3): GUT three times
+(flaky tests are listed), every scenario with `--fail-on-skip`, monkey runs
+(600 game seconds × 3 seeds, one seed new each night), scene profiling with
+600 frames, and a Linux export that is booted headless. It only reads the
+repo. Reports are in the `nightly-qa-reports` artifact for 30 days; a
+failure shows in the Actions tab and GitHub's email, and the QA lead files
+the bug (§7.2).
 
 ---
 
 ## 6. Test reports in PRs
 
 CI writes GUT results as JUnit, the bot runs as JSON and the profiler as
-JSON, and `tools/ci/test_report.py` turns them into one Markdown report. It
-goes into the job summary and into **one PR comment** that each push updates
-(marker `<!-- nullfront-test-report -->`): GUT pass/fail with failed tests
-and the slowest three, every bot run with game time, spaces visited and
-controls used, and the render counters per profiled scene. Anything that did
-not run says "not run", never "pass". PRs from forks get the summary only.
+JSON, and `tools/ci/test_report.py` turns them into one Markdown report in
+the Godot job's summary: a verdict line (failing / incomplete / passed), GUT
+pass/fail with failed tests and the slowest three, every bot run with game
+time, spaces visited and controls used (allowed skips marked ⚠️), and the
+render counters per profiled scene. Anything that did not run says "not
+run", never "pass"; a truncated or unreadable results file is reported as a
+failure.
+
+The separate `test-report` job posts it as **one PR comment** that each push
+updates (marker `<!-- nullfront-test-report -->`), titled with the PR's head
+commit. It holds the only write token (`pull-requests: write`, listed in
+`docs/REPO.md` §3) and never runs PR code. When the path filter skips the
+Godot job (a docs-only push), it marks the old comment **stale** instead.
+PRs from forks get the job summary only.
 
 ---
 
@@ -149,8 +168,8 @@ Same three levels as review findings (`docs/WORKFLOW.md`) and the bug form
 
 ### 7.2 Triage
 
-1. Every bug is a GitHub issue (`type:bug`), from the bug form. A bot or nightly finding includes the **repro**: scenario name, monkey seed or replay file, commit, and the report excerpt (violation, error line, position).
-2. The QA lead triages new bugs daily: confirms the repro (or labels it `needs-repro`), sets severity and area, links the milestone, and closes duplicates.
+1. Every bug is a GitHub issue (`type:bug` plus an `area:*` label, `docs/PROCESS.md` §4.1), from the bug form. A bot or nightly finding includes the **repro**: scenario name, monkey seed or replay file, commit, and the report excerpt (violation, error line, position). Nightly failures are filed by the QA lead with `type:bug` and `area:tooling` (or the area that broke).
+2. The QA lead triages new bugs daily: confirms the repro (or labels it `status:needs-repro`), sets severity and area, links the milestone, and closes duplicates.
 3. Severity is about player impact and trust, not effort. When unsure between two levels, pick the higher and say why.
 4. A bug in an open PR is a review finding on that PR, not an issue.
 
@@ -223,7 +242,8 @@ The one checklist for tests. `docs/WORKFLOW.md` links here; don't copy it.
 - [ ] A new check, gate or tool has a test that makes it **fail** on bad input, not only pass on good.
 - [ ] A new player-facing control or flow is covered by a scenario step or GUT test through the real scene, and works with a gamepad (layer 7).
 - [ ] If the change touches a milestone's "done when", its scenario or test still passes, or is updated with the reason.
-- [ ] New data (`Resource`) types load in `test_content_integrity.gd`'s scan, and their rules have boundary tests.
+- [ ] New data (`Resource`) types load in `test_content_integrity.gd`'s scan (which also checks that ids are set and unique), and their rules have boundary tests.
+- [ ] A scenario written ahead of its hook sets `may_skip`; the PR that lands the hook deletes it.
 - [ ] Randomness is seeded; no `wait_seconds()` where a frame count works; no test depends on another's order.
 - [ ] Server-side rules are tested through the server entry point with a peer id, including a refused request.
 - [ ] CI is green, including the bot runs; the test report comment shows no "not run" for something the PR touched.
@@ -257,14 +277,14 @@ The one checklist for tests. `docs/WORKFLOW.md` links here; don't copy it.
 | **ST1** Landing Zone scale | Same seed → same zone (hash); chunk streaming never blocks the main thread; scripted path within budgets | 3, 9 | ○ |
 | **ST2** 4-player network | Host + 3 bot clients, 150 ms RTT, 2 % loss, 10 min: per-peer kbps within budget, state hashes equal on all peers at checkpoints | 5, 9 | ○ builds the layer-5 harness |
 | **ST3** The Nothing (space) | Scripted path within budgets; overdraw and particle limits recorded | 9 | ○ |
-| **M2** Bridge & flight | Flight model unit tests and bit-identical replay (in PR #11); helm one pilot, server-authoritative; fuel; collisions; `m2_helm_flight.json`. Still to come: system countdown, fast-travel chunk costs, scans, star map, planner screen, emergency jump, prior system removed from the map; console focus with gamepad; "done when" scenario (arrive, scan 2, travel, jump before zero) | 1, 2, 3, 4, 7 | ◐ (`m2_helm_flight.json` skips until #11 merges) |
+| **M2** Bridge & flight | Flight model unit tests and bit-identical replay (in PR #11); helm one pilot, server-authoritative; fuel; collisions; `m2_helm_flight.json` (PR #11 deletes its `may_skip`). Still to come: system countdown, fast-travel chunk costs, scans, star map, planner screen, emergency jump, prior system removed from the map; console focus with gamepad; "done when" scenario (arrive, scan 2, travel, jump before zero) | 1, 2, 3, 4, 7 | ◐ (`m2_helm_flight.json` skips until #11 merges) |
 | **M3** Landing Zone | Descent commit (10/15/20 min) consumes time/fuel; extraction timer; die at zero; pickup/carry; corner HUD values; landing-site checks (rules open, §12); zone generation deterministic; stays in bounds; "done when" scenario | 1, 2, 3, 4, 9 | ○ |
 | **M4** Refinery & currencies | Item schema validation (only the 4 currencies); refine yields from purity; strap-down holds loot during flight; fuel pays for the jump; no 5th currency | 1, 2, 4, 8 | ○ |
 | **M5** Ship systems & home | Breaker trips from events; diagnosis cues fire (sound + light); repair costs Alloys; galley buff is positive-only and measurable; bunks | 1, 2, 4, 7 | ○ |
 | **M6** Death & recovery | Downed → stabilise; death drops Bio-Core; haul to pod costs Biomass + time; solo Recall Drone once per run; second solo death (open, §12) | 1, 2, 4, 5 | ○ |
 | **M7** Co-op | Lobby/join; replication of players, interactables, cargo, Bio-Core; late join gets current state; shared clocks agree; host leaves rule; 4-bot soak with latency/loss | 5, 4, 9 | ○ |
 | **M8** Merits & Flaws | Point budget can't be exceeded (boundary tests); flaw categories limited to the GDD's four; effects measurable; loadout terminal with gamepad; no class locks | 1, 2, 7, 8 | ○ |
-| **M9** The Nothing | Pressure ramps in the last 25 %; proximity steering scales authority (hook exists in #11); flashing within limits (UX §3.4); budgets on min-spec | 1, 2, 9, 11 | ○ |
+| **M9** The Nothing | Pressure ramps in the last 25 %; the steering hook (from #11) responds to proximity, with the rules from PLAN Q12 once decided; flashing within limits (UX §3.4); budgets on min-spec | 1, 2, 9, 11 | ○ |
 | **M10** Expedition & meta | Save/load round trip, versioned saves, old fixtures load; scars persist; sidegrades are lateral (no stat increase); Archive persists | 1, 6, 8 | ○ |
 | **M11** Content & polish | Every biome generates and passes the bot in-bounds run; every item and asset passes content validation; full expedition soak; accessibility checklist; no placeholder assets | 4, 8, 9, 11 | ○ |
 

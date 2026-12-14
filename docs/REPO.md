@@ -90,9 +90,9 @@ Labels and milestones are a separate script, `tools/github/setup_repo.sh`
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `ci.yml` | PRs, pushes to `main`, nightly 03:17 UTC, manual | Changed paths → Repo checks, Blender pipeline, Godot import/tests/budgets/profile/boot/export → **`CI result`** |
+| `ci.yml` | PRs, pushes to `main`, nightly 03:17 UTC, manual | Changed paths → Repo checks (+ CI tool tests), Blender pipeline, Godot import/tests/QA bot runs/budgets/profile/boot/export → Test report comment (PRs) → **`CI result`** |
 | `pr-title.yml` | PR opened, edited, pushed | **`PR title`**: checks the title convention (§5) |
-| `nightly.yml` | nightly 03:41 UTC, manual | History audit (large blobs, repo size); **the slot for QA's nightly jobs** |
+| `nightly.yml` | nightly 03:41 UTC, manual | History audit (large blobs, repo size); **the slot for QA's nightly jobs**: `qa` (`docs/QA.md` §5) |
 | `release.yml` | tag `vX.Y.Z` | Builds and drafts a GitHub Release (§6) |
 | `labeler.yml` | PRs (from `docs/PROCESS.md`) | Adds area/review labels |
 

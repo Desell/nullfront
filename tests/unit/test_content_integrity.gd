@@ -1,6 +1,7 @@
 extends GutTest
 ## Content validation (docs/QA.md §2, layer 8): every data resource and
-## every scene loads, and every scene instantiates, with no engine errors
+## every scene loads, ids are set and unique, and every scene instantiates,
+## with no engine errors
 ## (GUT fails a test on any error logged while it runs). Budgets and the
 ## Blender export rules are checked by tools/godot/check_budgets.gd and
 ## tools/blender/tests; this catches broken references and bad data early.
@@ -25,6 +26,48 @@ func test_every_data_resource_loads() -> void:
 	assert_gt(files.size(), 0)
 	for path in files:
 		assert_not_null(load(path), "%s loads" % path)
+
+
+## Content with an `id` (circuits, ship spaces, and later items, biomes,
+## merits/flaws) is looked up by it: every id is set and unique per type,
+## including ids on sub-resources such as the layout's spaces.
+func test_ids_are_set_and_unique_per_type() -> void:
+	var seen: Dictionary = {}  # script path -> {id -> resource path}
+	var checked := 0
+	for path in _files("res://data", ["tres", "res"]):
+		for res: Resource in _with_sub_resources(load(path)):
+			if not "id" in res or res.get_script() == null:
+				continue
+			checked += 1
+			var kind: String = (res.get_script() as Script).resource_path
+			var id := str(res.get("id"))
+			assert_ne(id, "", "%s in %s has an id" % [kind.get_file(), path])
+			var ids: Dictionary = seen.get_or_add(kind, {})
+			assert_false(
+				ids.has(id),
+				"%s id '%s' in %s is also used in %s" % [kind.get_file(), id, path, ids.get(id)]
+			)
+			ids[id] = path
+	assert_gt(checked, 0, "found content with ids to check")
+
+
+func _with_sub_resources(root: Resource) -> Array[Resource]:
+	var out: Array[Resource] = []
+	var stack: Array[Resource] = [root]
+	while not stack.is_empty():
+		var res: Resource = stack.pop_back()
+		if res == null or out.has(res):
+			continue
+		out.append(res)
+		for prop: Dictionary in res.get_property_list():
+			var value: Variant = res.get(prop["name"])
+			if value is Resource:
+				stack.append(value)
+			elif value is Array:
+				for item: Variant in value:
+					if item is Resource:
+						stack.append(item)
+	return out
 
 
 func test_every_scene_loads_and_instantiates() -> void:
