@@ -1,0 +1,76 @@
+# Space Simulation Game — Master Design Document
+
+*Status: Living Document (Updated Dec 12, 2026)*
+*Engine: Godot | Tooling: Blender + Claude Code*
+
+---
+
+## 1. High Concept & Vision
+* **Elevator Pitch:** A one-directional, 1–4 player co-op space simulation centered around a persistent, deeply mechanical starship outrunning an unexplainable cosmic erasure storm ("The Nothing"). Crews must plan their time and resources across extreme, doomed star systems before everything is erased forever.
+* **Genre / Sub-genre:** Co-op Space Simulation / Expedition Survival
+* **Core Pillars:**
+  1. **The Ship is Home (Through Mastery & History):** A persistent vessel with physical, tactile ship systems you learn to operate by feel—not just cosmetic trophies.
+  2. **One-Directional Urgency:** You can never go back. Every star system operates on a hard countdown before an unstoppable cosmic erasure storm destroys it.
+  3. **Deliberate Planning vs. Surface Tension:** Low-tempo strategic route and resource planning in orbit, contrasting with tense, clock-ticking expeditions on extreme planetary surfaces.
+  4. **Equipment & Boon/Flaw Specialization:** No rigid class locks; crew members specialize via gear loadouts and balanced Perk/Drawback ("Merit & Flaw") traits.
+* **Target Tone & Aesthetic:** Grounded, lived-in sci-fi (*Interstellar* urgency meets *The Expanse* mechanics, *Outer Wilds* bittersweet wonder, and *The NeverEnding Story* storm dread).
+
+---
+
+## 2. Core Gameplay Loop
+* **Hybrid Time Budget System:**
+  * **Orbital Planning (Chunked Time Costs):** Each star system gives a finite time window (e.g., 24–48 system hours) before "The Nothing" arrives. Traveling between planets, scanning anomalies, or performing major ship repairs consumes fixed chunks of system time.
+  * **Surface Landing Commitment (Real-Time Clock):** Before descending to a planet, the crew commits a **fixed time window** (e.g., 10, 15, or 20 minutes of real-time surface operations) based on remaining system time, fuel, and planetary weather windows. Once that timer expires, storm turbulence and gravitational collapse make extraction lethal.
+* **Phase 1 — System Arrival & Planning (Low Tempo):** Arrive in a new star system, review the countdown to "The Nothing," scan extreme worlds, budget time/fuel chunks, and commit to a planetary descent window.
+* **Phase 2 — Planetary Expeditions (High Tension):** Drop into large procedural Landing Zones (1.5–2 km² across extreme biomes). Gather world-specific resources, decode doomed remnants, and haul loot/fallen crew back to the ship before the committed extraction timer hits zero.
+* **Phase 3 — Departure & Transit:** Break orbit before the system timer expires, jump forward to the next sector (advancing the storm front), maintain physical ship systems, and prep for the next system.
+* **Progression Model (Persistent Ship + Knowledge/Sidegrade Meta):**
+  * Runs are finite expeditions (6–8 sectors) toward a climactic narrative goal, without full resets.
+  * Your specific ship persists across expeditions with permanent battle scars, lateral sidegrade modules (specialized hazard hulls, scanners, utility rigs—never raw power-creep stat inflation), and permanent **Archive/Lore Knowledge** (*Outer Wilds*-style understanding).
+
+---
+
+## 3. Flight Model, Physics & Scale
+* **Player Count & Networking:** 1–4 players (solo-viable from day one via streamlined bridge controls, scaling up to 4-player co-op).
+* **Ship Layout (4 Core Rooms — Single Adaptable Hull):**
+  1. **The Bridge / Helm:** Flight controls, system star map, time/fuel planner, long-range scanner, emergency jump lever.
+  2. **Engineering & Reactor Bay:** Power routing, physical circuit breakers, fuel/coolant valves, thruster calibration, and Reconstitution/Med-Bay unit.
+  3. **Living Quarters & Galley:** Bunks, cooking station for expedition buffs, persistent **Archive Terminal**, and ship logbook.
+  4. **Airlock, Cargo & Armory Bay:** Equipment lockers, Merit/Flaw loadout terminal, ramp/elevator to planetary surface, physical cargo grid for strapping down loot & unstable artifacts.
+* **Ship Architecture:** Decoupled interior/exterior space (ship interior remains stable for smooth multiplayer movement while the exterior universe moves around viewports).
+* **Planetary Scale:** Discrete, large procedural Landing Zones (1.5–2 km² sandbox biomes across extreme climates: ocean, ice, desert, volcanic) accessed via orbital descent transitions.
+* **Player Perspective:** First-person inside the ship and on planetary expeditions; physical cockpit/bridge controls.
+
+---
+
+## 4. World, Economy & Systems
+* **The Threat ("The Nothing" — Force of Nature):**
+  * Inspired directly by *The NeverEnding Story*: a towering, apocalyptic cosmic storm of churning dark clouds, silent lightning, and violent debris/asteroid collisions—not a passive wall or alien army, but an unstoppable force of nature erasing reality behind you.
+  * **Visual & Mechanical Manifestation:**
+    * *In Orbit:* Star systems behind you disappear from the map; on the horizon of the current system, a massive swirling tempest of void-clouds and colliding asteroid belts consumes outer planets first.
+    * *On Planets (Late Window):* Skies turn bruise-purple and pitch-black with towering storm fronts, unnatural gravity updrafts rip loose rocks/debris skyward, and lightning strikes sever comms before erasure hits.
+* **4-Bucket Resource Refinery System (Rich Flavors, Zero Spreadsheet Burnout):**
+  * Players discover dozens of unique, biome-specific named items (e.g., *Glacier Moss*, *Abyssal Kelp*, *Cryo-Quartz*, *Magma Slag*), each with lore flavor and purity yield, which refine cleanly into **4 Core Ship Currencies**:
+    1. **Jump Fuel / Propellant:** Powers orbital maneuvers, planetary descents, and system-to-system jumps.
+    2. **Alloys / Scrap:** Repairs hull damage, maintains breakers/valves, and fabricates tools/modules.
+    3. **Organic Biomass:** Fuels the Galley (crew expedition buffs) and the Reconstitution Pod (reviving fallen crew).
+    4. **Archive Data / Relics:** Unlocks lateral ship sidegrades, satisfies Star Command transmissions, and decodes the mystery of "The Nothing."
+* **Crew Specialization (Gear + "Merits & Flaws" Point-Buy System):**
+  * **Equipment-Driven Roles:** Any player can pilot, mine, scan, heal, or fight depending on gear equipped from the Armory.
+  * **Merits & Flaws (Vampire: The Masquerade style):** Balanced point budget—strong positive traits (**Merits**) require matching sensory, physical, or environmental **Flaws**.
+* **Death & Recovery Mechanics (Tactile Extraction + Reconstitution):**
+  * **Downed State:** Critical stasis state allowing on-site teammate stabilization.
+  * **Full Death & Bio-Core Extraction:** Dead players drop a heavy **Bio-Core** that surviving teammates must haul back to the ship's Reconstitution Pod (costing Organic Biomass + a chunk of system time). Solo players get one Emergency Recall Drone per run.
+* **Ship Mastery & "Home" Systems:**
+  * Tactile circuit breakers, manual fuel/coolant routing, audio/visual diagnostic cues, and functional Galley/Bunk buffs.
+
+---
+
+## 5. Scope Guardrails & Rejected/Deferred Ideas
+* **Cut — Seamless Full-Sphere Planets:** Replaced with large, multi-objective procedural Landing Zones (1.5–2 km²).
+* **Cut — Rigid RPG Character Classes:** Replaced with loadout-based gear + Merit/Flaw traits.
+* **Cut — Punitive Hunger/Sleep Death Spirals:** Converted into positive ship-comfort buffs and recovery mechanics.
+* **Cut — Multiple Ship Hull Sizes (Sloop/Brig/Galleon model):** Committed to **one iconic 4-room adaptable ship** with swappable module bays.
+* **Cut — Vertical Stat Power Creep:** Meta-progression unlocks lateral capabilities and lore knowledge rather than raw stat inflation.
+* **Cut — Supernatural/Mind-Reading Flaws:** Flaws must affect sensory perception, physical stamina, equipment handling, or environmental vulnerabilities.
+* **Cut — Complex Crafting Trees / 30+ Raw Resource Currencies:** All unique planetary finds refine into **4 Core Ship Currencies** so players enjoy discovery without inventory spreadsheet fatigue.
