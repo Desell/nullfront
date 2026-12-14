@@ -205,8 +205,10 @@ def hatch_door(m) -> None:
     door.build()
 
 
-def console(m) -> None:
-    c = Part("prop_helm_console", m)
+def console_bank(m) -> None:
+    """Generic workstation (screens + switch bank). The real helm console
+    with its levers comes from the MVP kit (prop_helm_console)."""
+    c = Part("prop_console_bank", m)
     c.box((0, 0, 0.42), (1.6, 0.7, 0.84), "gunmetal", chamfer="metal_grey")
     c.box((0, -0.36, 0.12), (1.5, 0.04, 0.24), "hazard_black", bevel=0.0)  # toe kick
     # slanted desk: a box rotated about X
@@ -330,7 +332,7 @@ def archive_terminal(m) -> None:
 
 
 PROPS = (
-    breaker, drive_lever, valve, push_button, hatch_door, console, reactor_core,
+    breaker, drive_lever, valve, push_button, hatch_door, console_bank, reactor_core,
     recon_pod, bunk, locker, crate, cage_lamp, galley_counter, floodlight, archive_terminal,
 )
 
