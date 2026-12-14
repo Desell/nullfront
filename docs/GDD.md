@@ -74,3 +74,36 @@
 * **Cut — Vertical Stat Power Creep:** Meta-progression unlocks lateral capabilities and lore knowledge rather than raw stat inflation.
 * **Cut — Supernatural/Mind-Reading Flaws:** Flaws must affect sensory perception, physical stamina, equipment handling, or environmental vulnerabilities.
 * **Cut — Complex Crafting Trees / 30+ Raw Resource Currencies:** All unique planetary finds refine into **4 Core Ship Currencies** so players enjoy discovery without inventory spreadsheet fatigue.
+
+---
+
+## Appendix A — Art Direction (Low Poly)
+*Unnumbered on purpose so it does not shift existing section numbers. Reference images live in `docs/art/`.*
+
+* **Core Style — Faceted Low Poly:** Every surface reads as flat-shaded, hard-edged facets: terrain, rocks, ice, water swells, storm clouds, asteroids, planets and the ship itself. No smooth subdivision surfaces, no photoreal texturing. Detail comes from silhouette, chamfered panels, bolts, greebles, hazard stripes and color blocking, not high-frequency textures. Ship and gear stay chunky, industrial and readable at a glance (*The Expanse* "used tech", not sleek chrome).
+* **Hard-Surface Only:** Consistent with the production guardrails, all assets are hard-surface: ship, props, terrain, suits (crew always fully suited and helmeted). No organic creature sculpting.
+* **Palette:**
+  * **Hard-surface metal:** muted grey, gunmetal and grey-olive/khaki panels; worn and lived-in.
+  * **Accents:** amber/orange for warning lights, hazard stripes, thruster glow, cables and suit trims; yellow-black hazard bands on hatches and machinery.
+  * **Screens & tech glow:** green and teal CRT-style displays and readouts; cyan/teal for reactor cores, Reconstitution Pod and scanner holograms.
+  * **"The Nothing":** bruise-purple, violet and near-black churning void clouds with magenta-violet silent lightning. This purple is reserved for the storm and its effects (including corrupted/void artifacts) so players learn to read it as danger.
+* **Lighting:**
+  * **Ship interior:** warm, low-key practical lights (cage lamps, string lights in the Galley, panel glow), with cool teal screen bounce. Should feel cozy and safe against the cold purple storm visible through viewports.
+  * **Space:** dark navy/charcoal backdrop, the storm as the dominant light and color source, hot orange-blue engine plumes.
+  * **Planet surfaces:** overcast, desaturated skies that shift toward bruise-purple and black as the extraction window closes; strong local light from lava, lightning, headlamps and ship floodlights.
+* **Per-Room References (Ship):**
+  * Bridge / Helm — `docs/art/01-ship-bridge.png`, `docs/art/02-helm-time-fuel-planner.png` (holo star map, Time & Fuel Planner screen, physical levers and switch banks).
+  * Engineering & Reactor Bay — `docs/art/03-ship-engineering-reactor.png` (breaker walls, gauges, valves, pipes, teal reactor core, Reconstitution Pod).
+  * Living Quarters & Galley — `docs/art/04-ship-quarters-galley.png` (bunks with netting, galley, Archive Terminal, string lights, porthole).
+  * Airlock, Cargo & Armory Bay — `docs/art/05-ship-cargo-airlock-bay.png` (open ramp, lockers, strapped crates, rover, floodlights).
+* **Exterior & Threat References:**
+  * Ship in flight — `docs/art/06-ship-in-flight.png` (blocky, modular hull with twin engine nacelles).
+  * "The Nothing" consuming a system — `docs/art/07-nothing-consuming-planet.png` (spiral void storm shredding planets into debris).
+* **Per-Biome References (Landing Zones):**
+  * Ice — `docs/art/08-biome-ice-surface.png` (pale blue faceted glaciers, crystals, sulfur-yellow ground breaks).
+  * Volcanic — `docs/art/09-biome-volcanic.png` (charcoal basalt, glowing orange lava seams, smoke plumes).
+  * Ocean — `docs/art/10-biome-ocean.png` (teal faceted swells, rig platforms, cranes, rain).
+  * Desert / wasteland — `docs/art/11-wasteland-expedition-hud.png` (ochre-yellow terrain, purple void crystals, debris lifting into the sky; also shows minimal corner HUD).
+* **Crew & UI References:**
+  * Merit/Flaw loadout sheet — `docs/art/12-crew-merit-flaw-loadouts.png` (suit silhouettes and colors communicate loadout: bulky orange Heavy Lifter, teal Signal Specialist, brown insulated Thermal Explorer, white-yellow Recon Scout).
+  * UI: diegetic in-world screens first (green/teal monospace readouts with red alert bars); on-surface HUD kept to small corner elements (health, O₂, timer).
