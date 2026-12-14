@@ -14,6 +14,11 @@ Before implementing any feature, scene, shader, or Blender asset, read and follo
 - One task per session; when it is done, suggest `/clear` before the next.
 - Before a task's PR is final, update docs/STATUS.md.
 
+## PR Flow (required; details and reviewer checklist in docs/WORKFLOW.md)
+- Developer opens the PR; a separate unbiased reviewer agent (no access to the developer's reasoning) reviews it, running the game/tests when behaviour changed.
+- Reviewer posts findings as PR comments only: never approves, merges or edits the branch.
+- Developer replies to every finding with the fix or the reason it isn't fixed. Only Michael merges.
+
 ## Project Quick Reference
 - Engine: Godot 4.8-stable (pinned in `.godot-version`). Setup, layout and commands: README.md.
 - Tests: `godot --headless -s res://addons/gut/gut_cmdln.gd`; Blender: `python -m unittest discover -s tools/blender/tests`.

@@ -49,5 +49,6 @@ From `docs/PLAN.md` §6 (still open unless noted):
 | 2026-12-14 | Palette lives in one JSON shared by Blender and Godot; materials are generated from it | Claude (M0) |
 | 2026-12-14 | Flat shading is done in the shader (face normals from derivatives), not by mesh normals | Claude (M0) |
 | 2026-12-14 | All Blender sources are committed to the repo in `art/blender/`, `.blend` via Git LFS | Michael |
+| 2026-12-14 | Required PR flow: developer PR → unbiased reviewer agent (runs game/tests) → developer answers every finding → Michael merges | Michael |
 | 2026-12-14 | Credit-saving workflow: small commits, `/clear` between tasks, STATUS.md updated every task | Michael |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |
