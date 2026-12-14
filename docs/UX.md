@@ -119,8 +119,10 @@ in M2):
    reduced motion), movement stops, and a cursor or gamepad focus appears
    **on the screen itself**. The screen stays in the world, so crewmates see
    what you see.
-3. Leave with **Back** (Esc / B), or by moving (any movement input), at any
-   time. Nothing on a console traps the player.
+3. Leave with **Back** (Esc / B) at any time. Movement input (left stick,
+   arrow keys) navigates the screen while in console focus, so it never
+   leaves the console by accident. Nothing on a console traps the player.
+   Inside console focus, Interact acts as Confirm.
 
 Rules:
 
@@ -140,8 +142,9 @@ Rules:
 
 * **Names from the GDD, nouns first, short.** "Time & Fuel Planner",
   "Reconstitution Pod", "Bio-Core", "Jump Fuel". One name per thing,
-  everywhere (prompt, screen, logbook, tutorial). Keep a glossary as UI
-  strings are added.
+  everywhere (prompt, screen, logbook, tutorial). Until a glossary exists, the
+  GDD's names are the reference; start a glossary when UI strings are added
+  in bulk.
 * **Labels ≤ 3 words, prompts ≤ 6 words** before the state.
 * **Numbers carry units** (`15u`, `4h`, `62%`); don't spell out what the
   unit says.
@@ -168,7 +171,9 @@ One action, one verb, everywhere. A new verb needs a reason in its PR.
 | **Climb** | Ladders | movement | — |
 
 M1's floodlight switch uses "Hold" as its verb; with this table it reads
-`[Hold E] Switch on  Floodlights`. Fix when that prop is next touched.
+`[Hold E] Switch on  Floodlights`. M1's hatches use `Use`
+(`systems/ship/hatch.gd`); with this table they read `Open` / `Close`. Fix
+both when those props are next touched.
 
 ### 1.7 Time on screen
 
@@ -238,7 +243,7 @@ next milestones are marked; final defaults are set when each feature lands.
 | Pause | Esc | Start / Options | M1 |
 | UI confirm | Enter, Space, left click | A / Cross | proposed |
 | UI back / leave console | Esc, right click | B / Circle | proposed |
-| UI previous / next tab | Q / E (in menus) or mouse | LB / RB | proposed |
+| UI previous / next tab | Q / R or mouse | LB / RB | proposed |
 | Show controls overlay | F1 (hold) | View / Share (hold) | proposed |
 
 Gamepad B is both "crouch" in play and "back" in menus and console focus;
@@ -281,7 +286,8 @@ only, and gamepad only.
 * **Confirm / Back** are the same everywhere: A / Enter confirms, B / Esc
   goes back one level. Back on a top-level screen closes it (pause) or asks
   to quit (main menu).
-* **Tabs** switch with LB / RB (Q / E, or click).
+* **Tabs** switch with LB / RB (Q / R, or click). E is never a tab key,
+  because it is Interact and opens consoles.
 * **No hover-only information.** Anything shown on mouse hover is also shown
   on focus.
 * **Sliders and lists:** left/right changes a slider by a step, holding
@@ -341,7 +347,8 @@ full severity) shows which pairs collapse:
 | Pair | Typical vision | Deuteranopia | Protanopia | Tritanopia | Rule |
 |---|---|---|---|---|---|
 | Orange vs alert red (caution vs critical) | close (and 1.4:1 lightness) | very close | close | nearly identical | **Must** also differ by icon shape and sound |
-| Cyan vs `teal_glow` vs `screen_green` | close | close | close | nearly identical | Don't use these as different states |
+| Cyan vs `teal_glow` | close | close | close | close | Don't use these as different states |
+| `screen_green` vs cyan or `teal_glow` | far | far | far | close | Fine as one family; don't rely on them as different states |
 | `screen_green` vs alert red (CRT ok vs alarm) | far | close | fair | far | Alert bars also carry a word and fill pattern |
 | `void_magenta` vs anything else | far | far | far | far | Storm stays recognisable |
 
@@ -358,6 +365,9 @@ So:
   (caution / critical) to a pair that stays apart under all three
   simulations (for example yellow and red, both with their icons),
   checked with a simulator. Purple stays reserved for the storm.
+* **Storm colour in UI:** lines, icons, the slice motif and any text about
+  the storm use `void_magenta` (4.8:1); `void_purple` is for large fills
+  only. No `void_purple` text.
 * **High-contrast option:** solid ink backing behind all HUD text and
   prompts (on by default behind the prompt; M1's prompt floats on the scene).
 
@@ -488,7 +498,7 @@ Colours are named where they carry meaning. Final visuals follow BRANDING.
 │       QUIT                                                               │
 │                                                                          │
 │   live 3D backdrop: the ship in flight, the storm far behind (no UI)     │
-│                                                       (A) Select  (B) Quit│
+│                                     (A)/Enter Select   (B)/Esc Quit      │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -557,7 +567,7 @@ Join:
 │    LEAVE TO MAIN MENU                        │
 │    QUIT GAME                                 │
 │                                              │
-│  Extraction 08:41   ← stays visible on the   │
+│  EXTRACTION 08:41   ← stays visible on the   │
 │                       surface, never hidden  │
 │ (A) Select  (B) Resume                       │
 └──────────────────────────────────────────────┘
@@ -653,7 +663,7 @@ emergency jump lever stay physical.
 Star map (holo table):
 
 ```
-            · · ·  previous systems: gone from the map (purple shard motif) · · ·
+            · · ·  previous systems: gone from the map (sliced, storm purple) · · ·
                          ┌──────────────────────────────────────┐
    THE NOTHING ▒▒▒▒▒▒▒   │      ○ CRYO MOON                      │
    (purple, outer edge,  │   ●──────── SUN ─────── ◎ OCEAN PLANET│
@@ -661,7 +671,7 @@ Star map (holo table):
                          │         ◇ anomaly (unscanned)         │
                          └──────────────────────────────────────┘
    Selected: OCEAN PLANET · scanned · biome Ocean · fast travel 4h · 15u
-   [ Scan 1h ]  [ Set course (real time) ]  [ Fast travel 4h · 15u ]  [ Plan descent ]
+   [ Scan (chunk? Q1) ]  [ Set course (real time) ]  [ Fast travel 4h · 15u ]  [ Plan descent ]
 ```
 
 * Labels are always facing the viewer and large enough in console focus;
@@ -679,13 +689,13 @@ Time & Fuel Planner (screen):
 │  SYSTEM TIME REMAINING                                       32:14:00    │
 │  ░░░░░░░░░░░░░░░░░░░░░░│░░░░░░░░────────────────────────────────────    │
 │  now                   after plan ▲                          storm       │
-│  ▌THE NOTHING APPROACHING · SECTOR COLLAPSE IN 32h ▐   ← alert bar,      │
+│  ▌THE NOTHING APPROACHING · COLLAPSE IN 32:14:00 ▐  ← alert bar,       │
 │                                                         word + icon      │
 │  PLAN                              TIME        FUEL                      │
 │   1  Fast travel → Ocean Planet     4h          15u                      │
-│   2  Descent (drop ship)            1h           6u                      │
+│   2  Descent (drop ship)            real time    6u                      │
 │   ─────────────────────────────────────────────────                      │
-│   After plan                      27:14:00      41u → 20u                │
+│   After plan                      28:14:00      41u → 20u                │
 │                                                                          │
 │  LANDING COMMITMENT                                                      │
 │   Way down   ◂ Main ship │ ▸Drop ship ▸   cargo · site · weather (TBD)   │
@@ -698,6 +708,10 @@ Time & Fuel Planner (screen):
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+* **Only fast-travel rows carry a time chunk** (GDD §2, real time by
+  default). Other rows (descent, scan, repair) show "real time" or, where
+  the design later gives them a chunk, that chunk; which actions offer one
+  is Q1. Fuel costs are examples; descents cost fuel per GDD §4.
 * The timeline shows **now**, **after this plan** and **the storm** on one
   bar, so the cost of a plan is seen as distance to the storm, not just a
   number.
@@ -721,7 +735,7 @@ Time & Fuel Planner (screen):
 ┌─ ARCHIVE TERMINAL ─  ◂LB  LOGBOOK │ ARCHIVE │ TRANSMISSIONS  RB▸ ─────────┐
 │  LOGBOOK · Expedition 2                                                  │
 │  ▸ Sector 3 · Ocean Planet      landed 15 min, 3 crew, +Cryo-Quartz ×4    │
-│    Sector 3 · arrival           countdown 48h                            │
+│    Sector 3 · arrival           countdown 48:00:00                       │
 │    Sector 2 · jump              Ana reconstituted (Bio-Core)             │
 │    …                                                                     │
 │  ─────────────────────────────────────────────────────────────────────── │
@@ -748,12 +762,12 @@ Downed (GDD §4: critical stasis, teammates can stabilize):
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ ♥ ░░─────── (red)                                       EXTRACT 06:12    │
+│ ♥ ░░─────── (red)                                    EXTRACTION 06:12    │
 │                                                                          │
 │      view: desaturated, narrowed (reduced motion: no pulsing vignette)   │
 │                                                                          │
 │                     DOWNED · stasis 0:45                                 │
-│            crew: Ana 18 m ▸  (direction marker, name, distance)          │
+│        (if markers exist, Q12) crew: Ana 18 m ▸                          │
 │                                                                          │
 │ O₂ ░░░░░─── 41%                                                          │
 └──────────────────────────────────────────────────────────────────────────┘
@@ -761,7 +775,8 @@ Downed (GDD §4: critical stasis, teammates can stabilize):
 
 * The downed player sees how long stasis lasts (if it is timed: open, Q11)
   and where help is. Teammates see a marker on the downed player and the
-  prompt `[Hold E] Stabilize  Ana`.
+  prompt `[Hold E] Stabilize  Ana`. Markers are open (Q12); without them,
+  help is found in the world (lights, sound, voice).
 * **Full death:** the player becomes a **Bio-Core** in the world (GDD §4).
   Proposed view for the dead player: follow a living crewmate's view (or
   their own Bio-Core) with a line saying what brings them back: "Your
@@ -787,7 +802,7 @@ Q13). The ending itself plays in the world; this screen follows it.
 │  <how it ended, one line: e.g. "Reached sector 7.">                      │
 │                                                                          │
 │  ROUTE   ● S1 ─ ● S2 ─ ● S3 ─ ● S4 ─ ● S5 ─ ● S6 ─ ● S7                    │
-│          (systems behind are drawn as erased: purple shard motif)        │
+│          (systems behind are drawn as erased: sliced, storm purple)          │
 │                                                                          │
 │  THE SHIP KEEPS                                                          │
 │   Battle scars: 3 new (hull, Engineering, ramp)                          │
@@ -864,21 +879,7 @@ overlap; none is decided here.
 
 ## 8. UX review checklist
 
-Copied into `docs/WORKFLOW.md`. Use it on every PR that adds or changes UI,
-HUD, prompts, menus, diegetic screens, input or player feedback.
-
-- [ ] **Right layer:** information sits in the lowest layer that can carry it (world → focus → corner HUD → menu, section 1.1); no ship state added to the HUD.
-- [ ] **Both devices:** every new control works with keyboard/mouse and with a gamepad only; focus order checked, focus always visible, Back works everywhere, nothing hover-only.
-- [ ] **Glyphs from bindings:** prompts show the active device's glyph from the input map, not hard-coded keys; a rebind changes the prompt.
-- [ ] **Verbs and names:** verbs from the table in 1.6, names from the GDD and glossary, labels ≤ 3 words, prompts ≤ 6 words, strings go through `tr()`.
-- [ ] **Not colour alone:** each state also has a shape, word or sound; caution and critical differ by icon and sound as well as colour.
-- [ ] **Contrast:** text ≥ 4.5:1 on its background (red text large/bold only; no purple text), icons and focus outlines ≥ 3:1; checked with the table in 3.1 or a contrast tool.
-- [ ] **Colour meaning:** purple/violet only for The Nothing; orange is the one accent/caution; red is critical; BRANDING rules followed.
-- [ ] **Text size:** meets section 3.3 at 1080p and still fits at UI scale 200 % (screenshots of both attached).
-- [ ] **Motion and flashing:** nothing flashes > 3 times/s; new shake, bob, easing or flicker respects Reduce motion / Reduce flashing.
-- [ ] **Sound ↔ visual:** every meaningful sound has a visual or caption, every important visual has a sound.
-- [ ] **Feedback and refusals:** every input gets feedback; refusals say why in the world and the prompt; irreversible actions confirm with the cost and default to the safe choice.
-- [ ] **Time:** times use the formats in 1.7; fast-travel costs preview the countdown after the choice; nothing runs a clock the player didn't start.
-- [ ] **Scope:** no cut feature (GDD §5: classes, crafting trees, extra currencies, hunger/sleep penalties, stat creep); undecided design is not invented (it goes to Open questions).
-- [ ] **Co-op:** shows who is using a shared control; pause and menus don't stop the shared world unless the design says so.
-- [ ] **Evidence:** screenshots (keyboard and gamepad focus states) attached to the PR.
+The checklist for every PR that adds or changes UI, HUD, prompts, menus,
+diegetic screens, input or player feedback lives in one place:
+[`docs/WORKFLOW.md` → UX review checklist](WORKFLOW.md#ux-review-checklist-every-ui-pr).
+Its items point back to the sections of this guide.
