@@ -135,7 +135,7 @@ func route_to(point: Vector3, unstick := true, arrive := ARRIVE) -> String:
 			if absf(inward.x) > absf(inward.z)
 			else Vector3(0, 0, signf(inward.z))
 		)
-		for p in [door - inward * 0.8, door + inward * 0.8]:
+		for p: Vector3 in [door - inward * 0.8, door + inward * 0.8]:
 			var why := await walk_to(p.x, p.z, 10.0, unstick)
 			if why != "":
 				return why
@@ -145,7 +145,7 @@ func route_to(point: Vector3, unstick := true, arrive := ARRIVE) -> String:
 func _space_near(layout: ShipLayout, point: Vector3) -> ShipSpace:
 	var best: ShipSpace = null
 	var best_d := INF
-	for space in layout.spaces:
+	for space: ShipSpace in layout.spaces:
 		var r := space.rect
 		var d := Vector2(point.x, point.z).distance_to(
 			Vector2(clampf(point.x, r.position.x, r.end.x), clampf(point.z, r.position.y, r.end.y))
@@ -164,10 +164,10 @@ func _space_path(layout: ShipLayout, a: ShipSpace, b: ShipSpace) -> Array[ShipSp
 		var space: ShipSpace = queue.pop_front()
 		if space == b:
 			break
-		for side in [
+		for side: ShipSpace.Side in [
 			ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
 		]:
-			for opening in layout.openings(space, side):
+			for opening: Dictionary in layout.openings(space, side):
 				var other: ShipSpace = opening["other"]
 				if not came_from.has(other):
 					came_from[other] = space
@@ -206,7 +206,7 @@ func use(target: Interactable, offset := Vector3.ZERO, hold_seconds := 0.0, alt 
 	await ticks(3)
 	if player.interactor.target != target:
 		var seen := player.interactor.target
-		return "crosshair is on %s, not %s" % [seen.name if seen else "nothing", target.name]
+		return "crosshair is on %s, not %s" % [str(seen.name) if seen else "nothing", target.name]
 	if alt:
 		player.interactor.press_alt()
 	else:

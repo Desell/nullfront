@@ -11,9 +11,9 @@ func _files(root: String, extensions: Array[String]) -> Array[String]:
 	var dirs: Array[String] = [root]
 	while not dirs.is_empty():
 		var dir: String = dirs.pop_back()
-		for sub in DirAccess.get_directories_at(dir):
+		for sub: String in DirAccess.get_directories_at(dir):
 			dirs.append(dir.path_join(sub))
-		for file in DirAccess.get_files_at(dir):
+		for file: String in DirAccess.get_files_at(dir):
 			if file.get_extension() in extensions:
 				out.append(dir.path_join(file))
 	out.sort()

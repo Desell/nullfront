@@ -160,7 +160,7 @@ func test_record_then_replay_reaches_the_same_place() -> void:
 		player.visited_spaces, &"bridge", "the replay opened the hatch and reached the bridge"
 	)
 	var hatch_open := false
-	for node in main.ship.find_children("*", "Hatch", true, false):
+	for node: Node in main.ship.find_children("*", "Hatch", true, false):
 		hatch_open = hatch_open or (node as Hatch).is_on()
 	assert_true(hatch_open, "the recorded tap opened a hatch in the replay too")
 
@@ -181,7 +181,7 @@ func test_replay_file_round_trip() -> void:
 func test_every_scenario_file_is_valid() -> void:
 	var dir := "res://tests/scenarios"
 	var count := 0
-	for file in DirAccess.get_files_at(dir):
+	for file: String in DirAccess.get_files_at(dir):
 		if not file.ends_with(".json"):
 			continue
 		count += 1
@@ -191,7 +191,7 @@ func test_every_scenario_file_is_valid() -> void:
 			scenario.has("name") and scenario.has("milestone"),
 			"%s has a name and a milestone" % file
 		)
-		for hook in scenario.get("requires", []):
+		for hook: Variant in scenario.get("requires", []):
 			assert_has(QaScenario.KNOWN_HOOKS, hook, "%s requires a known hook" % file)
 		var steps: Array = scenario.get("steps", [])
 		assert_gt(steps.size(), 0, "%s has steps" % file)

@@ -56,7 +56,7 @@ func _inside_ship(pos: Vector3) -> bool:
 	var layout: ShipLayout = main.ship.get_layout()
 	if layout == null:
 		return true
-	for space in layout.spaces:
+	for space: ShipSpace in layout.spaces:
 		var r := space.rect.grow(EDGE_MARGIN)
 		if r.has_point(Vector2(pos.x, pos.z)):
 			return true

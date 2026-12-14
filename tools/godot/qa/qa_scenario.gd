@@ -60,7 +60,7 @@ static func load_file(path: String) -> Dictionary:
 ## Returns the hooks this build is missing, from the scenario's `requires`.
 func missing_hooks(scenario: Dictionary) -> Array[String]:
 	var missing: Array[String] = []
-	for hook in scenario.get("requires", []):
+	for hook: Variant in scenario.get("requires", []):
 		var check: String = KNOWN_HOOKS.get(hook, "")
 		if check == "" or not bool(bot.call(check)):
 			missing.append(str(hook))
@@ -137,7 +137,7 @@ func _run_step(step: Dictionary) -> String:
 			return _expect(step)
 		"expect_all_rooms_visited":
 			var missing: Array[String] = []
-			for room in main.ship.get_layout().rooms():
+			for room: ShipSpace in main.ship.get_layout().rooms():
 				if not bot.player.visited_spaces.has(room.id):
 					missing.append(room.display_name)
 			return "" if missing.is_empty() else "never entered: %s" % ", ".join(missing)

@@ -64,77 +64,72 @@ func _main() -> void:
 		_record(_args["record"])
 		return
 	Engine.time_scale = _args["time_scale"]
-	var runs: Array = []
-	for path in _scenario_files():
+	var runs: Array[Dictionary] = []
+	for path: String in _scenario_files():
 		var scenario := QaScenario.load_file(path)
 		if scenario.is_empty():
-			runs.append(
-				{
-					"kind": "scenario",
-					"name": path,
-					"path": path,
-					"result": "fail",
-					"message": "not a valid scenario file"
-				}
-			)
+			runs.append(_invalid_scenario(path))
 			continue
-		if _args["tag"] != "" and not (scenario.get("tags", []) as Array).has(_args["tag"]):
+		var tags: Array = scenario.get("tags", [])
+		if _args["tag"] != "" and not tags.has(_args["tag"]):
 			continue
-		runs.append(
-			await _session(
-				func(bot: QaBot) -> Dictionary:
-					var report: Dictionary = await QaScenario.new(bot).run(scenario)
-					report["kind"] = "scenario"
-					return report
-			)
-		)
+		var bot := await _session_start()
+		var report: Dictionary = await QaScenario.new(bot).run(scenario)
+		report["kind"] = "scenario"
+		runs.append(await _session_end(bot, report))
 	if _args["monkey"] > 0.0:
-		for seed_value in _args["seeds"]:
-			runs.append(
-				await _session(
-					func(bot: QaBot) -> Dictionary:
-						var monkey := QaMonkey.new(bot, seed_value)
-						await monkey.run(_args["monkey"])
-						return {
-							"kind": "monkey",
-							"name": "monkey seed %d" % seed_value,
-							"seed": seed_value,
-							"seconds": _args["monkey"],
-							"result": "pass",
-							"actions": monkey.actions,
-							"message": ""
-						}
-				)
-			)
-	var failed := runs.filter(func(r: Dictionary) -> bool: return r["result"] == "fail").size()
+		for seed_value: int in _args["seeds"]:
+			var bot := await _session_start()
+			var monkey := QaMonkey.new(bot, seed_value)
+			await monkey.run(_args["monkey"])
+			var report := {
+				"kind": "monkey",
+				"name": "monkey seed %d" % seed_value,
+				"seed": seed_value,
+				"seconds": _args["monkey"],
+				"result": "pass",
+				"actions": monkey.actions,
+				"message": "",
+			}
+			runs.append(await _session_end(bot, report))
+	_finish(runs)
+
+
+func _invalid_scenario(path: String) -> Dictionary:
+	return {
+		"kind": "scenario",
+		"name": path,
+		"path": path,
+		"result": "fail",
+		"message": "not a valid scenario file",
+	}
+
+
+func _finish(runs: Array[Dictionary]) -> void:
+	var failed := 0
+	for run: Dictionary in runs:
+		if run["result"] == "fail":
+			failed += 1
+		var note: String = "  (%s)" % run["message"] if run["message"] != "" else ""
+		print("QA %s  %s%s" % [str(run["result"]).to_upper(), run["name"], note])
+	print("QA summary: %d runs, %d failed" % [runs.size(), failed])
 	var report := {
 		"godot": Engine.get_version_info()["string"],
 		"time_scale": Engine.time_scale,
 		"runs": runs,
-		"failed": failed
+		"failed": failed,
 	}
-	for run in runs:
-		print(
-			(
-				"QA %s  %s%s"
-				% [
-					str(run["result"]).to_upper(),
-					run["name"],
-					"  (%s)" % run["message"] if run["message"] != "" else ""
-				]
-			)
-		)
-	print("QA summary: %d runs, %d failed" % [runs.size(), failed])
-	if _args["report"] != "":
-		DirAccess.make_dir_recursive_absolute(_args["report"].get_base_dir())
-		var file := FileAccess.open(_args["report"], FileAccess.WRITE)
+	var path: String = _args["report"]
+	if path != "":
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		var file := FileAccess.open(path, FileAccess.WRITE)
 		file.store_string(JSON.stringify(report, "  "))
 		file.close()
 	quit(1 if failed > 0 else 0)
 
 
-## One run in a fresh main scene: bot + invariant watch + error log.
-func _session(body: Callable) -> Dictionary:
+## Starts one run in a fresh main scene: bot + invariant watch + error log.
+func _session_start() -> QaBot:
 	var main: Node = load(MAIN_SCENE).instantiate()
 	root.add_child(main)
 	var errors := QaErrorLog.new()
@@ -143,35 +138,43 @@ func _session(body: Callable) -> Dictionary:
 	var bot := QaBot.new(main)
 	main.add_child(watch)
 	main.add_child(bot)
+	bot.set_meta(&"qa_errors", errors)
+	bot.set_meta(&"qa_watch", watch)
+	bot.set_meta(&"qa_started_msec", Time.get_ticks_msec())
 	await bot.ticks(5)
-	var started := Time.get_ticks_msec()
-	var report: Dictionary = await body.call(bot)
+	return bot
+
+
+## Ends the run: adds what the watch and error log saw, frees the scene.
+func _session_end(bot: QaBot, report: Dictionary) -> Dictionary:
 	await bot.ticks(2)
+	var errors: QaErrorLog = bot.get_meta(&"qa_errors")
+	var watch: QaWatch = bot.get_meta(&"qa_watch")
 	errors.stop()
+	var started: int = bot.get_meta(&"qa_started_msec")
 	report["real_seconds"] = snappedf((Time.get_ticks_msec() - started) / 1000.0, 0.1)
 	report["ticks"] = watch.tick
 	report["violations"] = watch.violations
-	report["errors"] = errors.take_errors()
+	var error_list := errors.take_errors()
+	report["errors"] = error_list
 	report["interactables_used"] = bot.used.keys()
 	var end: Vector3 = bot.player.global_position
 	report["end_position"] = [
 		snappedf(end.x, 0.001), snappedf(end.y, 0.001), snappedf(end.z, 0.001)
 	]
-	report["rooms_visited"] = bot.player.visited_spaces.map(
-		func(s: StringName) -> String: return str(s)
-	)
-	if (
-		report["result"] != "skip"
-		and (not watch.violations.is_empty() or not report["errors"].is_empty())
-	):
+	var visited: Array[String] = []
+	for space: StringName in bot.player.visited_spaces:
+		visited.append(str(space))
+	report["rooms_visited"] = visited
+	var broken := not watch.violations.is_empty() or not error_list.is_empty()
+	if report["result"] != "skip" and broken:
 		report["result"] = "fail"
 		var first: String = (
-			watch.violations[0]["message"]
-			if not watch.violations.is_empty()
-			else report["errors"][0]
+			watch.violations[0]["message"] if not watch.violations.is_empty() else error_list[0]
 		)
-		report["message"] = (report["message"] + "; " if report["message"] != "" else "") + first
-	main.queue_free()
+		var before: String = report["message"]
+		report["message"] = (before + "; " if before != "" else "") + first
+	bot.main.queue_free()
 	await process_frame
 	return report
 
