@@ -26,9 +26,22 @@ func _log_error(
 	rationale: String,
 	_editor_notify: bool,
 	error_type: int,
-	_script_backtraces: Array[ScriptBacktrace]
+	script_backtraces: Array[ScriptBacktrace]
 ) -> void:
-	var text := "%s:%d %s(): %s" % [file, line, function, rationale if rationale != "" else code]
+	var where := "%s:%d %s()" % [file, line, function]
+	# push_error() reports the engine's C++ line; the script frame says more.
+	for backtrace: ScriptBacktrace in script_backtraces:
+		if backtrace.get_frame_count() > 0:
+			where = (
+				"%s:%d %s()"
+				% [
+					backtrace.get_frame_file(0),
+					backtrace.get_frame_line(0),
+					backtrace.get_frame_function(0)
+				]
+			)
+			break
+	var text := "%s: %s" % [where, rationale if rationale != "" else code]
 	_mutex.lock()
 	if error_type == ERROR_TYPE_WARNING:
 		warnings.append(text)

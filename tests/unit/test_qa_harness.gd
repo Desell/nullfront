@@ -186,15 +186,20 @@ func test_every_scenario_file_is_valid() -> void:
 			continue
 		count += 1
 		var scenario := QaScenario.load_file(dir.path_join(file))
-		assert_false(scenario.is_empty(), "%s parses as a JSON object" % file)
-		assert_true(
-			scenario.has("name") and scenario.has("milestone"),
-			"%s has a name and a milestone" % file
-		)
-		for hook: Variant in scenario.get("requires", []):
-			assert_has(QaScenario.KNOWN_HOOKS, hook, "%s requires a known hook" % file)
-		var steps: Array = scenario.get("steps", [])
-		assert_gt(steps.size(), 0, "%s has steps" % file)
-		for step: Dictionary in steps:
-			assert_has(QaScenario.STEPS, step.get("do", ""), "%s: known step" % file)
+		assert_eq(QaScenario.validate(scenario), "", "%s is a valid scenario" % file)
 	assert_gt(count, 0, "there are scenarios")
+
+
+func test_validate_rejects_broken_scenarios() -> void:
+	var good := {"name": "x", "milestone": "M1", "steps": [{"do": "wait", "seconds": 1}]}
+	assert_eq(QaScenario.validate(good), "")
+	var cases := {
+		"not a JSON object": {},
+		"no 'milestone'": {"name": "x", "steps": good["steps"]},
+		"no steps": {"name": "x", "milestone": "M1", "steps": []},
+		"unknown hook":
+		{"name": "x", "milestone": "M1", "requires": ["warp"], "steps": good["steps"]},
+		"unknown step": {"name": "x", "milestone": "M1", "steps": [{"do": "dance"}]},
+	}
+	for expected: String in cases:
+		assert_string_contains(QaScenario.validate(cases[expected]), expected)

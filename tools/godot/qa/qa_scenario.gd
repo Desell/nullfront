@@ -57,6 +57,29 @@ static func load_file(path: String) -> Dictionary:
 	return scenario
 
 
+## "" when a scenario is well-formed, else what is wrong with it: not an
+## object, no name or milestone, no steps, an unknown step or hook. Runners
+## refuse invalid scenarios (a typo must not turn into a skip or a pass).
+static func validate(scenario: Dictionary) -> String:
+	if scenario.is_empty():
+		return "not a JSON object"
+	for key: String in ["name", "milestone"]:
+		if str(scenario.get(key, "")) == "":
+			return "no '%s'" % key
+	for hook: Variant in scenario.get("requires", []):
+		if not KNOWN_HOOKS.has(hook):
+			return (
+				"unknown hook '%s' in requires (known: %s)" % [hook, ", ".join(KNOWN_HOOKS.keys())]
+			)
+	var steps: Variant = scenario.get("steps", [])
+	if not steps is Array or (steps as Array).is_empty():
+		return "no steps"
+	for step: Variant in steps:
+		if not step is Dictionary or not STEPS.has(str((step as Dictionary).get("do", ""))):
+			return "unknown step %s" % JSON.stringify(step)
+	return ""
+
+
 ## Returns the hooks this build is missing, from the scenario's `requires`.
 func missing_hooks(scenario: Dictionary) -> Array[String]:
 	var missing: Array[String] = []
