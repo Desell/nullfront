@@ -1,0 +1,145 @@
+# Auto-labels PRs by the paths they change (actions/labeler v5).
+# area:* says what the PR touches; review:* says which review lenses it needs.
+# This file is the source of truth for the path rules; docs/PROCESS.md §2
+# summarises it and is fixed to match when they differ. Lenses the paths can't
+# see (performance for script-only changes, architecture for autoloads) are
+# added by the developer (PROCESS.md §2).
+
+area:engine:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "systems/**"
+          - "scenes/**"
+          - "data/**"
+          - "tests/**"
+          - "project.godot"
+          - "**/*.gd"
+          - "**/*.tscn"
+          - "**/*.gdshader"
+          - "docs/ARCHITECTURE.md"
+          - "docs/adr/**"
+
+area:art:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "art/**"
+          - "assets/models/**"
+          - "assets/materials/**"
+          - "tools/blender/**"
+          - "docs/BLENDER_PIPELINE.md"
+
+area:ux:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "scenes/ui/**"
+          - "systems/ui/**"
+          - "assets/branding/**"
+          - "tools/branding/**"
+          - "docs/UX.md"
+          - "docs/BRANDING.md"
+
+area:design:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/GDD.md"
+          - "docs/PLAN.md"
+          - "docs/art/**"
+
+area:tooling:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "tools/ci/**"
+          - "tools/godot/**"
+          - "tools/perf/**"
+          - "tools/github/**"
+          - "tools/*.sh"
+          - "addons/**"
+          - ".gutconfig.json"
+          - "export_presets.cfg"
+          - ".gitattributes"
+          - ".gitignore"
+          - ".godot-version"
+
+area:process:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "CLAUDE.md"
+          - "docs/WORKFLOW.md"
+          - "docs/PROCESS.md"
+          - "docs/CODING_STANDARDS.md"
+
+review:code:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "systems/**"
+          - "scenes/**"
+          - "data/**"
+          - "tests/**"
+          - "project.godot"
+          - "**/*.gd"
+          - "**/*.tscn"
+          - "**/*.gdshader"
+
+review:architecture:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/ARCHITECTURE.md"
+          - "docs/adr/**"
+          - "docs/CODING_STANDARDS.md"
+
+review:performance:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "scenes/**"
+          - "**/*.tscn"
+          - "**/*.gdshader"
+          - "art/**"
+          - "assets/models/**"
+          - "assets/materials/**"
+          - "tools/blender/**"
+          - "tools/perf/**"
+          - "docs/PERFORMANCE.md"
+
+review:asset:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "art/**"
+          - "assets/models/**"
+          - "assets/materials/**"
+          - "tools/blender/**"
+
+review:ux:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "scenes/ui/**"
+          - "systems/ui/**"
+          - "assets/branding/**"
+          - "docs/UX.md"
+          - "docs/BRANDING.md"
+
+review:design:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/GDD.md"
+          - "docs/PLAN.md"
+          - "docs/art/**"
+
+review:lead-dev:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "tools/ci/**"
+          - "tools/godot/**"
+          - "tools/perf/**"
+          - "tools/github/**"
+          - "tools/*.sh"
+          - "addons/**"
+          - "CLAUDE.md"
+          - "docs/WORKFLOW.md"
+          - "docs/PROCESS.md"
+          - ".gutconfig.json"
+          - "export_presets.cfg"
+          - ".gitattributes"
+          - ".gitignore"
+          - ".godot-version"

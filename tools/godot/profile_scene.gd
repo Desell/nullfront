@@ -31,6 +31,8 @@ const BudgetChecker := preload("res://tools/godot/perf/budget_checker.gd")
 const MB := 1024.0 * 1024.0
 const RENDER_KEYS := ["draw_calls", "primitives", "objects"]
 const MACHINE_KEYS := ["frame_ms_p95", "frame_ms_p99", "video_mem_mb", "static_mem_mb"]
+## Aims, never gated: reported as a note when missed.
+const TARGET_KEYS := ["target_frame_ms_p95"]
 
 var _opts := {
 	"scene": "",
@@ -185,16 +187,9 @@ func _finish() -> void:
 	var measured := _peaks.duplicate()
 	measured["frame_ms_p95"] = report["frame_ms"]["p95"]
 	measured["frame_ms_p99"] = report["frame_ms"]["p99"]
+	measured["target_frame_ms_p95"] = report["frame_ms"]["p95"]
 	var budget: Dictionary = BudgetChecker.load_budgets().get("frame", {})
-	var gated := {}
-	for key: String in budget:
-		if key.begins_with("_"):
-			continue
-		if key in RENDER_KEYS and _headless:
-			continue
-		if key in MACHINE_KEYS and not _opts["gate_frame_time"]:
-			continue
-		gated[key] = budget[key]
+	var gated := gated_budgets(budget, _headless, _opts["gate_frame_time"])
 	report["budget"] = budget
 	report["gated"] = gated.keys()
 	report["problems"] = BudgetChecker.over_budget(measured, gated)
@@ -215,6 +210,21 @@ func _finish() -> void:
 	for problem: String in report["problems"]:
 		push_error("profile_scene: over budget: %s" % problem)
 	quit(1 if failed else 0)
+
+
+## The frame budgets a run fails on. Render counters need a renderer;
+## frame time and memory only with --gate-frame-time; aims never.
+static func gated_budgets(budget: Dictionary, headless: bool, gate_frame_time: bool) -> Dictionary:
+	var gated := {}
+	for key: String in budget:
+		if key.begins_with("_") or key in TARGET_KEYS:
+			continue
+		if key in RENDER_KEYS and headless:
+			continue
+		if key in MACHINE_KEYS and not gate_frame_time:
+			continue
+		gated[key] = budget[key]
+	return gated
 
 
 func _print_summary(r: Dictionary, out: String) -> void:
@@ -270,7 +280,13 @@ func _print_summary(r: Dictionary, out: String) -> void:
 	print("gated      %s" % ", ".join(r["gated"]))
 	for problem: String in r["over_budget_not_gated"]:
 		if not problem in r["problems"]:
-			print("note       %s (not gated on this machine)" % problem)
+			var aim: bool = problem.begins_with("target_")
+			print(
+				(
+					"note       %s (%s)"
+					% [problem, "aim, never gated" if aim else "not gated on this machine"]
+				)
+			)
 	print(
 		(
 			"%s; report: %s"

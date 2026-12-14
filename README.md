@@ -73,7 +73,7 @@ godot --headless --path . -s res://tools/godot/check_budgets.gd                 
 godot --path . -s res://tools/godot/profile_scene.gd -- --scene=res://scenes/main.tscn  # frame time and counters
 ```
 
-Budgets, the proposed min-spec and the full profiler options: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+Budgets, the system requirements and the full profiler options: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Builds
 

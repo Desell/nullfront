@@ -35,6 +35,7 @@
 gdlintrc        text eol=lf
 gdformatrc      text eol=lf
 .githooks/*     text eol=lf
+CODEOWNERS      text eol=lf
 
 # Large art sources live in the repo through Git LFS (install: git lfs install).
 # Blender sources are always committed; see docs/BLENDER_PIPELINE.md.
