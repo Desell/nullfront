@@ -23,4 +23,5 @@ Before implementing any feature, scene, shader, or Blender asset, read and follo
 
 ## Project Quick Reference
 - Engine: Godot 4.8-stable (pinned in `.godot-version`). Setup, layout and commands: README.md.
+- Repo settings, branch rules, CI, LFS, PR titles (`<Scope>: <summary>`) and releases: docs/REPO.md.
 - Tests: `godot --headless -s res://addons/gut/gut_cmdln.gd`; Blender: `python -m unittest discover -s tools/blender/tests`.

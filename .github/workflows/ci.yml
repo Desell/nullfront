@@ -1,14 +1,27 @@
 name: CI
 
+# Repo setup, branch rules and why this file looks the way it does: docs/REPO.md.
+# Branch protection requires only the "CI result" job at the bottom, so jobs
+# can be added, renamed or skipped here without touching the ruleset.
+
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 3 * * *" # nightly full run on main, 03:17 UTC (docs/REPO.md §3)
   workflow_dispatch:
 
+# Least privilege: every job only reads the repo. A job that needs more asks
+# for it in its own permissions block.
+permissions:
+  contents: read
+
+# A new push to a PR cancels that PR's superseded run. Runs on main (push,
+# nightly, manual) each get their own group, so none is ever cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -18,15 +31,64 @@ env:
   BPY_VERSION: "5.3.1" # Blender 5.3 as a Python module
 
 jobs:
+  # Decides which heavy jobs a PR needs. Path filters live here, not under
+  # `on:`, because a workflow skipped by `on.paths` never reports a status and
+  # would leave a required check waiting forever. Pushes to main, the nightly
+  # and manual runs always run everything.
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      godot: ${{ steps.filter.outputs.godot }}
+      blender: ${{ steps.filter.outputs.blender }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: tools/ci/changed_paths.sh
+
+  repo:
+    name: Repo checks (LFS, large files)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: LFS-tracked files are pointers, not raw blobs
+        run: tools/ci/check_lfs_pointers.sh
+      - name: No large files outside LFS
+        run: tools/ci/check_large_files.sh
+
   blender:
     name: Blender export pipeline
+    needs: changes
+    if: needs.changes.outputs.blender == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          lfs: true
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      # LFS objects come from the cache when the set of .blend files is
+      # unchanged, which keeps CI off the LFS bandwidth quota (docs/REPO.md §4).
+      - name: List LFS objects
+        run: git lfs ls-files --long | cut -d' ' -f1 | sort > .lfs-ids
+      - name: Cache LFS objects
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+          restore-keys: lfs-
+      - name: Fetch LFS content
+        run: git lfs pull
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
           cache: pip
@@ -42,30 +104,22 @@ jobs:
           python tools/blender/make_test_cube.py
           git diff --exit-code --stat -- assets/models/test/test_cube.glb
 
-  lfs:
-    name: Git LFS pointers
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: LFS-tracked files are pointers, not raw blobs
-        run: tools/ci/check_lfs_pointers.sh
-
   godot:
     name: Godot import, tests, export
+    needs: changes
+    if: needs.changes.outputs.godot == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      pull-requests: write # the test report comment (docs/QA.md §6)
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Read pinned Godot version
         id: godot
         run: echo "version=$(cat .godot-version)" >> "$GITHUB_OUTPUT"
       - name: Cache Godot and export templates
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/godot
@@ -76,6 +130,15 @@ jobs:
         run: tools/ci/install_godot.sh "${{ steps.godot.outputs.version }}"
       - name: Add Godot to PATH
         run: echo "$HOME/godot" >> "$GITHUB_PATH"
+      # Godot re-imports only what changed since the cached .godot/, so most
+      # runs skip the full import. The key changes with any import setting or
+      # asset; restore-keys falls back to the newest cache for this version.
+      - name: Cache Godot import (.godot/)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .godot
+          key: godot-import-${{ steps.godot.outputs.version }}-${{ hashFiles('project.godot', '**/*.import', 'assets/**', 'addons/**/*.gd') }}
+          restore-keys: godot-import-${{ steps.godot.outputs.version }}-
       - name: Import project
         run: godot --headless --path . --import
       - name: Palette materials match palette.json
@@ -88,20 +151,14 @@ jobs:
           godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gjunit_xml_file="$RUNNER_TEMP/reports/gut_junit.xml"
       # Scripted bot scenarios tagged "ci" plus a short seeded monkey run
       # (docs/QA.md §4). --fixed-fps steps the real 1/60 s physics tick as fast
-      # as the CPU allows. Fails on a failed step, a broken invariant or any
-      # script error.
+      # as the CPU allows. Fails on a failed step, a broken invariant, any
+      # script error (boot included), a run that selects nothing, or a skipped
+      # scenario that is not in the allowed-skip list (docs/QA.md §4).
       - name: QA bot runs (scenarios + monkey)
         run: |
           godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- \
             --scenarios res://tests/scenarios --tag ci --monkey 90 --seeds 1 \
-            --report "$RUNNER_TEMP/reports/qa/report.json"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: qa-reports
-          path: ${{ runner.temp }}/reports/
-          if-no-files-found: ignore
-          retention-days: 30
+            --fail-on-skip --report "$RUNNER_TEMP/reports/qa/report.json"
       - name: Performance budgets (models, scenes, textures)
         run: godot --headless --path . -s res://tools/godot/check_budgets.gd
       - name: Install software Vulkan for profiling
@@ -112,11 +169,30 @@ jobs:
       - name: Profile scenes (render budgets)
         timeout-minutes: 10
         run: tools/ci/profile_scenes.sh perf-reports
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: perf-reports
           path: perf-reports/
+          if-no-files-found: ignore
+          retention-days: 30
+      # One Markdown report (GUT, bot runs, profiling), written here without
+      # any write token and posted by the test-report job below.
+      - name: Test report (job summary)
+        if: always()
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 tools/ci/test_report.py --title "Test report (${HEAD_SHA::7})" \
+            --junit "$RUNNER_TEMP/reports/gut_junit.xml" --qa "$RUNNER_TEMP/reports/qa/report.json" \
+            --perf perf-reports --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            > "$RUNNER_TEMP/reports/report.md"
+          cat "$RUNNER_TEMP/reports/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: qa-reports
+          path: ${{ runner.temp }}/reports/
           if-no-files-found: ignore
           retention-days: 30
       - name: Boot smoke test
@@ -130,32 +206,99 @@ jobs:
           godot --headless --path . --export-release "Linux" build/linux/nullfront.x86_64
           godot --headless --path . --export-release "Windows" build/windows/nullfront.exe
           test -s build/linux/nullfront.pck && test -s build/windows/nullfront.pck
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nullfront-builds
           path: build/
-          retention-days: 14
-      # One Markdown report (GUT, bot runs, profiling) in the job summary and
-      # as a single PR comment that each push updates (docs/QA.md §6). Forks
-      # can't comment with this token; the summary still has the report.
-      - name: Test report
-        if: always()
+          retention-days: ${{ github.event_name == 'pull_request' && 7 || 14 }}
+
+  # Posts the godot job's report as one PR comment, updated on every push
+  # (docs/QA.md §6). The write token lives only in this job, which never
+  # checks out or runs PR code: it downloads report.md and calls the API.
+  # When the path filter skipped the Godot job, the old comment is marked
+  # stale instead. Forks get the job summary only.
+  test-report:
+    name: Test report comment
+    needs: [changes, godot]
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write # the test report comment (docs/REPO.md §3 exception)
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        if: needs.godot.result != 'skipped'
+        continue-on-error: true
+        with:
+          name: qa-reports
+          path: reports
+      # The comment is information, not a gate: an API hiccup here must not
+      # fail "CI result". The job summary of the Godot job has the same report.
+      - name: Post or update the comment
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GODOT: ${{ needs.godot.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          python3 tools/ci/test_report.py --title "Test report (${GITHUB_SHA::7})" \
-            --junit "$RUNNER_TEMP/reports/gut_junit.xml" --qa "$RUNNER_TEMP/reports/qa/report.json" \
-            --perf perf-reports --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            > "$RUNNER_TEMP/report.md"
-          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
-          if [[ -n "$PR" && "$SAME_REPO" == "true" ]]; then
-            id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
-              --jq '[.[] | select(.body | startswith("<!-- nullfront-test-report -->"))][0].id // empty')"
-            if [[ -n "$id" ]]; then
-              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/report.md" > /dev/null
-            else
-              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/report.md" > /dev/null
-            fi
+          marker='<!-- nullfront-test-report -->'
+          id=""
+          for page in $(seq 1 20); do
+            # "<comment id or 0> <comments on this page>"
+            read -r found count < <(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100&page=$page" \
+              --jq "\"\\(([.[] | select(.body | startswith(\"$marker\"))][0].id) // 0) \\(length)\"")
+            if [[ "$found" != "0" ]]; then id="$found"; break; fi
+            [[ "$count" -lt 100 ]] && break
+          done
+          if [[ "$GODOT" == "skipped" ]]; then
+            [[ -z "$id" ]] && exit 0
+            old="$(gh api "repos/$GITHUB_REPOSITORY/issues/comments/$id" --jq .body | sed '/^> ⚠️ Stale:/d')"
+            note="> ⚠️ Stale: the path filter skipped the Godot job for ${HEAD_SHA::7} (no game, test or tool changes); the report below is from an earlier commit."
+            printf '%s\n%s\n' "$marker" "$note" > body.md
+            sed "1{/$marker/d}" <<< "$old" >> body.md
+          elif [[ -s reports/report.md ]]; then
+            cp reports/report.md body.md
+          else
+            printf '%s\n### Test report (%s)\n\n❌ No report: the Godot job ended as **%s** before writing one. See [the run](%s).\n' \
+              "$marker" "${HEAD_SHA::7}" "$GODOT" "$RUN_URL" > body.md
+          fi
+          if [[ -n "$id" ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@body.md > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@body.md > /dev/null
+          fi
+
+  # The only check branch protection requires (docs/REPO.md §2). Passes when
+  # every job above passed or was skipped on purpose by the path filter; fails
+  # on any failure or cancellation. Add new jobs to `needs` here.
+  result:
+    name: CI result
+    if: always()
+    needs: [changes, repo, blender, godot, test-report]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All required jobs passed or were skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+          WANT_GODOT: ${{ needs.changes.outputs.godot }}
+          GOT_GODOT: ${{ needs.godot.result }}
+          WANT_BLENDER: ${{ needs.changes.outputs.blender }}
+          GOT_BLENDER: ${{ needs.blender.result }}
+        run: |
+          echo "Job results: $RESULTS"
+          if echo "$RESULTS" | grep -qE '"(failure|cancelled)"'; then
+            echo "::error::A CI job failed or was cancelled."
+            exit 1
+          fi
+          # A job the path filter asked for must have run and passed, not
+          # been skipped for some other reason.
+          if [[ "$WANT_GODOT" == "true" && "$GOT_GODOT" != "success" ]]; then
+            echo "::error::The Godot job was needed but its result is '$GOT_GODOT'."; exit 1
+          fi
+          if [[ "$WANT_BLENDER" == "true" && "$GOT_BLENDER" != "success" ]]; then
+            echo "::error::The Blender job was needed but its result is '$GOT_BLENDER'."; exit 1
           fi

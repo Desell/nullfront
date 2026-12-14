@@ -26,6 +26,7 @@ Plan: `docs/PLAN.md`.
 * Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #8).
 * Logo made the graphic design standard: rules in `docs/BRANDING.md`, GDD Appendix A, CLAUDE.md (PR #9).
 * UX design guide: interaction principles, controls and rebinding, accessibility (measured contrast and colour-blind checks), screen flows and wireframes, open UX questions, in `docs/UX.md`; UX review checklist in `docs/WORKFLOW.md` (PR #10).
+* Repo hardening, `docs/REPO.md`: CI with SHA-pinned actions, read-only permissions, path-aware jobs, Godot import cache and one required `CI result` check; PR title check; large-file check; nightly workflow (QA slot); draft releases on `vX.Y.Z` tags; Dependabot for actions; `SECURITY.md`; rulesets and repo settings as JSON + `tools/github/apply_repo_settings.sh`, which Michael runs (agents can't change settings) (PR #43).
 
 ## Next
 
@@ -99,4 +100,5 @@ From `docs/PLAN.md` §6 (still open unless noted):
 | 2026-12-14 | Under the logo standard, in-world CRT readouts keep green/teal text with red alert bars (only frames, headers and icons follow the logo); caution orange, critical red | Claude, open for review |
 | 2026-12-14 | UX: diegetic first (world → focus prompt → corner HUD → menus), consoles used in a camera "console focus", one verb per action, every screen fully playable with keyboard/mouse or gamepad, never colour alone (caution orange and critical red also differ by icon and sound), no `void_purple` text | Claude (UX.md), open for review |
 | 2026-12-14 | Keep GUT for all Godot tests (no gdUnit4); a scripted bot + seeded monkey drive the real game on every PR and nightly; every fixed bug gets a regression test; severity high/medium/low as in reviews | Claude (QA), open for review |
+| 2026-12-14 | `main` protected by a ruleset: PR required (0 approvals, since agents use the owner's account), threads resolved, `CI result` + `PR title` checks, squash only, no bypass; PR titles `<Scope>: <summary>`; SemVer tags, M<n> → v0.n.0, draft releases from CI | Claude (repo), open for review |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |

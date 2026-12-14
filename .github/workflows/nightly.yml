@@ -1,18 +1,22 @@
-name: Nightly QA
+name: Nightly
 
-# The long checks that are too slow for every PR (docs/QA.md §5): every
-# scenario, long monkey runs with fresh seeds, the GUT suite three times to
-# find flaky tests, longer scene profiling, and booting the exported Linux
-# build. A failure opens (or comments on) one issue labelled "nightly".
+# The nightly slot. CI itself also runs nightly on main (schedule in ci.yml);
+# this workflow holds the slower checks that don't belong on every PR. The QA
+# plan adds its nightly jobs here (soak tests, long scene profiles, ...).
+# Nightly failures are not branch protection checks: they open no PR gate,
+# they show up in the Actions tab and GitHub's failure email to the owner.
 
 on:
   schedule:
-    - cron: "17 3 * * *" # 03:17 UTC daily, off the hour to avoid queue spikes
+    - cron: "41 3 * * *" # 03:41 UTC, after CI's nightly run
   workflow_dispatch:
     inputs:
       monkey_seconds:
-        description: Game seconds per monkey run
+        description: Game seconds per QA monkey run
         default: "600"
+
+permissions:
+  contents: read
 
 concurrency:
   group: nightly
@@ -23,24 +27,48 @@ defaults:
     shell: bash
 
 jobs:
-  nightly:
-    name: Nightly QA
+  history:
+    name: Repo history audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: No large non-LFS blob anywhere in history
+        run: tools/ci/check_large_files.sh --history
+      - name: Repo size report
+        run: |
+          git count-objects -vH | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "LFS files in HEAD: $(git lfs ls-files | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # QA: add nightly jobs below this line (docs/REPO.md §3).
+
+  # The long QA checks too slow for every PR (docs/QA.md §5): GUT three times
+  # to find flaky tests, every scenario, long monkey runs (two fixed seeds and
+  # one new seed per night), longer scene profiling, and an export of the
+  # Linux build that is booted (PR CI builds exports but never runs them).
+  # Read-only: a failure shows in the Actions tab and GitHub's email, and the
+  # QA lead files the issue (docs/QA.md §7.2).
+  qa:
+    name: QA nightly
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    permissions:
-      contents: read
-      issues: write
     env:
       MONKEY_SECONDS: ${{ inputs.monkey_seconds || '600' }}
-      REPORTS: ${{ github.workspace }}/../reports
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Read pinned Godot version
         id: godot
-        run: echo "version=$(cat .godot-version)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(cat .godot-version)" >> "$GITHUB_OUTPUT"
+          echo "REPORTS=$RUNNER_TEMP/reports" >> "$GITHUB_ENV"
       - name: Cache Godot and export templates
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/godot
@@ -56,8 +84,8 @@ jobs:
       - name: Import project
         run: godot --headless --path . --import
 
-      # Three full runs; a test that fails in some runs but not all is flaky
-      # (docs/QA.md §7: a flaky test is a bug, severity S3, owned by QA).
+      # A test that fails in some runs but not all is flaky (docs/QA.md §7.3:
+      # a flaky test is a medium bug).
       - name: GUT x3 (flake hunt)
         id: gut
         continue-on-error: true
@@ -70,16 +98,15 @@ jobs:
           python3 tools/ci/flaky_tests.py "$REPORTS"/gut_junit_*.xml | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
 
-      # Every scenario (not only "ci"), then long monkey runs: two fixed seeds
-      # (comparable night to night) and one new seed per night (new paths).
       - name: QA bot runs (all scenarios + long monkey)
-        id: qa
+        id: bot
         continue-on-error: true
+        env:
+          NEW_SEED: ${{ github.run_number }}
         run: |
           godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- \
-            --scenarios res://tests/scenarios --monkey "$MONKEY_SECONDS" \
-            --seeds "1,2,${{ github.run_number }}" \
-            --report "$REPORTS/qa/report.json"
+            --scenarios res://tests/scenarios --monkey "$MONKEY_SECONDS" --seeds "1,2,$NEW_SEED" \
+            --fail-on-skip --report "$REPORTS/qa/report.json"
 
       - name: Install software Vulkan for profiling
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends mesa-vulkan-drivers xvfb
@@ -91,8 +118,6 @@ jobs:
           PROFILE_WARMUP: "60"
         run: tools/ci/profile_scenes.sh "$REPORTS/perf"
 
-      # PR CI builds the exports but never runs them. Booting the real
-      # exported binary catches resources that the export filters drop.
       - name: Export and boot the Linux build
         id: export
         continue-on-error: true
@@ -105,42 +130,32 @@ jobs:
 
       - name: Report
         if: always()
+        env:
+          GUT: ${{ steps.gut.outcome }}
+          BOT: ${{ steps.bot.outcome }}
+          PERF: ${{ steps.perf.outcome }}
+          EXPORT: ${{ steps.export.outcome }}
         run: |
-          last="$(ls "$REPORTS"/gut_junit_*.xml 2>/dev/null | tail -1 || true)"
+          last="$(find "$REPORTS" -name 'gut_junit_*.xml' | sort | tail -1)"
           python3 tools/ci/test_report.py --title "Nightly QA ($(date -u +%F), ${GITHUB_SHA::7})" \
             --junit "$last" --qa "$REPORTS/qa/report.json" --perf "$REPORTS/perf" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             > "$REPORTS/report.md"
           {
             echo "| Check | Outcome |"; echo "|---|---|"
-            echo "| GUT x3 | ${{ steps.gut.outcome }} |"
-            echo "| QA bot runs | ${{ steps.qa.outcome }} |"
-            echo "| Scene profiling | ${{ steps.perf.outcome }} |"
-            echo "| Exported build boots | ${{ steps.export.outcome }} |"
+            echo "| GUT x3 | $GUT |"
+            echo "| QA bot runs | $BOT |"
+            echo "| Scene profiling | $PERF |"
+            echo "| Exported build boots | $EXPORT |"
             echo
           } >> "$REPORTS/report.md"
           cat "$REPORTS/report.md" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: nightly-qa-reports
           path: ${{ env.REPORTS }}/
           retention-days: 30
-
-      - name: Open or update the nightly issue on failure
-        if: steps.gut.outcome == 'failure' || steps.qa.outcome == 'failure' || steps.perf.outcome == 'failure' || steps.export.outcome == 'failure'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/labels" -f name=nightly -f color=B60205 \
-            -f description="Nightly QA failure (docs/QA.md)" > /dev/null 2>&1 || true
-          number="$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=nightly&state=open&per_page=1" --jq '.[0].number // empty')"
-          if [[ -n "$number" ]]; then
-            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$number/comments" -F body=@"$REPORTS/report.md" > /dev/null
-          else
-            gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="Nightly QA failing" \
-              -f "labels[]=nightly" -F body=@"$REPORTS/report.md" > /dev/null
-          fi
-      - name: Fail the run if any check failed
-        if: steps.gut.outcome == 'failure' || steps.qa.outcome == 'failure' || steps.perf.outcome == 'failure' || steps.export.outcome == 'failure'
+      - name: Fail the job if any check failed
+        if: steps.gut.outcome == 'failure' || steps.bot.outcome == 'failure' || steps.perf.outcome == 'failure' || steps.export.outcome == 'failure'
         run: exit 1
