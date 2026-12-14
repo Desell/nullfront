@@ -16,9 +16,16 @@ func test_has_exactly_the_four_gdd_rooms() -> void:
 	for room in layout.rooms():
 		names.append(room.display_name)
 	names.sort()
-	assert_eq(names, [
-		"Airlock, Cargo & Armory Bay", "Bridge / Helm", "Engineering & Reactor Bay", "Living Quarters & Galley",
-	], "one 4-room ship (GDD §3, §5)")
+	assert_eq(
+		names,
+		[
+			"Airlock, Cargo & Armory Bay",
+			"Bridge / Helm",
+			"Engineering & Reactor Bay",
+			"Living Quarters & Galley",
+		],
+		"one 4-room ship (GDD §3, §5)"
+	)
 
 
 func test_every_space_is_reachable_from_the_bridge() -> void:
@@ -26,7 +33,9 @@ func test_every_space_is_reachable_from_the_bridge() -> void:
 	var queue: Array[ShipSpace] = [layout.get_space(&"bridge")]
 	while not queue.is_empty():
 		var space: ShipSpace = queue.pop_front()
-		for side in [ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST]:
+		for side in [
+			ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
+		]:
 			for opening in layout.openings(space, side):
 				var other: ShipSpace = opening["other"]
 				if not seen.has(other.id):
@@ -37,17 +46,30 @@ func test_every_space_is_reachable_from_the_bridge() -> void:
 
 func test_doorways_are_tall_and_wide_enough_to_walk_through() -> void:
 	for space in layout.spaces:
-		for side in [ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST]:
+		for side in [
+			ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
+		]:
 			for opening in layout.openings(space, side):
-				assert_gte(float(opening["to"]) - float(opening["from"]), 1.0, "%s doorway width" % space.id)
-				assert_gte(float(opening["height"]), 1.2, "%s doorway height (crawlways need a crouch)" % space.id)
+				assert_gte(
+					float(opening["to"]) - float(opening["from"]),
+					1.0,
+					"%s doorway width" % space.id
+				)
+				assert_gte(
+					float(opening["height"]),
+					1.2,
+					"%s doorway height (crawlways need a crouch)" % space.id
+				)
 
 
 func test_spaces_do_not_overlap() -> void:
 	for a in layout.spaces:
 		for b in layout.spaces:
 			if a != b:
-				assert_false(a.rect.grow(-0.01).intersects(b.rect.grow(-0.01)), "%s overlaps %s" % [a.id, b.id])
+				assert_false(
+					a.rect.grow(-0.01).intersects(b.rect.grow(-0.01)),
+					"%s overlaps %s" % [a.id, b.id]
+				)
 
 
 func test_every_room_has_a_viewport() -> void:
@@ -73,7 +95,9 @@ func test_floor_holds_a_player_in_every_room() -> void:
 	var space_state := ship.get_world_3d().direct_space_state
 	for space in layout.spaces:
 		var c := space.center() + Vector3(0.3, 0, 0.3)
-		var hit := space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c + Vector3.UP, c + Vector3.DOWN))
+		var hit := space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(c + Vector3.UP, c + Vector3.DOWN)
+		)
 		assert_false(hit.is_empty(), "%s has a floor" % space.id)
 
 
@@ -102,5 +126,7 @@ func test_no_void_purple_inside_the_ship() -> void:
 		for i in mesh_instance.mesh.get_surface_count():
 			var mat: Material = mesh_instance.get_active_material(i)
 			if mat and mat.resource_path.begins_with(Palette.MATERIAL_DIR):
-				assert_false(Palette.is_void(mat.resource_path.get_file().get_basename()),
-					"purple is reserved for The Nothing")
+				assert_false(
+					Palette.is_void(mat.resource_path.get_file().get_basename()),
+					"purple is reserved for The Nothing"
+				)

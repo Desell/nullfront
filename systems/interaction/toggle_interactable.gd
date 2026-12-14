@@ -75,7 +75,9 @@ func _update_visual() -> void:
 	var target := _rest_transform
 	if is_on() != rest_is_on:
 		var rot := on_rotation_degrees * (PI / 180.0)
-		target = Transform3D(_rest_transform.basis * Basis.from_euler(rot), _rest_transform.origin + on_offset)
+		target = Transform3D(
+			_rest_transform.basis * Basis.from_euler(rot), _rest_transform.origin + on_offset
+		)
 	if _tween:
 		_tween.kill()
 	if not is_inside_tree() or move_time <= 0.0:

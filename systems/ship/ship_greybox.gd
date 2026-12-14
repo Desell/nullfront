@@ -71,7 +71,9 @@ func _build_space(space: ShipSpace) -> void:
 	_ceiling_beams(space)
 
 	var panes: Array = []
-	for side in [ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST]:
+	for side in [
+		ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
+	]:
 		_build_wall(body, space, side, panes)
 
 	root.add_child(_merge_boxes(space))
@@ -84,18 +86,43 @@ func _build_space(space: ShipSpace) -> void:
 
 # --- Walls -------------------------------------------------------------------
 
+
 ## Frame for one side: where the wall plane is, which way is out, which axis
 ## runs along it.
 func _side_frame(space: ShipSpace, side: ShipSpace.Side) -> Dictionary:
 	match side:
 		ShipSpace.Side.NORTH:
-			return {"plane": space.min_z(), "out": Vector3.FORWARD, "along": Vector3.RIGHT, "a0": space.min_x(), "a1": space.max_x()}
+			return {
+				"plane": space.min_z(),
+				"out": Vector3.FORWARD,
+				"along": Vector3.RIGHT,
+				"a0": space.min_x(),
+				"a1": space.max_x()
+			}
 		ShipSpace.Side.SOUTH:
-			return {"plane": space.max_z(), "out": Vector3.BACK, "along": Vector3.RIGHT, "a0": space.min_x(), "a1": space.max_x()}
+			return {
+				"plane": space.max_z(),
+				"out": Vector3.BACK,
+				"along": Vector3.RIGHT,
+				"a0": space.min_x(),
+				"a1": space.max_x()
+			}
 		ShipSpace.Side.WEST:
-			return {"plane": space.min_x(), "out": Vector3.LEFT, "along": Vector3.BACK, "a0": space.min_z(), "a1": space.max_z()}
+			return {
+				"plane": space.min_x(),
+				"out": Vector3.LEFT,
+				"along": Vector3.BACK,
+				"a0": space.min_z(),
+				"a1": space.max_z()
+			}
 		_:
-			return {"plane": space.max_x(), "out": Vector3.RIGHT, "along": Vector3.BACK, "a0": space.min_z(), "a1": space.max_z()}
+			return {
+				"plane": space.max_x(),
+				"out": Vector3.RIGHT,
+				"along": Vector3.BACK,
+				"a0": space.min_z(),
+				"a1": space.max_z()
+			}
 
 
 ## World point on a side: `a` along the wall, height `y`, `d` metres outward
@@ -121,11 +148,26 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 	var h := space.height
 	var holes: Array = []  # {from, to, y0, y1, kind}
 	for opening in layout.openings(space, side):
-		holes.append({"from": opening["from"], "to": opening["to"], "y0": 0.0, "y1": opening["height"], "kind": "door"})
+		holes.append(
+			{
+				"from": opening["from"],
+				"to": opening["to"],
+				"y0": 0.0,
+				"y1": opening["height"],
+				"kind": "door"
+			}
+		)
 	for window in space.windows:
 		if window.side == side:
-			holes.append({"from": window.center - window.width / 2, "to": window.center + window.width / 2,
-				"y0": window.sill, "y1": window.sill + window.height, "kind": "window"})
+			holes.append(
+				{
+					"from": window.center - window.width / 2,
+					"to": window.center + window.width / 2,
+					"y0": window.sill,
+					"y1": window.sill + window.height,
+					"kind": "window"
+				}
+			)
 
 	# North/south walls run a thickness past the ends to close the corners.
 	var a0: float = f["a0"]
@@ -155,7 +197,12 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 			var y1: float = minf(span[1], h)
 			if y1 - y0 < 0.001:
 				continue
-			_solid(body, space.wall_color, _side_point(f, mid, (y0 + y1) / 2, t / 2), _side_size(f, to - from, y1 - y0, t))
+			_solid(
+				body,
+				space.wall_color,
+				_side_point(f, mid, (y0 + y1) / 2, t / 2),
+				_side_size(f, to - from, y1 - y0, t)
+			)
 
 	# Ribs on the inside of the wall, kept clear of the holes.
 	var n := int(floor((float(f["a1"]) - float(f["a0"])) / RIB_SPACING))
@@ -166,10 +213,17 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 			if a > float(hole["from"]) - 0.3 and a < float(hole["to"]) + 0.3:
 				clear = false
 		if clear:
-			_detail("gunmetal", _side_point(f, a, h / 2, -RIB_DEPTH / 2), _side_size(f, RIB_WIDTH, h, RIB_DEPTH))
+			_detail(
+				"gunmetal",
+				_side_point(f, a, h / 2, -RIB_DEPTH / 2),
+				_side_size(f, RIB_WIDTH, h, RIB_DEPTH)
+			)
 	# Kick plate along the floor.
-	_detail("gunmetal", _side_point(f, (float(f["a0"]) + float(f["a1"])) / 2, 0.06, -0.02),
-		_side_size(f, float(f["a1"]) - float(f["a0"]), 0.12, 0.04))
+	_detail(
+		"gunmetal",
+		_side_point(f, (float(f["a0"]) + float(f["a1"])) / 2, 0.06, -0.02),
+		_side_size(f, float(f["a1"]) - float(f["a0"]), 0.12, 0.04)
+	)
 
 	for hole in holes:
 		if hole["kind"] == "door":
@@ -191,14 +245,23 @@ func _door_frame(space: ShipSpace, f: Dictionary, hole: Dictionary) -> void:
 		while y < top:
 			var seg := minf(STRIPE, top - y)
 			var color := "hazard_yellow" if stripe % 2 == 0 else "hazard_black"
-			_detail(color, _side_point(f, post_a, y + seg / 2, -0.04), _side_size(f, FRAME_WIDTH, seg, 0.08))
+			_detail(
+				color,
+				_side_point(f, post_a, y + seg / 2, -0.04),
+				_side_size(f, FRAME_WIDTH, seg, 0.08)
+			)
 			y += seg
 			stripe += 1
-	_detail("gunmetal", _side_point(f, (from + to) / 2, top + FRAME_WIDTH / 2, -0.04),
-		_side_size(f, to - from + 2 * FRAME_WIDTH, FRAME_WIDTH, 0.08))
+	_detail(
+		"gunmetal",
+		_side_point(f, (from + to) / 2, top + FRAME_WIDTH / 2, -0.04),
+		_side_size(f, to - from + 2 * FRAME_WIDTH, FRAME_WIDTH, 0.08)
+	)
 
 
-func _window_frame(body: StaticBody3D, space: ShipSpace, f: Dictionary, hole: Dictionary, panes: Array) -> void:
+func _window_frame(
+	body: StaticBody3D, space: ShipSpace, f: Dictionary, hole: Dictionary, panes: Array
+) -> void:
 	var from: float = hole["from"]
 	var to: float = hole["to"]
 	var y0: float = hole["y0"]
@@ -206,10 +269,26 @@ func _window_frame(body: StaticBody3D, space: ShipSpace, f: Dictionary, hole: Di
 	var w := 0.12
 	var depth := layout.wall_thickness + 0.1
 	var d := layout.wall_thickness / 2 - 0.05
-	_detail("gunmetal", _side_point(f, from - w / 2, (y0 + y1) / 2, d), _side_size(f, w, y1 - y0 + 2 * w, depth))
-	_detail("gunmetal", _side_point(f, to + w / 2, (y0 + y1) / 2, d), _side_size(f, w, y1 - y0 + 2 * w, depth))
-	_detail("gunmetal", _side_point(f, (from + to) / 2, y0 - w / 2, d), _side_size(f, to - from, w, depth))
-	_detail("gunmetal", _side_point(f, (from + to) / 2, y1 + w / 2, d), _side_size(f, to - from, w, depth))
+	_detail(
+		"gunmetal",
+		_side_point(f, from - w / 2, (y0 + y1) / 2, d),
+		_side_size(f, w, y1 - y0 + 2 * w, depth)
+	)
+	_detail(
+		"gunmetal",
+		_side_point(f, to + w / 2, (y0 + y1) / 2, d),
+		_side_size(f, w, y1 - y0 + 2 * w, depth)
+	)
+	_detail(
+		"gunmetal",
+		_side_point(f, (from + to) / 2, y0 - w / 2, d),
+		_side_size(f, to - from, w, depth)
+	)
+	_detail(
+		"gunmetal",
+		_side_point(f, (from + to) / 2, y1 + w / 2, d),
+		_side_size(f, to - from, w, depth)
+	)
 	# Glass: blocks players, shows the exterior.
 	var center := _side_point(f, (from + to) / 2, (y0 + y1) / 2, layout.wall_thickness / 2)
 	var size := _side_size(f, to - from, y1 - y0, 0.04)
@@ -237,12 +316,21 @@ func _ceiling_beams(space: ShipSpace) -> void:
 	for k in range(1, n + 1):
 		var a := (r.position.x if along_x else r.position.y) + length * k / (n + 1)
 		if along_x:
-			_detail("gunmetal", Vector3(a, space.height - 0.09, r.get_center().y), Vector3(0.16, 0.18, r.size.y))
+			_detail(
+				"gunmetal",
+				Vector3(a, space.height - 0.09, r.get_center().y),
+				Vector3(0.16, 0.18, r.size.y)
+			)
 		else:
-			_detail("gunmetal", Vector3(r.get_center().x, space.height - 0.09, a), Vector3(r.size.x, 0.18, 0.16))
+			_detail(
+				"gunmetal",
+				Vector3(r.get_center().x, space.height - 0.09, a),
+				Vector3(r.size.x, 0.18, 0.16)
+			)
 
 
 # --- Pieces ------------------------------------------------------------------
+
 
 ## Visible and solid.
 func _solid(body: StaticBody3D, color: String, center: Vector3, size: Vector3) -> void:
@@ -323,6 +411,7 @@ static func add_box(st: SurfaceTool, center: Vector3, size: Vector3) -> void:
 
 # --- Hatches and volumes ----------------------------------------------------
 
+
 func _add_hatch(root: Node3D, space: ShipSpace, side: ShipSpace.Side) -> void:
 	var openings := layout.openings(space, side)
 	if openings.is_empty():
@@ -355,8 +444,10 @@ func _space_volume(space: ShipSpace) -> Area3D:
 	shape.shape = box
 	shape.position = space.center() + Vector3(0, space.height / 2, 0)
 	area.add_child(shape)
-	area.body_entered.connect(func(body: Node3D) -> void:
-		if body.has_method("enter_space"):
-			body.enter_space(space)
-		space_entered.emit(body, space))
+	area.body_entered.connect(
+		func(body: Node3D) -> void:
+			if body.has_method("enter_space"):
+				body.enter_space(space)
+			space_entered.emit(body, space)
+	)
 	return area

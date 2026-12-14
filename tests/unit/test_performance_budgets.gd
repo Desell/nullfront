@@ -5,11 +5,13 @@ extends GutTest
 const BudgetChecker := preload("res://tools/godot/perf/budget_checker.gd")
 
 const BUDGETS := {
-	"assets": {
+	"assets":
+	{
 		"default": {"triangles": 100, "surfaces": 2},
 		"prop_": {"triangles": 500, "surfaces": 4},
 	},
-	"scenes": {
+	"scenes":
+	{
 		"default": {"triangles": 1000, "lights": 4, "shadow_lights": 1},
 		"res://scenes/ship/": {"triangles": 2000},
 		"res://scenes/ship/bridge/": {"lights": 8},
@@ -53,11 +55,16 @@ func test_asset_budget_picks_category_prefix() -> void:
 
 func test_scene_budget_merges_longest_folder_prefix() -> void:
 	var checker := BudgetChecker.new(BUDGETS)
-	assert_eq(checker.scene_budget("res://scenes/main.tscn"), {"triangles": 1000, "lights": 4, "shadow_lights": 1})
+	assert_eq(
+		checker.scene_budget("res://scenes/main.tscn"),
+		{"triangles": 1000, "lights": 4, "shadow_lights": 1}
+	)
 	assert_eq(checker.scene_budget("res://scenes/ship/hull.tscn")["triangles"], 2000)
 	var bridge := checker.scene_budget("res://scenes/ship/bridge/helm.tscn")
 	assert_eq(bridge["lights"], 8, "longest prefix wins")
-	assert_eq(bridge["triangles"], 1000, "keys it doesn't set come from default, not a shorter prefix")
+	assert_eq(
+		bridge["triangles"], 1000, "keys it doesn't set come from default, not a shorter prefix"
+	)
 
 
 func test_texture_budget_by_folder_and_exempt() -> void:
@@ -175,7 +182,9 @@ func test_measure_skips_children_of_hidden_nodes() -> void:
 	hidden_group.add_child(_box())
 	root.add_child(hidden_group)
 	root.add_child(_box())
-	assert_eq(BudgetChecker.measure(root)["triangles"], 12, "box under a hidden parent is not drawn")
+	assert_eq(
+		BudgetChecker.measure(root)["triangles"], 12, "box under a hidden parent is not drawn"
+	)
 
 
 func test_multimesh_override_replaces_surface_materials() -> void:

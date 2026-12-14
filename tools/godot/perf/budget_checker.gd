@@ -7,7 +7,9 @@ extends RefCounted
 ## tools/godot/profile_scene.gd measures frames.
 
 const BUDGETS_PATH := "res://tools/perf/budgets.json"
-const IMAGE_EXTENSIONS := ["png", "jpg", "jpeg", "webp", "tga", "bmp", "exr", "hdr", "svg", "ktx", "dds"]
+const IMAGE_EXTENSIONS := [
+	"png", "jpg", "jpeg", "webp", "tga", "bmp", "exr", "hdr", "svg", "ktx", "dds"
+]
 
 var budgets: Dictionary
 
@@ -88,7 +90,9 @@ static func measure(root: Node) -> Dictionary:
 	return m
 
 
-static func _measure_node(node: Node, m: Dictionary, materials: Dictionary, parent_hidden := false) -> void:
+static func _measure_node(
+	node: Node, m: Dictionary, materials: Dictionary, parent_hidden := false
+) -> void:
 	# Hidden nodes and everything under them are not drawn.
 	var hidden := parent_hidden or (node is Node3D and not (node as Node3D).visible)
 	if not hidden:
@@ -101,7 +105,9 @@ static func _measure_node(node: Node, m: Dictionary, materials: Dictionary, pare
 				_add_material(materials, mi.get_active_material(s))
 		elif node is MultiMeshInstance3D and node.multimesh and node.multimesh.mesh:
 			var mm := (node as MultiMeshInstance3D).multimesh
-			var count := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+			var count := (
+				mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+			)
 			m["mesh_instances"] += 1
 			m["triangles"] += mesh_triangles(mm.mesh) * count
 			m["draw_calls"] += mm.mesh.get_surface_count()
@@ -164,13 +170,19 @@ static func over_budget(metrics: Dictionary, budget: Dictionary) -> PackedString
 
 
 static func _num(value: Variant) -> String:
-	return str(int(value)) if is_equal_approx(float(value), roundf(float(value))) else "%.2f" % float(value)
+	return (
+		str(int(value))
+		if is_equal_approx(float(value), roundf(float(value)))
+		else "%.2f" % float(value)
+	)
 
 
 ## Checks one .glb/.gltf/.tscn/.scn or image. Returns {path, kind, metrics,
 ## budget, problems}.
 func check_path(path: String) -> Dictionary:
-	var result := {"path": path, "kind": "", "metrics": {}, "budget": {}, "problems": PackedStringArray()}
+	var result := {
+		"path": path, "kind": "", "metrics": {}, "budget": {}, "problems": PackedStringArray()
+	}
 	var ext := path.get_extension().to_lower()
 	if ext in IMAGE_EXTENSIONS:
 		result["kind"] = "texture"

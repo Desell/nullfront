@@ -32,7 +32,10 @@ func test_toggle_flips_on_press_and_tells_listeners() -> void:
 
 
 func test_requests_from_out_of_range_are_ignored() -> void:
-	var toggle := _make("res://systems/interaction/toggle_interactable.gd", Vector3(0, 1.6, -10)) as ToggleInteractable
+	var toggle := (
+		_make("res://systems/interaction/toggle_interactable.gd", Vector3(0, 1.6, -10))
+		as ToggleInteractable
+	)
 	toggle.request(Interactable.Action.PRIMARY_START)
 	assert_false(toggle.is_on(), "the server refuses a player 10 m away")
 
