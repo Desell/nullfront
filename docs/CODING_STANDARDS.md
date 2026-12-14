@@ -103,7 +103,8 @@ signals → enums → constants → static vars → @export vars
 * **No magic numbers in logic.** Name them as constants or exports
   (`RANGE_TOLERANCE := 1.0  ## extra metres allowed for lag`).
 * **Files stay small**: under 600 lines, at most 8 parameters per function,
-  20 public methods per class **[checked]**. Split a growing class by
+  20 public methods per class **[checked]** (test scripts are exempt from
+  the method limit: `tests/gdlintrc`). Split a growing class by
   responsibility.
 * `TODO` comments name the milestone or issue: `# TODO(M7): replicate`.
 
@@ -283,7 +284,7 @@ repository rules); skip it once with `git commit --no-verify` only if you
 will fix it before pushing.
 
 Tool versions are pinned in `tools/requirements-dev.txt`; the settings are
-in `gdformatrc`, `gdlintrc`, `ruff.toml`, `.editorconfig` and
+in `gdformatrc`, `gdlintrc` (and `tests/gdlintrc`), `ruff.toml`, `.editorconfig` and
 `project.godot` `[debug]`.
 
 ## 12. Lead developer review

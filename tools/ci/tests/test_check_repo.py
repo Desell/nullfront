@@ -130,6 +130,18 @@ class TextHygieneTest(unittest.TestCase):
         )
 
 
+class LinterConfigTest(unittest.TestCase):
+    def test_tests_config_may_only_differ_in_public_methods(self):
+        root = "# root\nmax-line-length: 100\nmax-public-methods: 20\n"
+        same = "# tests\nmax-line-length: 100\nmax-public-methods: 200\n"
+        drift = "# tests\nmax-line-length: 120\nmax-public-methods: 200\n"
+        ok = {"gdlintrc": root, "tests/gdlintrc": same}
+        bad = {"gdlintrc": root, "tests/gdlintrc": drift}
+        self.assertEqual(check_repo.check_linter_configs(repo(ok)), [])
+        self.assertEqual(len(check_repo.check_linter_configs(repo(bad))), 1)
+        self.assertEqual(len(check_repo.check_linter_configs(repo({"gdlintrc": root}))), 1)
+
+
 class ArchitectureTest(unittest.TestCase):
     def files(self, ship_body: str) -> dict[str, str]:
         files = script("systems/art/palette.gd", "class_name Palette\nextends RefCounted\n")

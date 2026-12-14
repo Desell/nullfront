@@ -69,7 +69,17 @@ step() {
 if ((${#gd_files[@]})); then
   if ((fix)); then gdformat "${gd_files[@]}"; fi
   step "gdformat (GDScript formatting)" gdformat --check "${gd_files[@]}"
-  step "gdlint (GDScript lint)" gdlint "${gd_files[@]}"
+  # tests/ has its own gdlintrc (GUT scripts have one public method per
+  # test); gdlint reads the config from the directory it runs in.
+  game_gd=()
+  test_gd=()
+  for f in "${gd_files[@]}"; do
+    if [[ "$f" == tests/* ]]; then test_gd+=("$PWD/$f"); else game_gd+=("$f"); fi
+  done
+  if ((${#game_gd[@]})); then step "gdlint (GDScript lint)" gdlint "${game_gd[@]}"; fi
+  if ((${#test_gd[@]})); then
+    step "gdlint (GDScript lint, tests/)" bash -c 'cd tests && gdlint "$@"' _ "${test_gd[@]}"
+  fi
 fi
 if ((${#py_files[@]})); then
   if ((fix)); then

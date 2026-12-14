@@ -22,6 +22,7 @@ Checks:
   * architecture: systems/<module> only uses the modules that
     tools/ci/architecture.json allows; game code never references tests/,
     tools/ or GUT.
+  * linter configs: tests/gdlintrc stays in step with gdlintrc.
   * text hygiene (.editorconfig): final newline, no trailing whitespace, tabs
     for GDScript and shaders, spaces for Python, JSON, YAML and shell.
   * code patterns: no assert() as a network-authority guard, no hard-coded
@@ -302,6 +303,24 @@ def check_text_hygiene(repo: Repo) -> list[str]:
     return problems
 
 
+def check_linter_configs(repo: Repo) -> list[str]:
+    """tests/gdlintrc must equal gdlintrc apart from its header and the
+    max-public-methods limit, so the two can't drift apart."""
+
+    def settings(text: str) -> list[str]:
+        return [
+            line
+            for line in text.splitlines()
+            if line and not line.startswith("#") and not line.startswith("max-public-methods:")
+        ]
+
+    if "gdlintrc" not in repo.files or "tests/gdlintrc" not in repo.files:
+        return ["gdlintrc and tests/gdlintrc must both exist (CODING_STANDARDS §11)"]
+    if settings(repo.text("gdlintrc")) != settings(repo.text("tests/gdlintrc")):
+        return ["tests/gdlintrc differs from gdlintrc beyond max-public-methods; keep them in step"]
+    return []
+
+
 def load_architecture() -> dict:
     with open(os.path.join(ROOT, "tools", "ci", "architecture.json"), encoding="utf-8") as f:
         return json.load(f)
@@ -427,7 +446,8 @@ def git(*args: str) -> str:
 
 def load_repo() -> Repo:
     files = [f for f in git("ls-files", "-z").split("\0") if f]
-    files = [f for f in files if os.path.exists(os.path.join(ROOT, f))]  # skip staged deletes
+    # Unmerged files are listed once per stage; deleted-but-staged files are gone.
+    files = [f for f in dict.fromkeys(files) if os.path.exists(os.path.join(ROOT, f))]
     eol = {}
     for line in git("ls-files", "--eol", "-z").split("\0"):
         if not line:
@@ -452,6 +472,7 @@ def run_all(repo: Repo, arch: dict) -> list[str]:
         + check_sidecars(repo)
         + check_git_attributes(repo)
         + check_text_hygiene(repo)
+        + check_linter_configs(repo)
         + check_architecture(repo, arch)
         + check_code_patterns(repo)
     )
