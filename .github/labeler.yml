@@ -1,6 +1,9 @@
 # Auto-labels PRs by the paths they change (actions/labeler v5).
 # area:* says what the PR touches; review:* says which review lenses it needs.
-# The routing matrix behind these rules is docs/PROCESS.md §2. Keep both in step.
+# This file is the source of truth for the path rules; docs/PROCESS.md §2
+# summarises it and is fixed to match when they differ. Lenses the paths can't
+# see (performance for script-only changes, architecture for autoloads) are
+# added by the developer (PROCESS.md §2).
 
 area:engine:
   - changed-files:
@@ -71,6 +74,7 @@ review:code:
       - any-glob-to-any-file:
           - "systems/**"
           - "scenes/**"
+          - "data/**"
           - "tests/**"
           - "project.godot"
           - "**/*.gd"
@@ -83,7 +87,6 @@ review:architecture:
           - "docs/ARCHITECTURE.md"
           - "docs/adr/**"
           - "docs/CODING_STANDARDS.md"
-          - "project.godot"
 
 review:performance:
   - changed-files:
@@ -91,9 +94,10 @@ review:performance:
           - "scenes/**"
           - "**/*.tscn"
           - "**/*.gdshader"
+          - "art/**"
           - "assets/models/**"
           - "assets/materials/**"
-          - "art/blender/**"
+          - "tools/blender/**"
           - "tools/perf/**"
           - "docs/PERFORMANCE.md"
 
@@ -134,6 +138,8 @@ review:lead-dev:
           - "CLAUDE.md"
           - "docs/WORKFLOW.md"
           - "docs/PROCESS.md"
-          - "docs/CODING_STANDARDS.md"
           - ".gutconfig.json"
           - "export_presets.cfg"
+          - ".gitattributes"
+          - ".gitignore"
+          - ".godot-version"
