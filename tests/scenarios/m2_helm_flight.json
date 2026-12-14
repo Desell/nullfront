@@ -1,0 +1,19 @@
+{
+  "name": "m2_helm_flight",
+  "milestone": "M2",
+  "tags": ["ci", "smoke"],
+  "why": "M2 helm, written before M2 merged (skipped on builds without a helm): walk to the bridge, take the helm, burn, turn, leave, walk away. The interior must not move (QAWatch).",
+  "requires": ["helm"],
+  "steps": [
+    {"do": "walk_to", "x": 0, "z": -8},
+    {"do": "walk_to", "x": 0, "z": -16, "why": "through the fore hatch to the bridge"},
+    {"do": "walk_to", "x": 0, "z": -18.6, "why": "step up to the helm"},
+    {"do": "take_helm"},
+    {"do": "expect", "node": "Players", "call": "get_child_count", "eq": 1},
+    {"do": "fly", "thrust": [0, 0, 1], "rotate": [0, 0, 0], "seconds": 2.0, "why": "main engine burn"},
+    {"do": "expect", "node": "Exterior", "prop": "speed", "gt": 25, "why": "the ship picked up speed"},
+    {"do": "fly", "thrust": [0, 0, 0], "rotate": [0.5, 1, 0], "seconds": 1.5, "why": "pitch and yaw"},
+    {"do": "leave_helm"},
+    {"do": "walk_to", "x": 0, "z": -12, "why": "walk off the bridge while the ship coasts"}
+  ]
+}

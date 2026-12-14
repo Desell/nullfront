@@ -1,0 +1,173 @@
+extends GutTest
+## The QA harness itself (tools/qa/, docs/QA.md §4): the bot, scenario steps,
+## skips for missing hooks, the invariant watch and input record/replay.
+## The scenarios in tests/scenarios/ are run by CI through tools/qa/play.gd.
+
+const MAIN_SCENE := "res://scenes/main.tscn"
+
+var main: Node3D
+var bot: QABot
+var watch: QAWatch
+
+
+func before_each() -> void:
+	main = add_child_autofree(load(MAIN_SCENE).instantiate())
+	watch = QAWatch.new(main)
+	main.add_child(watch)
+	bot = QABot.new(main)
+	main.add_child(bot)
+	await wait_physics_frames(5)
+
+
+func _run(steps: Array, requires: Array = []) -> Dictionary:
+	return await QAScenario.new(bot).run({"name": "t", "requires": requires, "steps": steps})
+
+
+func test_a_passing_scenario_reports_pass() -> void:
+	var report := await _run([
+		{"do": "walk_to", "x": 0, "z": -8},
+		{"do": "expect", "node": "Ship/PowerGrid", "call": "is_powered", "args": ["lights_galley"], "eq": true},
+	])
+	assert_eq(report["result"], "pass", report["message"])
+	assert_eq(report["steps"].size(), 2)
+	assert_eq(watch.violations, [] as Array[Dictionary], "a normal walk breaks no invariant")
+
+
+func test_a_wrong_expectation_fails_and_stops_the_run() -> void:
+	var report := await _run([
+		{"do": "expect", "node": "Ship/PowerGrid", "call": "is_powered", "args": ["lights_galley"], "eq": false},
+		{"do": "walk_to", "x": 0, "z": -8},
+	])
+	assert_eq(report["result"], "fail")
+	assert_string_contains(report["message"], "step 0 (expect)")
+	assert_string_contains(report["message"], "expected false")
+	assert_eq(report["steps"].size(), 1, "the run stops at the first failed step")
+
+
+func test_unknown_nodes_and_steps_fail_with_a_reason() -> void:
+	var report := await _run([{"do": "use", "node": "Ship/NoSuchThing"}])
+	assert_eq(report["result"], "fail")
+	assert_string_contains(report["message"], "no interactable at Ship/NoSuchThing")
+	report = await _run([{"do": "dance"}])
+	assert_string_contains(report["message"], "unknown step 'dance'")
+
+
+func test_a_scenario_for_a_missing_hook_is_skipped_not_failed() -> void:
+	var report := await _run([{"do": "walk_to", "x": 0, "z": -8}], ["no_such_hook"])
+	assert_eq(report["result"], "skip")
+	assert_string_contains(report["message"], "no_such_hook")
+
+
+func test_helm_hook_matches_the_build() -> void:
+	var has_helm := main.ship.get("helm") != null
+	assert_eq(bot.has_flight(), has_helm and ResourceLoader.exists(QABot.FLIGHT_INPUT_SCRIPT))
+	var report := await _run([], ["helm"])
+	assert_eq(report["result"], "pass" if bot.has_flight() else "skip")
+
+
+func test_walking_into_a_wall_fails_with_where_the_bot_got_stuck() -> void:
+	var why := await bot.walk_to(-20, -6, 2.0)
+	assert_string_contains(why, "did not reach")
+	assert_string_contains(why, "stuck at")
+
+
+func test_route_to_crosses_rooms_through_the_doorways() -> void:
+	var why := await bot.route_to(Vector3(3, 0, 5))  # galley -> engineering, off the centre line
+	assert_eq(why, "")
+	assert_has(bot.player.visited_spaces, &"corridor_mid")
+	assert_has(bot.player.visited_spaces, &"engineering")
+
+
+func test_watch_flags_falling_through_the_floor() -> void:
+	bot.player.global_position = Vector3(0, -3, -6)
+	await wait_physics_frames(2)
+	var kinds := watch.violations.map(func(v: Dictionary) -> String: return v["kind"])
+	assert_has(kinds, "fell_through_floor")
+
+
+func test_watch_flags_leaving_the_ship() -> void:
+	bot.player.global_position = Vector3(40, 0.05, 0)
+	await wait_seconds(QAWatch.OUT_OF_BOUNDS_GRACE + 0.3)
+	var kinds := watch.violations.map(func(v: Dictionary) -> String: return v["kind"])
+	assert_has(kinds, "out_of_bounds")
+
+
+func test_watch_flags_a_moving_interior() -> void:
+	main.ship.position.x += 0.01
+	await wait_physics_frames(2)
+	var kinds := watch.violations.map(func(v: Dictionary) -> String: return v["kind"])
+	assert_has(kinds, "interior_moved")
+	main.ship.position.x -= 0.01
+
+
+func test_error_log_catches_push_error() -> void:
+	var log := QAErrorLog.new()
+	log.start()
+	push_error("qa harness self-test")
+	log.stop()
+	assert_eq(log.take_errors().size(), 1)
+	assert_string_contains(log.take_errors()[0], "qa harness self-test")
+	assert_push_error("qa harness self-test")  # expected, so GUT doesn't fail this test
+
+
+func test_record_then_replay_reaches_the_same_place() -> void:
+	var recorder := QAReplay.new(main, QAReplay.Mode.RECORD)
+	main.add_child(recorder)
+	bot.pressed.connect(recorder.note_press)
+	bot.released.connect(recorder.note_release)
+	assert_eq(await bot.walk_to(0, -15.2), "", "through the fore hatch (a recorded press opens it)")
+	bot.input.move = Vector2.ZERO
+	await wait_physics_frames(10)
+	var recorded_end := bot.player.global_position
+	var rows := recorder.ticks.duplicate()
+	recorder.queue_free()
+	main.queue_free()
+	await wait_physics_frames(2)
+
+	main = add_child_autofree(load(MAIN_SCENE).instantiate())
+	await wait_physics_frames(5)  # the recording started 5 ticks after load, like before_each
+	var player: PlayerController = main.local_player
+	var replay := QAReplay.new(main, QAReplay.Mode.PLAY)
+	main.add_child(replay)
+	replay.play(rows)
+	await wait_until(func() -> bool: return replay.cursor >= rows.size(), 60.0)
+	await wait_physics_frames(1)
+	assert_almost_eq(player.global_position.distance_to(recorded_end), 0.0, 0.05,
+		"replayed input ends where the recorded run ended")
+	assert_has(player.visited_spaces, &"bridge", "the replay opened the hatch and reached the bridge")
+	var hatch_open := false
+	for node in main.ship.find_children("*", "Hatch", true, false):
+		hatch_open = hatch_open or (node as Hatch).is_on()
+	assert_true(hatch_open, "the recorded tap opened a hatch in the replay too")
+
+
+func test_replay_file_round_trip() -> void:
+	var recorder := QAReplay.new(main, QAReplay.Mode.RECORD)
+	main.add_child(recorder)
+	await wait_physics_frames(5)
+	var path := "user://qa_replay_test.json"
+	assert_eq(recorder.save(path), OK)
+	var data := QAReplay.load_file(path)
+	assert_eq(int(data["version"]), 1)
+	assert_eq(int(data["physics_ticks_per_second"]), Engine.physics_ticks_per_second)
+	assert_eq((data["ticks"] as Array).size(), recorder.ticks.size())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_every_scenario_file_is_valid() -> void:
+	var dir := "res://tests/scenarios"
+	var count := 0
+	for file in DirAccess.get_files_at(dir):
+		if not file.ends_with(".json"):
+			continue
+		count += 1
+		var scenario := QAScenario.load_file(dir.path_join(file))
+		assert_false(scenario.is_empty(), "%s parses as a JSON object" % file)
+		assert_true(scenario.has("name") and scenario.has("milestone"), "%s has a name and a milestone" % file)
+		for hook in scenario.get("requires", []):
+			assert_has(QAScenario.KNOWN_HOOKS, hook, "%s requires a known hook" % file)
+		var steps: Array = scenario.get("steps", [])
+		assert_gt(steps.size(), 0, "%s has steps" % file)
+		for step: Dictionary in steps:
+			assert_has(QAScenario.STEPS, step.get("do", ""), "%s: known step" % file)
+	assert_gt(count, 0, "there are scenarios")
