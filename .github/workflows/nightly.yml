@@ -1,0 +1,42 @@
+name: Nightly
+
+# The nightly slot. CI itself also runs nightly on main (schedule in ci.yml);
+# this workflow holds the slower checks that don't belong on every PR. The QA
+# plan adds its nightly jobs here (soak tests, long scene profiles, ...).
+# Nightly failures are not branch protection checks: they open no PR gate,
+# they show up in the Actions tab and GitHub's failure email to the owner.
+
+on:
+  schedule:
+    - cron: "41 3 * * *" # 03:41 UTC, after CI's nightly run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  history:
+    name: Repo history audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: No large non-LFS blob anywhere in history
+        run: tools/ci/check_large_files.sh --history
+      - name: Repo size report
+        run: |
+          git count-objects -vH | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "LFS files in HEAD: $(git lfs ls-files | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # QA: add nightly jobs below this line (docs/REPO.md §3).
