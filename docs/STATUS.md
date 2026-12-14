@@ -93,5 +93,6 @@ From `docs/PLAN.md` §6 (still open unless noted):
 | 2026-12-14 | Design directions (details TBD): combat leans slower-paced FPS; near The Nothing the ship gets harder to steer until torn apart, a skilled pilot can escape at a cost | Michael |
 | 2026-12-14 | Real time by default: chunked time costs only for fast travel; in-system flying and The Nothing closing in are real time, no quick-time events; jumps are the exception and may get their own mechanics (TBD) | Michael |
 | 2026-12-14 | Logo: Michael's draft kept as is and rebuilt as hand-placed SVG outlines (no font); flat files are the master, glow is optional | Michael (draft), Claude (vector) |
-| 2026-12-14 | The logo is the standard for all 2D graphic design (menus, HUD, UI, splash, signage): its palette, shapes and motifs; in-world CRT readouts keep green/teal | Michael |
+| 2026-12-14 | The logo is the standard for all 2D graphic design (menus, HUD, UI, splash, signage): its palette, shapes and motifs | Michael |
+| 2026-12-14 | Under the logo standard, in-world CRT readouts keep green/teal text with red alert bars (only frames, headers and icons follow the logo); caution orange, critical red | Claude, open for review |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |

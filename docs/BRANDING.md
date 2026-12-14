@@ -102,11 +102,14 @@ logo. GDD Appendix A points here.
 * Null cyan `#3CE3EA` for outlines, secondary text, selection, focus and
   "system / scanner" information.
 * Accent orange `#F05D19` sparingly, for one thing at a time: the primary
-  action, a warning, the selected item. It plays the role the orange T plays
-  in the logo.
+  action, the selected item, a caution ("needs attention"). It plays the
+  role the orange T plays in the logo.
+* Critical alerts (failure, damage, low O₂) use alert red `#D63A2F`
+  (`alert_red` in `palette.json`), in menus and HUD as on the in-world
+  screens. Orange is caution, red is critical.
 * No purple or magenta anywhere in UI or graphics, except to show The Nothing
-  and its effects (storm warnings, void-corrupted items). Purple always means
-  danger from the storm.
+  and its effects (storm warnings, erased systems, void-corrupted items).
+  Purple always means danger from the storm.
 * Diegetic CRT screens keep their green and teal monospace readouts with red
   alert bars (Appendix A); their frames, headers and icons follow this
   standard.
@@ -117,18 +120,25 @@ logo. GDD Appendix A points here.
   large rounded outer corners only on round letters (O, U, R bowl), and
   forward-leaning angled cuts on the right ends of top bars (as on the F
   and T).
-* Panels, buttons and frames use straight edges with chamfered (cut)
-  corners, not soft rounded rectangles.
-* Outline (like NULL) for inactive, empty, unavailable or "being lost"
-  states; solid fill (like FRONT) for active, owned and confirmed states.
+* Panels, buttons and frames use straight edges. Corners are square, cut
+  at an angle (like the ends of the F and T bars), or use the one large
+  radius of the logo's O, U and R. No small, soft rounding.
+* Solid fill (like FRONT) for active, owned and confirmed states.
+* Cyan outline (like NULL) for inactive, empty or unavailable states. A
+  locked or unavailable item is a whole, unsliced outline; only something
+  being lost is also sliced (below).
 * The forward chevron from the mark is the arrow for "next", "go", "jump",
   "confirm" and heading indicators. It always points the way you travel.
 
 **Motifs**
 
 * **Sliced away:** straight diagonal cuts rising to the right (about 30°),
-  with each fragment re-outlined, for things being lost, erased, damaged or
-  disconnected (a lost system on the star map, a broken module, comms cut).
+  with each fragment re-outlined, for things being lost or cut off: a signal
+  or comms link dropping, a crew member's vitals lost, a system behind you
+  vanishing from the map. Draw it in cyan for ordinary loss, and in the storm
+  purple when The Nothing is the cause (a system it has erased, a
+  void-corrupted item). Damage that can be repaired is not loss: show it with
+  orange or red, not slices.
 * **Shards:** small parallelograms and triangles trailing to the left,
   getting smaller and dimmer, for erasure, transitions and loading.
 * Use the motifs to carry meaning, not as decoration on everything: a calm
@@ -141,17 +151,23 @@ logo. GDD Appendix A points here.
 * Pair one cyan outline element with one solid white element, as the logo
   pairs NULL and FRONT.
 * Use the flat logo files from `assets/branding/` as they are (see Files and
-  Clear space above); build glow in the engine if a screen needs it.
+  Clear space above).
+* Glow is allowed only as a soft halo around emissive things (the logo on a
+  splash, the active element on a screen, an alert), built in the engine.
+  Never as a gradient fill.
+* On 3D surfaces (hatches, machinery) keep Appendix A's yellow-black hazard
+  bands; signage and decals placed on them use this standard's type,
+  symbols and colours.
 
 **Don't**
 
 * Don't use purple, magenta or violet for anything that isn't The Nothing.
 * Don't use gradients, bevels, chrome, drop shadows or photo textures.
-* Don't use soft, rounded or script typefaces, or italic text for emphasis.
+* Don't use soft, bubbly or script typefaces, or italic text for emphasis.
 * Don't let orange become a second main colour; if everything is orange,
   nothing is the accent.
-* Don't slice or shatter things that aren't being lost; it would teach
-  players the wrong signal.
+* Don't slice or shatter things that aren't being lost or cut off; it would
+  teach players the wrong signal.
 
 ## Rebuilding the files
 
