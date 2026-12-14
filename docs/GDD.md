@@ -37,6 +37,7 @@
   2. **Engineering & Reactor Bay:** Power routing, physical circuit breakers, fuel/coolant valves, thruster calibration, and Reconstitution/Med-Bay unit.
   3. **Living Quarters & Galley:** Bunks, cooking station for expedition buffs, persistent **Archive Terminal**, and ship logbook.
   4. **Airlock, Cargo & Armory Bay:** Equipment lockers, Merit/Flaw loadout terminal, ramp/elevator to planetary surface, physical cargo grid for strapping down loot & unstable artifacts.
+* **Drop Ship:** A small lander that carries the crew from the main ship in orbit down to a Landing Zone and back. It is a utility craft, not a second home ship. *Details (crew and cargo capacity, how it docks, whether it persists or takes damage) are to be decided.*
 * **Ship Architecture:** Decoupled interior/exterior space (ship interior remains stable for smooth multiplayer movement while the exterior universe moves around viewports).
 * **Planetary Scale:** Discrete, large procedural Landing Zones (1.5–2 km² sandbox biomes across extreme climates: ocean, ice, desert, volcanic) accessed via orbital descent transitions.
 * **Player Perspective:** First-person inside the ship and on planetary expeditions; physical cockpit/bridge controls.
@@ -70,7 +71,7 @@
 * **Cut — Seamless Full-Sphere Planets:** Replaced with large, multi-objective procedural Landing Zones (1.5–2 km²).
 * **Cut — Rigid RPG Character Classes:** Replaced with loadout-based gear + Merit/Flaw traits.
 * **Cut — Punitive Hunger/Sleep Death Spirals:** Converted into positive ship-comfort buffs and recovery mechanics.
-* **Cut — Multiple Ship Hull Sizes (Sloop/Brig/Galleon model):** Committed to **one iconic 4-room adaptable ship** with swappable module bays.
+* **Cut — Multiple Ship Hull Sizes (Sloop/Brig/Galleon model):** Committed to **one iconic 4-room adaptable main ship** with swappable module bays, plus a single small **drop ship** for surface descents (not a choice of hull sizes).
 * **Cut — Vertical Stat Power Creep:** Meta-progression unlocks lateral capabilities and lore knowledge rather than raw stat inflation.
 * **Cut — Supernatural/Mind-Reading Flaws:** Flaws must affect sensory perception, physical stamina, equipment handling, or environmental vulnerabilities.
 * **Cut — Complex Crafting Trees / 30+ Raw Resource Currencies:** All unique planetary finds refine into **4 Core Ship Currencies** so players enjoy discovery without inventory spreadsheet fatigue.
@@ -100,7 +101,7 @@
   * Airlock, Cargo & Armory Bay — `docs/art/05-ship-cargo-airlock-bay.png` (open ramp, lockers, strapped crates, rover, floodlights).
 * **Exterior & Threat References:**
   * Main ship (the persistent 4-room home ship) — `docs/art/06-ship-in-flight.png` (blocky, modular hull with twin engine nacelles) and the larger multi-pod hull in `docs/art/07-nothing-consuming-planet.png`. Treat both as inspiration for one main ship, not two designs.
-  * Drop ship (smaller lander that ferries crew between the main ship and Landing Zones) — the craft in `docs/art/08-biome-ice-surface.png` to `docs/art/11-wasteland-expedition-hud.png` (compact hull, landing legs, rear ramp, floodlights). *The drop ship is a new scope item that the GDD's gameplay sections do not yet cover.*
+  * Drop ship (smaller lander that ferries crew between the main ship and Landing Zones) — the craft in `docs/art/08-biome-ice-surface.png` to `docs/art/11-wasteland-expedition-hud.png` (compact hull, landing legs, rear ramp, floodlights). See the Drop Ship entry in Section 3.
   * "The Nothing" consuming a system — `docs/art/07-nothing-consuming-planet.png` (spiral void storm shredding planets into debris).
 * **Per-Biome References (Landing Zones):**
   * Ice — `docs/art/08-biome-ice-surface.png` (pale blue faceted glaciers, crystals, sulfur-yellow ground breaks).
