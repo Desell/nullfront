@@ -20,8 +20,8 @@ never holds two roles on the same PR (a developer never reviews its own PR).
 | **Art lead** | Blender sources, exports, the asset pipeline (`docs/BLENDER_PIPELINE.md`) and GDD Appendix A; briefs the asset reviewer | Invent designs the GDD does not define |
 | **UX lead** | Player-facing UI, HUD, diegetic screens, input and accessibility (`docs/UX.md`, `docs/BRANDING.md`); briefs the UX reviewer | Add UI for systems that aren't designed |
 | **QA lead** | Tests, the milestone "done when" checks, playtest scripts and the bug backlog; decides when a milestone is verified | Fix the bugs they file in the same PR they review |
-| **Architect** | `docs/ARCHITECTURE.md`: module boundaries, dependencies, network authority. Approves standards changes through ADRs (`docs/adr/README.md` says how) | Review code style |
-| **Lead developer** | `docs/CODING_STANDARDS.md`, CI, tooling, lint, test harness; the "Lead developer review" in that file | Approve their own standards changes alone (ADR, see `docs/adr/README.md`) |
+| **Architect** | `docs/ARCHITECTURE.md` † (§2): module boundaries, dependencies, network authority. Approves standards changes through ADRs (`docs/adr/README.md` † says how) | Review code style |
+| **Lead developer** | `docs/CODING_STANDARDS.md` †, CI, tooling, lint, test harness; the "Lead developer review" in that file | Approve their own standards changes alone (ADR, see `docs/adr/README.md` †) |
 | **Developer** | One backlog item per PR, end to end: branch, code, tests, STATUS.md, answers to every finding | Review or merge their own PR |
 | **Independent reviewer** | One review lens on one PR (§2), with no access to the developer's reasoning | Approve, merge, push or edit the branch |
 
@@ -34,21 +34,36 @@ task, like any session; they keep no memory beyond the repo.
 ## 2. Review Routing Matrix
 
 Each PR gets the review lenses that match what it touches. The labeler
-workflow (`.github/labeler.yml`) adds `area:*` and `review:*` labels from the
-changed paths, so the routing is visible on the PR; the PR template has the
-same list as checkboxes. The developer adds any lens the paths miss (for
-example a GDScript change that alters the HUD needs UX review even though it
-lives in `systems/`).
+workflow adds `area:*` and `review:*` labels from the changed paths, so the
+routing is visible on the PR; the PR template has the same list as
+checkboxes. **`.github/labeler.yml` is the source of truth for the path
+rules**; the table below summarises it, and when the two differ the labeler
+wins and the table gets fixed.
+
+The developer adds a lens the paths can't see, and says why in the PR:
+
+* `review:performance` for a GDScript change that affects rendering, physics, networking or per-frame cost (the same trigger as the WORKFLOW reviewer checklist). Script-only changes don't get it automatically, to save reviewer sessions.
+* `review:architecture` for a new autoload, a new module dependency or a change of network authority (including in `project.godot`).
+* `review:ux` for a script outside `ui/` that changes the HUD, prompts or input.
+
+Labels are added, never removed automatically (`sync-labels: false`). If a
+later push stops touching a path, the developer removes the stale `review:*`
+label; a label still on the PR means the lens is required.
 
 | The PR touches | Area label | Review lenses (labels) | Checklist |
 |---|---|---|---|
-| GDScript, scenes, resources, shaders (`systems/`, `scenes/`, `data/`, `*.gd`, `*.tscn`, `*.gdshader`, `project.godot`) | `area:engine` | `review:code` + `review:performance` | `docs/CODING_STANDARDS.md` "Lead developer review", `docs/ARCHITECTURE.md`; `docs/PERFORMANCE.md` §6 |
-| Module boundaries, network authority, new autoloads, ADRs (`docs/ARCHITECTURE.md`, `docs/adr/`) | `area:engine` | `review:architecture` | `docs/ARCHITECTURE.md`, `docs/adr/README.md` |
-| Blender sources and exports (`art/blender/`, `assets/models/`, `tools/blender/`, `assets/materials/`) | `area:art` | `review:asset` + `review:performance` | GDD Appendix A, `docs/BLENDER_PIPELINE.md`; `docs/PERFORMANCE.md` §6 |
-| UI, HUD, diegetic screens, input map, branding (`scenes/ui/`, `systems/ui/`, `assets/branding/`, `docs/UX.md`, `docs/BRANDING.md`) | `area:ux` | `review:ux` | `docs/WORKFLOW.md` "UX review checklist", `docs/UX.md` |
+| GDScript, scenes, data resources, tests, shaders, project settings (`systems/`, `scenes/`, `data/`, `tests/`, `*.gd`, `*.tscn`, `*.gdshader`, `project.godot`) | `area:engine` | `review:code`; plus `review:performance` for scenes and shaders | WORKFLOW Reviewer checklist, `docs/CODING_STANDARDS.md` "Lead developer review" †; `docs/PERFORMANCE.md` §6 |
+| Architecture and standards (`docs/ARCHITECTURE.md` †, `docs/adr/` †, `docs/CODING_STANDARDS.md` †) | `area:engine` / `area:process` | `review:architecture` | `docs/ARCHITECTURE.md` †, `docs/adr/README.md` † |
+| Blender sources, exports, materials, export tools (`art/`, `assets/models/`, `assets/materials/`, `tools/blender/`) | `area:art` | `review:asset` + `review:performance` | GDD Appendix A, `docs/BLENDER_PIPELINE.md`; `docs/PERFORMANCE.md` §6 |
+| UI, HUD, diegetic screens, branding (`scenes/ui/`, `systems/ui/`, `assets/branding/`, `docs/UX.md`, `docs/BRANDING.md`) | `area:ux` | `review:ux` | `docs/WORKFLOW.md` "UX review checklist", `docs/UX.md` |
 | Design docs (`docs/GDD.md`, `docs/PLAN.md`, `docs/art/`) | `area:design` | `review:design` | §2.1 below |
-| CI, tooling, lint, test harness, repo config (`.github/`, `tools/` outside Blender, `addons/`, `tests/` harness) | `area:tooling` | `review:lead-dev` | `docs/CODING_STANDARDS.md` "Lead developer review" |
-| Process and standards docs (`CLAUDE.md`, `docs/WORKFLOW.md`, `docs/PROCESS.md`, `docs/CODING_STANDARDS.md`, `docs/STATUS.md` structure) | `area:process` | `review:lead-dev` (+ `review:architecture` when a standard changes) | This file, `docs/adr/README.md` |
+| CI, tooling, repo config (`.github/`, `tools/ci/`, `tools/godot/`, `tools/perf/`, `tools/github/`, `tools/*.sh`, `addons/`, `.gutconfig.json`, `export_presets.cfg`, `.gitattributes`, `.gitignore`, `.godot-version`) | `area:tooling` | `review:lead-dev` | WORKFLOW Reviewer checklist, `docs/CODING_STANDARDS.md` "Lead developer review" † |
+| Process docs (`CLAUDE.md`, `docs/WORKFLOW.md`, `docs/PROCESS.md`) | `area:process` | `review:lead-dev` | This file |
+
+† From the engineering standards work, **not on `main` yet**. Until it
+merges, code, architecture and lead-dev reviewers use the WORKFLOW Reviewer
+checklist (and `docs/PERFORMANCE.md` §6), and the PR template's standards
+items are ticked N/A. When it merges, it removes these markers.
 
 **Every PR also gets the base review** in `docs/WORKFLOW.md` (Reviewer
 checklist): CI read, tests run, the game run when behaviour changed, GDD
@@ -115,7 +130,7 @@ An item moves to **Ready** when:
 
 - [ ] It links its PLAN milestone (GitHub milestone set) and, for a PBI, the GDD section it implements.
 - [ ] It has acceptance criteria someone else can check, taken from the milestone's "done when" where possible.
-- [ ] Area and size are set; anything larger than `L` is split.
+- [ ] `area:*` and `size:*` labels are set (the issue form's dropdowns don't become labels, and the board's Area and Size fields are filled from labels); anything larger than `L` is split.
 - [ ] Dependencies are merged or explicitly not needed; no open `type:decision` blocks it (or the item says what it assumes and that assumption is in PLAN).
 - [ ] It adds no scope the GDD/PLAN doesn't have.
 - [ ] The expected review lenses are listed.
@@ -141,7 +156,7 @@ The **Nullfront** GitHub Project (v2) has a Status field with:
 | Column | Means | Moved by |
 |---|---|---|
 | Backlog | Filed, not ready | Anyone files; PM grooms |
-| Ready | Meets Definition of Ready | Project manager |
+| Ready | Meets Definition of Ready (labels added, board Area/Size set) | Project manager |
 | In progress | A developer has a branch | Developer when starting |
 | In review | PR open with reviewers routed | Developer on opening the PR |
 | Done | Meets Definition of Done | Closing the issue (built-in "Item closed" workflow) |
@@ -157,7 +172,7 @@ They answer different questions and must not drift:
 
 * **The board** is the to-do list: every item, its state, who has it. It is the source of truth for *what is planned and in flight*.
 * **`docs/STATUS.md`** is the narrative snapshot a fresh session reads first: the current milestone, what is done (with PRs), the next few things, open questions and decisions. It stays short and lives in the repo so it costs no API calls.
-* STATUS **Next** names the top items of the Ready column, with issue numbers. STATUS **Open questions** lists the open `type:decision` issues by number; when one is decided, the decision goes to **Key decisions** and the issue is closed with a link to it.
+* STATUS **Next** names the next few items with their issue numbers (the top of Ready once the board is in use). STATUS **Open questions** lists the open `type:decision` issues by number; when one is decided, the decision goes to **Key decisions** and the issue is closed with a link to it.
 * A PR updates STATUS.md as before (WORKFLOW "End of every task") and references its issue; the board moves by itself on merge.
 
 ### 4.6 Setting up the board
@@ -178,6 +193,10 @@ Then in the project's **Workflows** settings, turn on: *Auto-add to project*
 a step it could not do (views or Status options, depending on API support), do
 that step by hand: Status options are edited in the Status field settings;
 views via **+ New view**.
+
+Run `tools/github/setup_project.sh --dry-run` first to see what it would change. Re-running it is safe: it adds missing issues and fills only empty Status, Area and Size values, so cards already moved on the board keep their column. An issue with several `area:*` labels gets the first one as its Area (the field holds one value); the labels keep the rest.
+
+**Don't turn on "Require review from Code Owners"** in branch protection: `CODEOWNERS` lists only Michael, who opens every PR (through the agents' token), and GitHub doesn't let an author approve their own PR, so it would block every merge.
 
 The repo setup (labels, milestones) is repeatable with
 `tools/github/setup_repo.sh`, which needs only repo access.
