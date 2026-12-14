@@ -4,19 +4,19 @@
 
 ## Current milestone
 
-**M0 — Foundations & Pipeline:** in review (pull request open on branch `claude/project-thread-d2l7gl`).
+**M0 — Foundations & Pipeline:** in review as PR #3, CI green.
 Plan: `docs/PLAN.md` (in PR #2, not merged yet).
 
 M0 done-when: *a test cube modelled in Blender is exported by script, appears
 flat-shaded in Godot in the correct palette, and CI is green on a PR.*
-Locally all of this works; waiting for the first CI run on GitHub.
+All of it passes locally and in CI on PR #3 (CI caught one stale test-cube export, fixed).
 
 ## Done
 
 * GDD and CLAUDE.md on `main`.
 * Art direction (GDD Appendix A + `docs/art/` references): PR #1, open.
 * Project plan (`docs/PLAN.md`): PR #2, open.
-* M0 (this PR):
+* M0 (PR #3):
   * Godot **4.8-stable** project (Forward+ renderer, Jolt physics), pinned in `.godot-version`.
   * Folder layout: `scenes/`, `systems/`, `assets/`, `data/`, `tests/`, `tools/`, `art/blender/`, `addons/`.
   * Palette from Appendix A in `assets/materials/palette/palette.json` (12 entries) and flat-shaded `.tres` materials.
@@ -31,7 +31,7 @@ Locally all of this works; waiting for the first CI run on GitHub.
 
 ## Next
 
-1. Merge PR #1 (art direction) and PR #2 (plan), then this M0 PR. Expect a small
+1. Merge PR #1 (art direction) and PR #2 (plan), then PR #3 (M0). Expect a small
    CLAUDE.md merge conflict with PR #1 (both add rules at the end); keep both.
 2. Start **M1 — Ship Interior & First-Person Movement**: greybox of the 4 rooms,
    first-person controller, server-authoritative interactables, decoupled
