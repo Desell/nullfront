@@ -3,10 +3,11 @@
   "modules": {
     "art":         {"layer": "foundation",   "may_use": []},
     "interaction": {"layer": "framework",    "may_use": ["art"]},
-    "ship":        {"layer": "domain",       "may_use": ["art", "interaction"]},
+    "ship":        {"layer": "domain",       "may_use": ["art", "interaction", "flight"]},
     "player":      {"layer": "domain",       "may_use": ["art", "interaction", "ship"]},
-    "exterior":    {"layer": "domain",       "may_use": ["art"]},
-    "ui":          {"layer": "presentation", "may_use": ["art", "interaction", "player", "ship", "exterior"]},
+    "flight":      {"layer": "domain",       "may_use": ["art", "interaction"]},
+    "exterior":    {"layer": "domain",       "may_use": ["art", "flight"]},
+    "ui":          {"layer": "presentation", "may_use": ["art", "interaction", "player", "ship", "exterior", "flight"]},
     "boot":        {"layer": "composition",  "may_use": ["*"]},
     "dev":         {"layer": "composition",  "may_use": ["*"]}
   },

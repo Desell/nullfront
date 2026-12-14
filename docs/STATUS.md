@@ -4,12 +4,13 @@
 
 ## Current milestone
 
-**M1 — Ship Interior & First-Person Movement:** done (PR #6). The game boots
-into the 4-room ship: walk, sprint, crouch, jump and climb; open hatches,
-flip breakers, pull the drive lever, turn the coolant valve, hold for the
-cargo floodlights; stars stream past the viewports while the interior stays
-perfectly still. `tests/unit/test_m1_walkthrough.gd` plays the "done when".
-Next milestone: **M2 — Bridge: Flight, Star Map & Time/Fuel Planner**.
+**M2 — Bridge: Flight, Star Map & Time/Fuel Planner:** in progress. The
+flight core is done (PR #11): take the bridge helm and fly the ship in real
+time, 6 degrees of freedom, Newtonian with flight assist, through a
+placeholder asteroid field, burning propellant, with collisions and hull
+damage. The flight model is a **proposal for Michael** to try and tune
+(`docs/FLIGHT_MODEL.md`). Still to build in M2: holo star map, system
+countdown, Time & Fuel Planner, scans, fast travel, emergency jump lever.
 Plan: `docs/PLAN.md`.
 
 ## Done
@@ -18,6 +19,7 @@ Plan: `docs/PLAN.md`.
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
 * Performance budgets and checks: `docs/PERFORMANCE.md`, `tools/perf/budgets.json`, budget check on Blender export and in CI, scene profiler (`tools/godot/profile_scene.gd`) gated in CI on render counters, reviewer profiling step, stress tests ST1–ST3 in PLAN (PR #7).
+* M2 flight core (PR #11): deterministic fixed-step flight model (`FlightBody`, data in `data/ship/flight_model.tres`): mass and box inertia with gyroscopic coupling, main/retro/RCS thrusters, flight assist (rate hold, drift cancel, speed cap, full stop), propellant burn (`FuelTank`, Jump Fuel), drive circuit power, swept sphere collisions with placeholder hull damage, steering-multiplier hook for The Nothing; bridge helm (`HelmControl`) replaces the drive lever; placeholder asteroid field; debug flight panel; `scenes/dev/flight_range.tscn` autopilot scene; flight tests and `tools/godot/bench_flight.gd`.
 * Confirmed PC system requirements (GTX 1060 / RX 580 minimum, 1080p 30–60 fps) recorded in `docs/PERFORMANCE.md`; GPU-bound budgets re-derived ~20% tighter, 30 fps frame-time floor with a 60 fps aim, 4 GB install-size check in CI (PR #41).
 * M1, Ship Interior & First-Person Movement (PR #6): data-driven ship greybox (`data/ship/ship_layout.tres` → `ShipGreybox`) with Bridge, Quarters & Galley, Engineering & Reactor Bay, Airlock/Cargo/Armory, corridors, hatches, crawlway, catwalk and ladder; first-person controller; server-authoritative interactables (press, toggle, hold, valve) with breakers → power circuits → lamps and drive lever; decoupled exterior universe rendered behind viewport glass; Blender props kit (15 props, `art/blender/props/`); HUD (prompt, hold bar, F3 debug, Esc pause); walkthrough test and screenshots (`docs/screenshots/m1-*.png`).
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
@@ -32,9 +34,10 @@ Plan: `docs/PLAN.md`.
 
 ## Next
 
-1. **M2 (#14):** helm controls → orbital moves, holo star map, system countdown,
-   Time & Fuel Planner screen, scans, emergency jump lever. The drive lever
-   and `ExteriorView` (ship pose + speed) are the hooks to build on.
+1. **M2, rest of the milestone (#14):** holo star map, system countdown, Time & Fuel
+   Planner screen, scans, fast travel (chunked time and fuel from the same
+   `FuelTank`), emergency jump lever. `ShipFlight` (ship pose, velocity,
+   fuel) and `HelmControl` are the hooks to build on.
 2. **Verify the confirmed PC min-spec (#28)** (GTX 1060 6 GB / RX 580, 1080p at
    30–60 fps, `docs/PERFORMANCE.md` §1) by profiling on a real min-spec machine.
    Still open: Steam Deck, and whether any console tier (§8) is wanted. The
@@ -45,13 +48,14 @@ Plan: `docs/PLAN.md`.
    three can start now.
 4. Player movement is owned by its peer and interactables by the server; M7
    adds replication (player transforms, `Interactable.state` on join) and
-   makes the exterior ship pose server-owned. Also for M7: the drive lever's
-   "no power" refusal is a server-only signal; make it replicated feedback.
-5. **M2 helm pass:** replace or rename the M1 placeholder "drive lever" (the
-   GDD has flight controls and an emergency jump lever), restyle the helm
-   readout as light CRT text on dark glass, and add a floating-origin
-   re-centre for `ExteriorView` (the ship's universe position grows without
-   bound and the star dust wraps in single precision).
+   sends the flight state to clients (the server already runs `ShipFlight`
+   from the pilot's input).
+5. **Helm follow-ups:** restyle the helm readout as light CRT text on dark
+   glass; add a floating-origin re-centre (the ship's universe position and
+   `FlightBody` are single precision and grow without bound; at 1,000 km a
+   1 m/s drift no longer moves the ship). Also replace the debug flight panel
+   (ship state in the corner HUD, a tuning-only exception to docs/UX.md) with
+   the diegetic helm screens.
 6. Ship props in `scenes/ship/ship.tscn` and the walkthrough test's waypoints
    use absolute interior coordinates: only the shell follows
    `ship_layout.tres`. Moving or resizing a room means moving its props too.
@@ -77,7 +81,8 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 11. The ship layout (rooms in a fore-to-aft line, room sizes, hatch placement) is Claude's greybox proposal, not a GDD decision. Review it in play before M5 builds systems into it.
 12. Drop ship docking: M1 only reserves a marked floor area in the cargo bay; how it docks is still open (PLAN Open Question 14).
 13. Caught by The Nothing / proximity steering (PLAN Q12): escape is real-time flying (decided below); still open: how control degrades, what "near" means, escape costs, what losing the ship means for the run.
-14. Architecture questions the GDD doesn't settle (network backend, where M2 flight code lives, floating origin, session autoload, save format, Landing Zone loading, event bus, game clock): `docs/ARCHITECTURE.md` §9, A1–A8. ADRs 0001–0008 are Proposed until Michael confirms them.
+14. Architecture questions the GDD doesn't settle (network backend, floating origin, session autoload, save format, Landing Zone loading, event bus, game clock): `docs/ARCHITECTURE.md` §9, A1–A8 (A2, where M2 flight code lives: ADR 0009, `systems/flight/`). ADRs 0001–0008 are Proposed until Michael confirms them.
+15. Flight feel (docs/FLIGHT_MODEL.md): Newtonian with flight assist and every number in data is Claude's proposal; Michael to fly it and tune or redirect (default assist on with drift cancel, 400 m/s assist cap, mouse as a spring-back virtual stick).
 
 ## Key decisions
 
@@ -105,6 +110,7 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 | 2026-12-14 | Under the logo standard, in-world CRT readouts keep green/teal text with red alert bars (only frames, headers and icons follow the logo); caution orange, critical red | Claude, open for review |
 | 2026-12-14 | UX: diegetic first (world → focus prompt → corner HUD → menus), consoles used in a camera "console focus", one verb per action, every screen fully playable with keyboard/mouse or gamepad, never colour alone (caution orange and critical red also differ by icon and sound), no `void_purple` text | Claude (UX.md), open for review |
 | 2026-12-14 | `main` protected by a ruleset: PR required (0 approvals, since agents use the owner's account), threads resolved, `CI result` + `PR title` checks, squash only, no bypass; PR titles `<Scope>: <summary>`; SemVer tags, M<n> → v0.n.0, draft releases from CI | Claude (repo), open for review |
+| 2026-12-14 | Ship flight is a custom deterministic fixed-step rigid body (not a Jolt body), Newtonian with a flight-assist computer that uses the same thrusters and fuel; numbers are data (`FlightModel`); server runs it from the pilot's input | Claude (M2), proposal for Michael |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |
 | 2026-12-14 | Engineering standards and ADR process: architecture/code rules in `docs/ARCHITECTURE.md` and `docs/CODING_STANDARDS.md`, decisions as ADRs, rules enforced in CI and a pre-commit hook; architect and lead developer roles review standards changes, Michael merges | Michael (asked), Claude (rules), open for review |
 | 2026-12-14 | Static typing required, typing warnings are errors; gdtoolkit 4.8.0 (line length 100), ruff, shellcheck; module layers art → interaction → ship/player/exterior → ui → boot/dev (ADRs 0005–0007) | Claude, open for review |

@@ -15,6 +15,7 @@ why [ARCHITECTURE.md](../ARCHITECTURE.md) and
 | [0006](0006-static-typing.md) | Static typing required; typing warnings are errors | Proposed |
 | [0007](0007-formatting-and-linting.md) | gdformat, gdlint, ruff, shellcheck and repo rules in CI and a pre-commit hook | Proposed |
 | [0008](0008-autoloads-and-signals.md) | Signals up, calls down; no event bus; autoloads only by ADR | Proposed |
+| [0009](0009-flight-module.md) | In-system flight is its own `flight` module (domain); ship, exterior and ui may use it, it uses neither | Proposed |
 
 ## Roles
 

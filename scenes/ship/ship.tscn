@@ -5,7 +5,9 @@
 [ext_resource type="Resource" path="res://data/ship/ship_layout.tres" id="3"]
 [ext_resource type="Script" path="res://systems/ship/power_grid.gd" id="4"]
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_console_bank.glb" id="5"]
-[ext_resource type="PackedScene" path="res://scenes/props/drive_lever.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/props/helm.tscn" id="6"]
+[ext_resource type="Script" path="res://systems/flight/ship_flight.gd" id="40_flight"]
+[ext_resource type="Resource" path="res://data/ship/flight_model.tres" id="41_model"]
 [ext_resource type="PackedScene" path="res://scenes/props/cage_lamp.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_bunk.glb" id="8"]
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_galley_counter.glb" id="9"]
@@ -370,11 +372,12 @@ size = Vector3(0.12, 0.008, 4.0)
 material = ExtResource("25")
 size = Vector3(0.12, 0.008, 4.0)
 
-[node name="Ship" type="Node3D" node_paths=PackedStringArray("greybox", "power_grid", "drive_lever", "drive_screen", "spawn_point")]
+[node name="Ship" type="Node3D" node_paths=PackedStringArray("greybox", "power_grid", "helm", "flight", "drive_screen", "spawn_point")]
 script = ExtResource("1")
 greybox = NodePath("Greybox")
 power_grid = NodePath("PowerGrid")
-drive_lever = NodePath("Bridge/DriveLever")
+helm = NodePath("Bridge/Helm")
+flight = NodePath("Flight")
 drive_screen = NodePath("Bridge/DriveScreen")
 spawn_point = NodePath("PlayerSpawn")
 
@@ -384,6 +387,11 @@ layout = ExtResource("3")
 
 [node name="PowerGrid" type="Node" parent="."]
 script = ExtResource("4")
+
+[node name="Flight" type="Node" parent="." node_paths=PackedStringArray("helm")]
+script = ExtResource("40_flight")
+model = ExtResource("41_model")
+helm = NodePath("../Bridge/Helm")
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -4.5)
@@ -423,18 +431,16 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_3")
 
-[node name="DriveLever" parent="Bridge" instance=ExtResource("6") node_paths=PackedStringArray("power_grid")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, -19.4)
-label = "Drive lever"
-power_grid = NodePath("../../PowerGrid")
+[node name="Helm" parent="Bridge" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.4)
 
 [node name="DriveScreen" type="Label3D" parent="Bridge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -20.57)
 pixel_size = 0.0024
 modulate = Color(0.02, 0.16, 0.07, 1)
 outline_size = 0
-font_size = 40
-text = "DRIVE  IDLE"
+font_size = 26
+text = "HELM  FREE"
 double_sided = false
 
 [node name="BridgeTag" type="Label3D" parent="Bridge"]

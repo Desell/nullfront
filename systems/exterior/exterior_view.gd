@@ -17,15 +17,13 @@ extends Node
 ## The ship interior. Its transform maps interior space to ship space.
 @export var interior_root: Node3D
 
-@export_group("Motion")
-@export var idle_speed := 4.0
-@export var cruise_speed := 160.0
-@export var acceleration := 30.0
+## The ship's flight model. Without one (tests, tools) the ship stays put.
+@export var flight: ShipFlight
 
-var speed := 0.0
-var target_speed := 0.0
-## Where the ship is in the universe. Forward is -Z.
+## Where the ship is in the universe this frame. Forward is -Z.
 var ship_transform := Transform3D.IDENTITY
+## Ship speed (m/s), for screens and the HUD.
+var speed := 0.0
 
 var viewport: SubViewport
 var camera: Camera3D
@@ -34,8 +32,6 @@ var universe: Node3D
 
 func _ready() -> void:
 	process_priority = 100  # after the player has moved and turned this frame
-	speed = idle_speed
-	target_speed = idle_speed
 	viewport = SubViewport.new()
 	viewport.name = "ExteriorViewport"
 	viewport.own_world_3d = true
@@ -57,25 +53,24 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(func() -> void: viewport.size = _main_size())
 
 
-func set_cruise(on: bool) -> void:
-	target_speed = cruise_speed if on else idle_speed
-
-
 func get_velocity() -> Vector3:
-	return ship_transform.basis * Vector3.FORWARD * speed
+	return flight.body.velocity if flight else Vector3.ZERO
 
 
-func _process(delta: float) -> void:
-	advance(delta)
+func _process(_delta: float) -> void:
+	advance()
 	sync_camera()
 
 
-## Moves the ship through the universe. Only exterior state changes.
-func advance(delta: float) -> void:
-	speed = move_toward(speed, target_speed, acceleration * delta)
-	ship_transform.origin += get_velocity() * delta
+## Follows the flight model, smoothed between physics ticks. Only exterior
+## state changes; the interior stays at the origin.
+func advance() -> void:
+	if flight:
+		ship_transform = flight.get_render_transform()
+	var velocity := get_velocity()
+	speed = velocity.length()
 	if universe and universe.has_method("set_ship_state"):
-		universe.set_ship_state(ship_transform, get_velocity())
+		universe.set_ship_state(ship_transform, velocity)
 
 
 ## Puts the exterior camera where the interior camera is, in universe space.

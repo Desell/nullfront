@@ -17,10 +17,11 @@ var local_player: PlayerController
 
 
 func _ready() -> void:
-	ship.drive_lever.toggled.connect(exterior.set_cruise)
-	exterior.set_cruise(ship.drive_lever.is_on())
+	exterior.flight = ship.flight
+	ship.flight.obstacles = exterior.universe.get_obstacles() if exterior.universe else null
+	ship.helm.pilot_changed.connect(_on_pilot_changed)
 	local_player = spawn_player(multiplayer.get_unique_id())
-	hud.bind(local_player, exterior)
+	hud.bind(local_player, exterior, ship.flight, ship.helm)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	print("%s (Godot %s)" % [BOOT_MESSAGE, Engine.get_version_info()["string"]])
@@ -35,10 +36,24 @@ func spawn_player(peer_id: int) -> PlayerController:
 	return player
 
 
-func _process(_delta: float) -> void:
-	ship.set_drive_readout(exterior.speed)
+## Puts whoever has the helm at it, facing the bow, and gives the others
+## their legs back.
+func _on_pilot_changed(pilot: int) -> void:
+	for node in players.get_children():
+		var player := node as PlayerController
+		if player == null:
+			continue
+		var flying := player.peer_id == pilot
+		if flying and not player.at_helm:
+			player.global_transform = ship.helm.global_transform * ship.helm.pilot_stand
+			player.velocity = Vector3.ZERO
+			player.set_look(player.rotation.y, deg_to_rad(-2.0))
+		player.set_at_helm(flying)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_quit"):
+	if event.is_action_pressed("debug_reset_ship") and multiplayer.is_server():
+		# Dev: undo a breached hull or an empty tank while tuning flight (M2).
+		ship.flight.reset()
+	elif event.is_action_pressed("debug_quit"):
 		get_tree().quit()

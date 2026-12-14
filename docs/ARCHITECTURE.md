@@ -69,12 +69,13 @@ or a `res://systems/<other>/` path counts as a dependency.
 |---|---|---|---|
 | foundation | `art` | Palette and material lookup | nothing |
 | framework | `interaction` | `Interactable` base and kinds (press, toggle, hold, valve), `Interactor` | `art` |
-| domain | `ship` | Ship layout data, greybox builder, power grid, breakers, hatches, drive lever | `art`, `interaction` |
+| domain | `flight` | Flight model (`FlightBody`, `FlightModel`), `ShipFlight`, helm, propellant, obstacles (ADR 0009) | `art`, `interaction` |
+| domain | `ship` | Ship layout data, greybox builder, power grid, breakers, hatches, helm screen | `art`, `interaction`, `flight` |
 | domain | `player` | First-person controller, input snapshot, ladders | `art`, `interaction`, `ship` (for `ShipSpace` data) |
-| domain | `exterior` | `ExteriorView`, universe | `art` |
+| domain | `exterior` | `ExteriorView`, universe, asteroid field | `art`, `flight` |
 | presentation | `ui` | HUD and menus | everything below it |
 | composition | `boot` | Builds the game, wires modules together | everything |
-| composition | `dev` | Dev-only scenes (test bay) | everything |
+| composition | `dev` | Dev-only scenes (test bay, flight range autopilot) | everything |
 
 Rules:
 
@@ -166,7 +167,7 @@ it possible:
 | # | Question | Needed by |
 |---|---|---|
 | A1 | Networking backend: Godot ENet vs Steam networking; host migration or "host leaves = session ends" (PLAN Q4) | ST2, M7 |
-| A2 | Where in-system flight physics lives: in `exterior` (ship pose), a new `flight` module, or `ship` (helm). M2 is building it now; it needs an `architecture.json` entry and an ADR. | M2 |
+| A2 | ~~Where in-system flight physics lives~~ proposed: its own `flight` module (ADR 0009, PR #11). | M2 |
 | A3 | Floating origin for `ExteriorView` (the ship's universe position grows without bound) | M2 |
 | A4 | Session/network service: an autoload (`Session`) or a node under `main`? | M7 |
 | A5 | Save format (Resource `.tres` vs JSON), slots, cloud saves | M10 |

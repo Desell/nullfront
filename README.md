@@ -100,7 +100,8 @@ systems/                   game code (GDScript) by system:
   interaction/               server-authoritative interactables (press/toggle/hold/valve)
   player/                    first-person controller, ladders
   ship/                      layout data types, greybox builder, power grid, hatches
-  exterior/                  decoupled interior/exterior view, universe
+  exterior/                  decoupled interior/exterior view, universe, asteroid field
+  flight/                    flight model (FlightBody), helm, fuel, obstacles (docs/FLIGHT_MODEL.md)
   boot/ ui/ art/ dev/
 assets/materials/          flat_shaded.gdshader, palette/ (palette.json + .tres)
 assets/models/<category>/  exported .glb models (from art/blender/)
@@ -135,5 +136,10 @@ docs/                      GDD, plan, status, workflow, pipeline, standards, adr
 | pause | Esc | Start |
 | debug_overlay | F3 | — |
 | debug_quit (dev) | F10 | — |
+
+At the bridge helm (take it with interact, M2), the `flight_*` actions fly the
+ship: W/S forward/back, A/D strafe, Space/Ctrl up/down, mouse or arrows for
+pitch/yaw, Q/E roll, Z flight assist, X full stop, F leave the helm (F9 resets the ship while tuning). Gamepad
+bindings and the flight model: [docs/FLIGHT_MODEL.md](docs/FLIGHT_MODEL.md).
 
 Keys are bound by physical position, so WASD stays put on AZERTY and other layouts.

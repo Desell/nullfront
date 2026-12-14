@@ -78,7 +78,8 @@
   },
   "profile_scenes": {
     "_doc": "Scenes CI profiles on every PR with tools/ci/profile_scenes.sh (software Vulkan, camera sweep). Add each playable scene here when it is created.",
-    "res://scenes/main.tscn": "M1 ship interior with the moving exterior (boot scene, first-person)"
+    "res://scenes/main.tscn": "M1 ship interior with the moving exterior (boot scene, first-person)",
+    "res://scenes/dev/flight_range.tscn": "M2 flight: ship flown by a scripted autopilot into the asteroid field"
   },
   "exempt": {
     "_doc": "Paths skipped by the checks, each with the reason. Keep this short; prefer raising a budget in docs/PERFORMANCE.md."

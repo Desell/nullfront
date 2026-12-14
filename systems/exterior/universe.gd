@@ -82,3 +82,9 @@ func _scatter_sphere(
 			)
 		)
 	return mm
+
+
+## What the ship can collide with out here (null when the scene has none).
+func get_obstacles() -> ObstacleField:
+	var rocks := get_node_or_null("Asteroids") as AsteroidField
+	return rocks.field if rocks else null
