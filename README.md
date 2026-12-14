@@ -92,6 +92,7 @@ systems/                   game code (GDScript) by system:
   boot/ ui/ art/ dev/
 assets/materials/          flat_shaded.gdshader, palette/ (palette.json + .tres)
 assets/models/<category>/  exported .glb models (from art/blender/)
+assets/branding/           logo SVGs + PNG previews (docs/BRANDING.md)
 data/                      content as Resource files (ship layout, circuits, ...)
 art/blender/<category>/    Blender sources, always committed (LFS)
 tests/                     GUT tests
@@ -99,6 +100,7 @@ tools/blender/             Blender export + validation scripts
 tools/godot/               headless Godot tools (palette generator, budget check, profiler)
 tools/perf/budgets.json    performance budgets (docs/PERFORMANCE.md)
 tools/ci/                  CI helpers
+tools/branding/            logo SVG builder + preview renderer
 addons/gut/                GUT 9.7.1 (vendored, MIT)
 addons/nullfront_pipeline/ editor plugin: palette materials on import
 docs/                      GDD, plan, status, workflow, pipeline

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 202" width="240" height="202">
+  <title>Nullfront mark (glow)</title>
+  <defs>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <!-- Optional glow layer: delete this group for the flat logo. -->
+  <g id="glow" filter="url(#glow)" opacity="0.8">
+    <path fill="#7FE9F0" opacity="0.9" d="M68 64 L57 58 L58 62.5ZM111 70 L88 59 L99 81 L122 91ZM75 78 L80 87.5 L93 87ZM105 57 L114 70 L170 101 L114 132 L105 145 L94 152 L83 174 L212 101 L83 28 L94 50ZM86 109 L77 117 L93 115 L100 105ZM99 121 L88 143 L111 132 L122 111ZM65 136.5 L61 141.5 L70 138 L76 133Z"/>
+    <path fill="#3CE3EA" opacity="0.41" d="M55 96 L73 103 L60 104.5Z"/>
+    <path fill="#3CE3EA" opacity="0.27" d="M28 86 L40 90 L32 91.5Z"/>
+  </g>
+  <g id="logo">
+    <path id="mark" fill="#FFFFFF" d="M68 64 L57 58 L58 62.5ZM111 70 L88 59 L99 81 L122 91ZM75 78 L80 87.5 L93 87ZM105 57 L114 70 L170 101 L114 132 L105 145 L94 152 L83 174 L212 101 L83 28 L94 50ZM86 109 L77 117 L93 115 L100 105ZM99 121 L88 143 L111 132 L122 111ZM65 136.5 L61 141.5 L70 138 L76 133Z"/>
+    <path id="mark-shard-0" fill="#3CE3EA" opacity="0.45" d="M55 96 L73 103 L60 104.5Z"/>
+    <path id="mark-shard-1" fill="#3CE3EA" opacity="0.3" d="M28 86 L40 90 L32 91.5Z"/>
+  </g>
+</svg>

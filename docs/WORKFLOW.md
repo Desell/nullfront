@@ -100,3 +100,4 @@ to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
 | Blender → Godot pipeline | `docs/BLENDER_PIPELINE.md` |
 | Performance budgets, profiling | `docs/PERFORMANCE.md` |
 | Setup, layout, commands | `README.md` |
+| Logo, colours, clear space | `docs/BRANDING.md` |
