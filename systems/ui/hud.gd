@@ -150,6 +150,17 @@ static func flight_debug_text(ship_flight: ShipFlight, nearest := INF) -> String
 
 
 static func flight_keys_text() -> String:
-	return "[W/S] fwd/back  [A/D] strafe  [Space/Ctrl] up/down\n" \
-		+ "[mouse] pitch/yaw  [Q/E] roll  [Z] assist  [X] full stop\n" \
-		+ "[%s] leave helm" % key_name(&"flight_leave_helm")
+	var k := func(action: StringName) -> String: return key_name(action)
+	return (
+		"[%s/%s] fwd/back  [%s/%s] strafe  [%s/%s] up/down\n"
+		% [
+			k.call(&"flight_forward"), k.call(&"flight_back"), k.call(&"flight_strafe_left"),
+			k.call(&"flight_strafe_right"), k.call(&"flight_up"), k.call(&"flight_down")
+		]
+		+ "[mouse] pitch/yaw  [%s/%s] roll  [%s] assist  [%s] full stop\n"
+		% [
+			k.call(&"flight_roll_left"), k.call(&"flight_roll_right"),
+			k.call(&"flight_assist_toggle"), k.call(&"flight_full_stop")
+		]
+		+ "[%s] leave helm" % k.call(&"flight_leave_helm")
+	)

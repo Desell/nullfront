@@ -82,6 +82,10 @@ func test_flight_debug_text_shows_the_numbers() -> void:
 	var text := Hud.flight_debug_text(flight)
 	for word in ["SPEED", "FUEL", "HULL", "STEER", "SIM"]:
 		assert_string_contains(text, word)
+	var keys := Hud.flight_keys_text()
+	assert_string_contains(keys, "[W/S] fwd/back", "keys come from the input map")
+	assert_string_contains(keys, "[Q/E] roll")
+	assert_string_contains(keys, "[F] leave helm")
 
 
 func test_pausing_lets_go_of_the_controls() -> void:

@@ -2,13 +2,16 @@ extends GutTest
 ## Interactables: server-authoritative requests, range checks and each kind
 ## (press, toggle/breaker, hold, valve, helm).
 
+const FakePlayer := preload("res://tests/unit/fake_player.gd")
+const HelmScene := preload("res://scenes/props/helm.tscn")
+
 var _player: Node3D
 
 
 ## A stand-in player for peer 1 (solo / host) at the origin.
 func before_each() -> void:
 	_player = Node3D.new()
-	_player.set_script(load("res://tests/unit/fake_player.gd"))
+	_player.set_script(FakePlayer)
 	add_child_autofree(_player)
 
 
@@ -114,7 +117,7 @@ func test_breakers_cut_the_drive_and_the_helm_loses_thrust() -> void:
 	breaker.circuit = load("res://data/ship/circuits/drive.tres")
 	breaker.position = Vector3(0.5, 1.0, -1)
 	add_child_autofree(breaker)
-	var helm: HelmControl = load("res://scenes/props/helm.tscn").instantiate()
+	var helm: HelmControl = HelmScene.instantiate()
 	helm.position = Vector3(0, 0, -1.2)
 	add_child_autofree(helm)
 	var flight := ShipFlight.new()
@@ -142,11 +145,11 @@ func test_breakers_cut_the_drive_and_the_helm_loses_thrust() -> void:
 
 
 func test_helm_has_one_pilot_at_a_time() -> void:
-	var helm: HelmControl = load("res://scenes/props/helm.tscn").instantiate()
+	var helm: HelmControl = HelmScene.instantiate()
 	helm.position = Vector3(0, 0, -1.2)
 	add_child_autofree(helm)
 	var other := Node3D.new()
-	other.set_script(load("res://tests/unit/fake_player.gd"))
+	other.set_script(FakePlayer)
 	other.peer_id = 2
 	add_child_autofree(other)
 	await wait_process_frames(1)
