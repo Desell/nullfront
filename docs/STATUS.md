@@ -15,7 +15,7 @@ Plan: `docs/PLAN.md`.
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
-* Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #N).
+* Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #8).
 
 ## Next
 
