@@ -109,6 +109,14 @@ jobs:
           godot --headless --path . --export-release "Linux" build/linux/nullfront.x86_64
           godot --headless --path . --export-release "Windows" build/windows/nullfront.exe
           test -s build/linux/nullfront.pck && test -s build/windows/nullfront.pck
+      - name: Build size within the install budget
+        run: |
+          limit_mb=$(python3 -c 'import json; print(json.load(open("tools/perf/budgets.json"))["build"]["install_mb"])')
+          for dir in build/linux build/windows; do
+            size_mb=$(( $(du -sk "$dir" | cut -f1) / 1024 ))
+            echo "$dir: ${size_mb} MB (budget ${limit_mb} MB)"
+            if (( size_mb > limit_mb )); then echo "::error::$dir is ${size_mb} MB, over the ${limit_mb} MB install budget"; exit 1; fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: nullfront-builds

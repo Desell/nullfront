@@ -41,7 +41,7 @@ Three throwaway test scenes that prove the riskiest scale early, before content 
 * **Scope:** Can a 2 km² faceted Landing Zone hold the frame budget on minimum spec?
 * **Deliverables:** Test scene `scenes/stress/landing_zone_stress.tscn` (in `profile_scenes`): a 2 km² zone of placeholder faceted terrain chunks generated from a seed and streamed around a scripted fly-through/walk path; MultiMesh rocks and crystals at a plausible density; 150 active physics bodies spawned at run time (the scene budget counts saved bodies; the profiler counts active ones); one shadowed directional light plus 4 shadowed lamps (ship floodlights); a placeholder late-window storm sky and particle debris. Profiler reports from CI and from a real GPU.
 * **Depends on:** M0. Can run in parallel with M1/M2.
-* **Done when:** Within every per-frame budget in `docs/PERFORMANCE.md` §5 at the worst point of the path, p95 ≤ 16.7 ms and p99 ≤ 25 ms on the minimum-spec PC (or the closest machine available, noted in the report), no streaming hitch above 25 ms, and chunk size, load radius and LOD distances recorded in PERFORMANCE.md for M3.
+* **Done when:** Within every per-frame budget in `docs/PERFORMANCE.md` §5 at the worst point of the path, p95 ≤ 16.7 ms (the 60 fps aim) and never below the 30 fps floor (p95 ≤ 33.3 ms, p99 ≤ 50 ms) on a GTX 1060 / RX 580 minimum-spec PC (or the closest machine available, noted in the report), no streaming hitch above 25 ms, and chunk size, load radius and LOD distances recorded in PERFORMANCE.md for M3.
 
 #### ST2 — 4-Player Co-op Network Stress Test
 * **Scope:** Can host-based co-op carry 4 players within the network budget?
@@ -174,7 +174,7 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 |---|---|---|
 | Multiplayer retrofitted late | Rewrite of every system | Server-authoritative interactables from M1; ST2 4-player network stress test after M1; 2-player smoke test from M3 onward |
 | Decoupled interior/exterior + physics on a moving ship | Jitter, desync, motion sickness | Prove in M1 before building rooms in detail |
-| 1.5–2 km² procedural zones on min-spec | Frame rate, load times | Budgets and proposed min-spec in `docs/PERFORMANCE.md`; ST1 stress test before M3; chunk streaming and LOD in M3 |
+| 1.5–2 km² procedural zones on min-spec | Frame rate, load times | Budgets and the confirmed min-spec (GTX 1060 / RX 580) in `docs/PERFORMANCE.md`; ST1 stress test before M3; chunk streaming and LOD in M3 |
 | Solo on a 4-room ship | Too much running between rooms | Streamlined solo bridge controls; test solo at every milestone |
 | The Nothing VFX cost | Frame drops at the most important moment | Low poly mesh-based clouds over volumetrics; `scenes/exterior/` budget and ST3 stress test before M9 |
 | Time-budget balance | Too generous = no tension; too tight = frustrating | Tunable data; debug time-skip; playtest from M2 |
@@ -190,7 +190,7 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 2. **Appendix A status.** Art Direction is in PR #1, not yet merged. This plan assumes it lands.
 3. **Godot version and renderer.** Which 4.x release to pin, and Forward+ vs Mobile vs Compatibility renderer (affects min-spec)?
 4. **Networking backend.** Godot ENet with direct/relay connections, or Steam networking? Host migration needed?
-5. **Target platforms and min-spec.** PC first; mobile out; PS5/Xbox/Switch a maybe (optional tier, `docs/PERFORMANCE.md` §8). Proposed PC minimum (GTX 1660 class, 1080p 60 fps) in `docs/PERFORMANCE.md` §1, to confirm. Steam Deck?
+5. **Target platforms and min-spec.** PC first; mobile out; PS5/Xbox/Switch a maybe (optional tier, `docs/PERFORMANCE.md` §8). *Decided (Dec 14, 2026, Michael):* minimum GTX 1060 6 GB / RX 580 8 GB, i5-8400 / Ryzen 5 2600, 8 GB RAM, 4 GB disk, 1080p at 30–60 fps on Low/Medium; recommended RTX 3060 / RX 6600 XT at 1080p/1440p 60+ fps on High (`docs/PERFORMANCE.md` §1). Still open: Steam Deck, and any console tier.
 6. **Combat.** Leaning slower-paced first-person shooter (GDD §4, Combat design direction, Dec 14, 2026); not decided. Still open: whether there is combat at all, and against what (drones, hazards, machines; creatures can't be organic), weapons and pacing.
 7. **Vehicles.** `docs/art/05` shows a rover in the cargo bay; the GDD doesn't mention vehicles. In scope?
 8. **Character animation.** Suited crew need rigs and animations for co-op visibility. Who produces these, and how far does "hard-surface only" stretch for suits?

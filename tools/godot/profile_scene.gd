@@ -31,6 +31,8 @@ const BudgetChecker := preload("res://tools/godot/perf/budget_checker.gd")
 const MB := 1024.0 * 1024.0
 const RENDER_KEYS := ["draw_calls", "primitives", "objects"]
 const MACHINE_KEYS := ["frame_ms_p95", "frame_ms_p99", "video_mem_mb", "static_mem_mb"]
+## Aims, never gated: reported as a note when missed.
+const TARGET_KEYS := ["target_frame_ms_p95"]
 
 var _opts := {
 	"scene": "",
@@ -152,12 +154,15 @@ func _finish() -> void:
 	var measured := _peaks.duplicate()
 	measured["frame_ms_p95"] = report["frame_ms"]["p95"]
 	measured["frame_ms_p99"] = report["frame_ms"]["p99"]
+	measured["target_frame_ms_p95"] = report["frame_ms"]["p95"]
 	var budget: Dictionary = BudgetChecker.load_budgets().get("frame", {})
 	var gated := {}
 	for key: String in budget:
 		if key.begins_with("_"):
 			continue
 		if key in RENDER_KEYS and _headless:
+			continue
+		if key in TARGET_KEYS:
 			continue
 		if key in MACHINE_KEYS and not _opts["gate_frame_time"]:
 			continue
