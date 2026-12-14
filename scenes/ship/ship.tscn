@@ -1,0 +1,1235 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/ship/ship.gd" id="1"]
+[ext_resource type="Script" path="res://systems/ship/ship_greybox.gd" id="2"]
+[ext_resource type="Resource" path="res://data/ship/ship_layout.tres" id="3"]
+[ext_resource type="Script" path="res://systems/ship/power_grid.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_console_bank.glb" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/props/drive_lever.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/props/cage_lamp.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bunk.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_galley_counter.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_archive_terminal.glb" id="10"]
+[ext_resource type="Material" path="res://assets/materials/palette/gunmetal.tres" id="11"]
+[ext_resource type="Material" path="res://assets/materials/palette/olive_khaki.tres" id="12"]
+[ext_resource type="Material" path="res://assets/materials/palette/amber_glow.tres" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/props/press_button.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_reactor_core.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_recon_pod.glb" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/props/breaker.tscn" id="17"]
+[ext_resource type="Resource" path="res://data/ship/circuits/lights_bridge.tres" id="18"]
+[ext_resource type="Resource" path="res://data/ship/circuits/lights_galley.tres" id="19"]
+[ext_resource type="Resource" path="res://data/ship/circuits/lights_engineering.tres" id="20"]
+[ext_resource type="Resource" path="res://data/ship/circuits/lights_cargo.tres" id="21"]
+[ext_resource type="Resource" path="res://data/ship/circuits/drive.tres" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/props/valve.tscn" id="23"]
+[ext_resource type="Material" path="res://assets/materials/palette/amber.tres" id="24"]
+[ext_resource type="Material" path="res://assets/materials/palette/hazard_yellow.tres" id="25"]
+[ext_resource type="Script" path="res://systems/player/ladder.gd" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/props/hold_button.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_floodlight.glb" id="28"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_crate.glb" id="29"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_locker.glb" id="30"]
+[ext_resource type="Material" path="res://assets/materials/palette/metal_grey.tres" id="31"]
+[ext_resource type="Material" path="res://assets/materials/palette/hazard_black.tres" id="32"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1.6, 1.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(1.6, 1.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(1.6, 1.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(0.9, 1.9, 2.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(0.9, 1.9, 2.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(2.4, 0.95, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(0.8, 1.7, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+material = ExtResource("11")
+size = Vector3(1.0, 0.9, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(1.0, 0.9, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_10"]
+material = ExtResource("12")
+size = Vector3(1.1, 0.05, 1.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_11"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_12"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_13"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_15"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_16"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_19"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_20"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_21"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_22"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_23"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_24"]
+material = ExtResource("13")
+size = Vector3(0.08, 0.1, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_25"]
+size = Vector3(2.0, 3.2, 2.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_26"]
+size = Vector3(1.5, 2.5, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_27"]
+material = ExtResource("11")
+size = Vector3(0.08, 1.5, 5.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_28"]
+material = ExtResource("24")
+size = Vector3(11.6, 0.22, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_29"]
+material = ExtResource("24")
+size = Vector3(11.6, 0.22, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_30"]
+material = ExtResource("24")
+size = Vector3(0.22, 3.6, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_31"]
+material = ExtResource("11")
+size = Vector3(2.0, 0.15, 13.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_32"]
+size = Vector3(2.0, 0.15, 13.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_33"]
+size = Vector3(0.06, 1.0, 4.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_34"]
+material = ExtResource("25")
+size = Vector3(0.07, 0.07, 4.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_35"]
+material = ExtResource("11")
+size = Vector3(0.05, 0.05, 4.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_36"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_37"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_38"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_39"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_40"]
+size = Vector3(0.06, 1.0, 7.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_41"]
+material = ExtResource("25")
+size = Vector3(0.07, 0.07, 7.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_42"]
+material = ExtResource("11")
+size = Vector3(0.05, 0.05, 7.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_43"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_44"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_45"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_46"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_47"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_48"]
+material = ExtResource("11")
+size = Vector3(0.06, 0.96, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_49"]
+material = ExtResource("11")
+size = Vector3(0.18, 2.9, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_50"]
+size = Vector3(0.18, 2.9, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_51"]
+material = ExtResource("11")
+size = Vector3(0.18, 2.9, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_52"]
+size = Vector3(0.18, 2.9, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_53"]
+material = ExtResource("11")
+size = Vector3(0.18, 2.9, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_54"]
+size = Vector3(0.18, 2.9, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_55"]
+size = Vector3(0.9, 4.3, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_56"]
+material = ExtResource("25")
+size = Vector3(0.06, 3.0, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_57"]
+material = ExtResource("25")
+size = Vector3(0.06, 3.0, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_58"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_59"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_60"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_61"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_62"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_63"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_64"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_65"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_66"]
+material = ExtResource("11")
+size = Vector3(0.6, 0.04, 0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_67"]
+size = Vector3(1.2, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_68"]
+size = Vector3(1.2, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_69"]
+size = Vector3(1.2, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_70"]
+size = Vector3(1.2, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_71"]
+size = Vector3(1.2, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_72"]
+size = Vector3(0.6, 2.0, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_73"]
+size = Vector3(0.6, 2.0, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_74"]
+size = Vector3(0.6, 2.0, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_75"]
+size = Vector3(0.6, 2.0, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_76"]
+size = Vector3(0.6, 2.0, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_77"]
+material = ExtResource("31")
+size = Vector3(5.0, 3.5, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_78"]
+material = ExtResource("25")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_79"]
+material = ExtResource("32")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_80"]
+material = ExtResource("25")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_81"]
+material = ExtResource("32")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_82"]
+material = ExtResource("25")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_83"]
+material = ExtResource("32")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_84"]
+material = ExtResource("25")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_85"]
+material = ExtResource("32")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_86"]
+material = ExtResource("25")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_87"]
+material = ExtResource("32")
+size = Vector3(0.5, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_88"]
+material = ExtResource("25")
+size = Vector3(4.0, 0.008, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_89"]
+material = ExtResource("25")
+size = Vector3(4.0, 0.008, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_90"]
+material = ExtResource("25")
+size = Vector3(0.12, 0.008, 4.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_91"]
+material = ExtResource("25")
+size = Vector3(0.12, 0.008, 4.0)
+
+[node name="Ship" type="Node3D" node_paths=PackedStringArray("greybox", "power_grid", "drive_lever", "drive_screen", "spawn_point")]
+script = ExtResource("1")
+greybox = NodePath("Greybox")
+power_grid = NodePath("PowerGrid")
+drive_lever = NodePath("Bridge/DriveLever")
+drive_screen = NodePath("Bridge/DriveScreen")
+spawn_point = NodePath("PlayerSpawn")
+
+[node name="Greybox" type="Node3D" parent="."]
+script = ExtResource("2")
+layout = ExtResource("3")
+
+[node name="PowerGrid" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -4.5)
+
+[node name="Bridge" type="Node3D" parent="."]
+
+[node name="HelmConsole" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Bridge/HelmConsole" instance=ExtResource("5")]
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/HelmConsole"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="ConsolePort" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -3.4, 0, -20)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Bridge/ConsolePort" instance=ExtResource("5")]
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/ConsolePort"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="ConsoleStarboard" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 3.4, 0, -20)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Bridge/ConsoleStarboard" instance=ExtResource("5")]
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/ConsoleStarboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="DriveLever" parent="Bridge" instance=ExtResource("6") node_paths=PackedStringArray("power_grid")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, -19.4)
+label = "Drive lever"
+power_grid = NodePath("../../PowerGrid")
+
+[node name="DriveScreen" type="Label3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -20.57)
+pixel_size = 0.0024
+modulate = Color(0.02, 0.16, 0.07, 1)
+outline_size = 0
+font_size = 40
+text = "DRIVE  IDLE"
+double_sided = false
+
+[node name="BridgeTag" type="Label3D" parent="Bridge"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.95, -14.12)
+pixel_size = 0.004
+modulate = Color(0.9, 0.7, 0.2, 1)
+outline_size = 0
+font_size = 64
+text = "BRIDGE / HELM"
+double_sided = false
+
+[node name="LampPort" parent="Bridge" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -2.5, 3.4, -17)
+
+[node name="Light" parent="Bridge/LampPort"]
+circuit_id = &"lights_bridge"
+
+[node name="LampStarboard" parent="Bridge" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2.5, 3.4, -17)
+
+[node name="Light" parent="Bridge/LampStarboard"]
+circuit_id = &"lights_bridge"
+
+[node name="ScreenGlow" type="OmniLight3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -19.6)
+light_color = Color(0.18, 0.77, 0.71, 1)
+light_energy = 0.6
+omni_range = 4.0
+
+[node name="LampFore" parent="Bridge" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.5, -12)
+
+[node name="Light" parent="Bridge/LampFore"]
+circuit_id = &"lights_bridge"
+light_energy = 1.0
+omni_range = 5.0
+
+[node name="Galley" type="Node3D" parent="."]
+
+[node name="BunkFore" type="StaticBody3D" parent="Galley"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.5, 0, -8.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Galley/BunkFore" instance=ExtResource("8")]
+
+[node name="Shape" type="CollisionShape3D" parent="Galley/BunkFore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("BoxShape3D_4")
+
+[node name="BunkAft" type="StaticBody3D" parent="Galley"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.5, 0, -4.6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Galley/BunkAft" instance=ExtResource("8")]
+
+[node name="Shape" type="CollisionShape3D" parent="Galley/BunkAft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Counter" type="StaticBody3D" parent="Galley"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.6, 0, -6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Galley/Counter" instance=ExtResource("9")]
+
+[node name="Shape" type="CollisionShape3D" parent="Galley/Counter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+shape = SubResource("BoxShape3D_6")
+
+[node name="ArchiveTerminal" type="StaticBody3D" parent="Galley"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.2, 0, -2.45)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Galley/ArchiveTerminal" instance=ExtResource("10")]
+
+[node name="Shape" type="CollisionShape3D" parent="Galley/ArchiveTerminal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Table" type="StaticBody3D" parent="Galley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.45, -6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Galley/Table"]
+mesh = SubResource("BoxMesh_8")
+
+[node name="Shape" type="CollisionShape3D" parent="Galley/Table"]
+shape = SubResource("BoxShape3D_9")
+
+[node name="TableTop" type="MeshInstance3D" parent="Galley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.92, -6)
+mesh = SubResource("BoxMesh_10")
+
+[node name="StringLights" type="Node3D" parent="Galley"]
+
+[node name="StringBulb0_0" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.78, -8)
+mesh = SubResource("BoxMesh_11")
+
+[node name="StringBulb0_1" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.78, -4)
+mesh = SubResource("BoxMesh_12")
+
+[node name="StringBulb1_0" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.78, -8)
+mesh = SubResource("BoxMesh_13")
+
+[node name="StringBulb1_1" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.78, -4)
+mesh = SubResource("BoxMesh_14")
+
+[node name="StringBulb2_0" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.78, -8)
+mesh = SubResource("BoxMesh_15")
+
+[node name="StringBulb2_1" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.78, -4)
+mesh = SubResource("BoxMesh_16")
+
+[node name="StringBulb3_0" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, -8)
+mesh = SubResource("BoxMesh_17")
+
+[node name="StringBulb3_1" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, -4)
+mesh = SubResource("BoxMesh_18")
+
+[node name="StringBulb4_0" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.78, -8)
+mesh = SubResource("BoxMesh_19")
+
+[node name="StringBulb4_1" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.78, -4)
+mesh = SubResource("BoxMesh_20")
+
+[node name="StringBulb5_0" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.78, -8)
+mesh = SubResource("BoxMesh_21")
+
+[node name="StringBulb5_1" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.78, -4)
+mesh = SubResource("BoxMesh_22")
+
+[node name="StringBulb6_0" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.78, -8)
+mesh = SubResource("BoxMesh_23")
+
+[node name="StringBulb6_1" type="MeshInstance3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.78, -4)
+mesh = SubResource("BoxMesh_24")
+
+[node name="StringLightsButton" parent="Galley" instance=ExtResource("14")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.95, 1.1, -3.4)
+label = "Galley string lights"
+
+[node name="GalleyTag" type="Label3D" parent="Galley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, -9.88)
+pixel_size = 0.004
+modulate = Color(0.9, 0.7, 0.2, 1)
+outline_size = 0
+font_size = 56
+text = "QUARTERS & GALLEY"
+double_sided = false
+
+[node name="LampPort" parent="Galley" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -2.5, 3, -6)
+
+[node name="Light" parent="Galley/LampPort"]
+circuit_id = &"lights_galley"
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="LampStarboard" parent="Galley" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2.5, 3, -6)
+
+[node name="Light" parent="Galley/LampStarboard"]
+circuit_id = &"lights_galley"
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="StringGlowFore" type="OmniLight3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -8)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 0.7
+omni_range = 5.0
+
+[node name="StringGlowAft" type="OmniLight3D" parent="Galley/StringLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -4)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 0.7
+omni_range = 5.0
+
+[node name="LampMid" parent="Galley" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.5, 0)
+
+[node name="Light" parent="Galley/LampMid"]
+circuit_id = &"lights_galley"
+light_energy = 1.0
+omni_range = 5.0
+
+[node name="Engineering" type="Node3D" parent="."]
+
+[node name="ReactorCore" type="StaticBody3D" parent="Engineering"]
+transform = Transform3D(0.9239, 0, 0.3827, 0, 1, 0, -0.3827, 0, 0.9239, 0, 0, 7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Engineering/ReactorCore" instance=ExtResource("15")]
+
+[node name="Shape" type="CollisionShape3D" parent="Engineering/ReactorCore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("BoxShape3D_25")
+
+[node name="ReactorGlow" type="OmniLight3D" parent="Engineering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 7)
+light_color = Color(0.18, 0.77, 0.71, 1)
+light_energy = 2.2
+omni_range = 7.0
+shadow_enabled = true
+
+[node name="ReconPod" type="StaticBody3D" parent="Engineering"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -4.9, 0, 10.9)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Engineering/ReconPod" instance=ExtResource("16")]
+
+[node name="Shape" type="CollisionShape3D" parent="Engineering/ReconPod"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("BoxShape3D_26")
+
+[node name="BreakerBoard" type="MeshInstance3D" parent="Engineering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.94, 1.35, 5.8)
+mesh = SubResource("BoxMesh_27")
+
+[node name="BreakerTag" type="Label3D" parent="Engineering"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.88, 2.3, 5.8)
+pixel_size = 0.004
+modulate = Color(0.9, 0.7, 0.2, 1)
+outline_size = 0
+font_size = 48
+text = "POWER DISTRIBUTION"
+double_sided = false
+
+[node name="Breaker_lights_bridge" parent="Engineering" instance=ExtResource("17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0.95, 3.8)
+circuit = ExtResource("18")
+
+[node name="Tag" parent="Engineering/Breaker_lights_bridge"]
+text = "BRIDGE"
+
+[node name="Breaker_lights_galley" parent="Engineering" instance=ExtResource("17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0.95, 4.8)
+circuit = ExtResource("19")
+
+[node name="Tag" parent="Engineering/Breaker_lights_galley"]
+text = "GALLEY"
+
+[node name="Breaker_lights_engineering" parent="Engineering" instance=ExtResource("17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0.95, 5.8)
+circuit = ExtResource("20")
+
+[node name="Tag" parent="Engineering/Breaker_lights_engineering"]
+text = "ENGINEERING"
+
+[node name="Breaker_lights_cargo" parent="Engineering" instance=ExtResource("17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0.95, 6.8)
+circuit = ExtResource("21")
+
+[node name="Tag" parent="Engineering/Breaker_lights_cargo"]
+text = "CARGO"
+
+[node name="Breaker_drive" parent="Engineering" instance=ExtResource("17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0.95, 7.8)
+circuit = ExtResource("22")
+
+[node name="Tag" parent="Engineering/Breaker_drive"]
+text = "DRIVE"
+
+[node name="CoolantValve" parent="Engineering" instance=ExtResource("23")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.6, 0, 9)
+label = "Coolant valve"
+start_opening = 0.25
+
+[node name="CoolantGauge" type="Label3D" parent="Engineering"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.55, 1.05, 9)
+pixel_size = 0.003
+modulate = Color(0.231, 0.82, 0.435, 1)
+outline_size = 0
+font_size = 36
+text = "COOLANT 25%"
+double_sided = false
+
+[node name="CrawlTag" type="Label3D" parent="Engineering"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.02, 1.45, 9)
+pixel_size = 0.003
+modulate = Color(0.9, 0.7, 0.2, 1)
+outline_size = 0
+font_size = 32
+text = "CRAWLWAY  -  MIND YOUR HEAD"
+double_sided = false
+
+[node name="PipeRun0" type="MeshInstance3D" parent="Engineering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 3)
+mesh = SubResource("BoxMesh_28")
+
+[node name="PipeRun1" type="MeshInstance3D" parent="Engineering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 11)
+mesh = SubResource("BoxMesh_29")
+
+[node name="PipeDrop" type="MeshInstance3D" parent="Engineering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 1.9, 8)
+mesh = SubResource("BoxMesh_30")
+
+[node name="LampPort" parent="Engineering" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -3, 3.8, 4.5)
+
+[node name="Light" parent="Engineering/LampPort"]
+circuit_id = &"lights_engineering"
+light_energy = 2.2
+omni_range = 9.0
+
+[node name="LampStarboard" parent="Engineering" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 3, 3.8, 9.5)
+
+[node name="Light" parent="Engineering/LampStarboard"]
+circuit_id = &"lights_engineering"
+light_energy = 2.2
+omni_range = 9.0
+
+[node name="LampCrawl" parent="Engineering" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.6, 1.3, 9)
+
+[node name="Light" parent="Engineering/LampCrawl"]
+circuit_id = &"lights_engineering"
+light_energy = 0.6
+omni_range = 3.0
+
+[node name="LampAft" parent="Engineering" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.5, 13.5)
+
+[node name="Light" parent="Engineering/LampAft"]
+circuit_id = &"lights_engineering"
+light_energy = 1.0
+omni_range = 5.0
+
+[node name="EngTag" type="Label3D" parent="Engineering"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.9, 2.12)
+pixel_size = 0.004
+modulate = Color(0.9, 0.7, 0.2, 1)
+outline_size = 0
+font_size = 56
+text = "ENGINEERING & REACTOR"
+double_sided = false
+
+[node name="Cargo" type="Node3D" parent="."]
+
+[node name="Catwalk" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.925, 21.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Cargo/Catwalk"]
+mesh = SubResource("BoxMesh_31")
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Catwalk"]
+shape = SubResource("BoxShape3D_32")
+
+[node name="CatwalkRailA" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.03, 3.5, 17.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/CatwalkRailA"]
+shape = SubResource("BoxShape3D_33")
+
+[node name="TopRail" type="MeshInstance3D" parent="Cargo/CatwalkRailA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+mesh = SubResource("BoxMesh_34")
+
+[node name="MidRail" type="MeshInstance3D" parent="Cargo/CatwalkRailA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_35")
+
+[node name="Post0" type="MeshInstance3D" parent="Cargo/CatwalkRailA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -2.25)
+mesh = SubResource("BoxMesh_36")
+
+[node name="Post1" type="MeshInstance3D" parent="Cargo/CatwalkRailA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -0.75)
+mesh = SubResource("BoxMesh_37")
+
+[node name="Post2" type="MeshInstance3D" parent="Cargo/CatwalkRailA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0.75)
+mesh = SubResource("BoxMesh_38")
+
+[node name="Post3" type="MeshInstance3D" parent="Cargo/CatwalkRailA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 2.25)
+mesh = SubResource("BoxMesh_39")
+
+[node name="CatwalkRailB" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.03, 3.5, 24.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/CatwalkRailB"]
+shape = SubResource("BoxShape3D_40")
+
+[node name="TopRail" type="MeshInstance3D" parent="Cargo/CatwalkRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+mesh = SubResource("BoxMesh_41")
+
+[node name="MidRail" type="MeshInstance3D" parent="Cargo/CatwalkRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_42")
+
+[node name="Post0" type="MeshInstance3D" parent="Cargo/CatwalkRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -3.75)
+mesh = SubResource("BoxMesh_43")
+
+[node name="Post1" type="MeshInstance3D" parent="Cargo/CatwalkRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -2.25)
+mesh = SubResource("BoxMesh_44")
+
+[node name="Post2" type="MeshInstance3D" parent="Cargo/CatwalkRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -0.75)
+mesh = SubResource("BoxMesh_45")
+
+[node name="Post3" type="MeshInstance3D" parent="Cargo/CatwalkRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0.75)
+mesh = SubResource("BoxMesh_46")
+
+[node name="Post4" type="MeshInstance3D" parent="Cargo/CatwalkRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 2.25)
+mesh = SubResource("BoxMesh_47")
+
+[node name="Post5" type="MeshInstance3D" parent="Cargo/CatwalkRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 3.75)
+mesh = SubResource("BoxMesh_48")
+
+[node name="CatwalkPost0" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 1.45, 16)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Cargo/CatwalkPost0"]
+mesh = SubResource("BoxMesh_49")
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/CatwalkPost0"]
+shape = SubResource("BoxShape3D_50")
+
+[node name="CatwalkPost1" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 1.45, 21.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Cargo/CatwalkPost1"]
+mesh = SubResource("BoxMesh_51")
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/CatwalkPost1"]
+shape = SubResource("BoxShape3D_52")
+
+[node name="CatwalkPost2" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 1.45, 27)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Cargo/CatwalkPost2"]
+mesh = SubResource("BoxMesh_53")
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/CatwalkPost2"]
+shape = SubResource("BoxShape3D_54")
+
+[node name="Ladder" type="Area3D" parent="Cargo"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.7, 0, 20)
+script = ExtResource("26")
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+shape = SubResource("BoxShape3D_55")
+
+[node name="RailL" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.5, -0.33)
+mesh = SubResource("BoxMesh_56")
+
+[node name="RailR" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.5, -0.33)
+mesh = SubResource("BoxMesh_57")
+
+[node name="Rung0" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.33)
+mesh = SubResource("BoxMesh_58")
+
+[node name="Rung1" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -0.33)
+mesh = SubResource("BoxMesh_59")
+
+[node name="Rung2" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, -0.33)
+mesh = SubResource("BoxMesh_60")
+
+[node name="Rung3" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, -0.33)
+mesh = SubResource("BoxMesh_61")
+
+[node name="Rung4" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, -0.33)
+mesh = SubResource("BoxMesh_62")
+
+[node name="Rung5" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.33)
+mesh = SubResource("BoxMesh_63")
+
+[node name="Rung6" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.22, -0.33)
+mesh = SubResource("BoxMesh_64")
+
+[node name="Rung7" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.54, -0.33)
+mesh = SubResource("BoxMesh_65")
+
+[node name="Rung8" type="MeshInstance3D" parent="Cargo/Ladder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, -0.33)
+mesh = SubResource("BoxMesh_66")
+
+[node name="FloodlightSwitch" parent="Cargo" instance=ExtResource("27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.98, 4, 25.5)
+label = "Cargo floodlights"
+
+[node name="Floodlights" type="Node3D" parent="Cargo"]
+visible = false
+
+[node name="Floodlight0" parent="Cargo/Floodlights" instance=ExtResource("28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.6, 17)
+
+[node name="Spot0" type="SpotLight3D" parent="Cargo/Floodlights"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, -4, 5.4, 17)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 4.0
+spot_range = 12.0
+spot_angle = 50.0
+
+[node name="Floodlight1" parent="Cargo/Floodlights" instance=ExtResource("28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.6, 17)
+
+[node name="Spot1" type="SpotLight3D" parent="Cargo/Floodlights"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 4, 5.4, 17)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 4.0
+spot_range = 12.0
+spot_angle = 50.0
+
+[node name="Floodlight2" parent="Cargo/Floodlights" instance=ExtResource("28")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 5.6, 26.5)
+
+[node name="Spot2" type="SpotLight3D" parent="Cargo/Floodlights"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 4, 5.4, 26.5)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 4.0
+spot_range = 12.0
+spot_angle = 50.0
+
+[node name="Crate0" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 20)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Crate0" instance=ExtResource("29")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Crate0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_67")
+
+[node name="Crate1" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.6, 0, 21)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Crate1" instance=ExtResource("29")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Crate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_68")
+
+[node name="Crate2" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 20.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Crate2" instance=ExtResource("29")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Crate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_69")
+
+[node name="Crate3" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 4.6, 0, 24.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Crate3" instance=ExtResource("29")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Crate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_70")
+
+[node name="Crate4" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 3.2, 0, 25.3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Crate4" instance=ExtResource("29")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Crate4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_71")
+
+[node name="Crate5" parent="Cargo" instance=ExtResource("29")]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, 4.6, 0.8, 20)
+
+[node name="Locker0" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.8, 0, 15.05)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Locker0" instance=ExtResource("30")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Locker0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.25)
+shape = SubResource("BoxShape3D_72")
+
+[node name="Locker1" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 0, 15.05)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Locker1" instance=ExtResource("30")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Locker1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.25)
+shape = SubResource("BoxShape3D_73")
+
+[node name="Locker2" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.2, 0, 15.05)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Locker2" instance=ExtResource("30")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Locker2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.25)
+shape = SubResource("BoxShape3D_74")
+
+[node name="Locker3" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.9, 0, 15.05)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Locker3" instance=ExtResource("30")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Locker3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.25)
+shape = SubResource("BoxShape3D_75")
+
+[node name="Locker4" type="StaticBody3D" parent="Cargo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.6, 0, 15.05)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cargo/Locker4" instance=ExtResource("30")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cargo/Locker4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.25)
+shape = SubResource("BoxShape3D_76")
+
+[node name="ArmoryTag" type="Label3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.35, 15.42)
+pixel_size = 0.004
+modulate = Color(0.9, 0.7, 0.2, 1)
+outline_size = 0
+font_size = 56
+text = "ARMORY"
+double_sided = false
+
+[node name="RampDoor" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 27.9)
+mesh = SubResource("BoxMesh_77")
+
+[node name="RampStripe0" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.15, 27.82)
+mesh = SubResource("BoxMesh_78")
+
+[node name="RampStripe1" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0.15, 27.82)
+mesh = SubResource("BoxMesh_79")
+
+[node name="RampStripe2" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0.15, 27.82)
+mesh = SubResource("BoxMesh_80")
+
+[node name="RampStripe3" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.15, 27.82)
+mesh = SubResource("BoxMesh_81")
+
+[node name="RampStripe4" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.15, 27.82)
+mesh = SubResource("BoxMesh_82")
+
+[node name="RampStripe5" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.15, 27.82)
+mesh = SubResource("BoxMesh_83")
+
+[node name="RampStripe6" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.15, 27.82)
+mesh = SubResource("BoxMesh_84")
+
+[node name="RampStripe7" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0.15, 27.82)
+mesh = SubResource("BoxMesh_85")
+
+[node name="RampStripe8" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.15, 27.82)
+mesh = SubResource("BoxMesh_86")
+
+[node name="RampStripe9" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.15, 27.82)
+mesh = SubResource("BoxMesh_87")
+
+[node name="RampTag" type="Label3D" parent="Cargo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.9, 27.82)
+pixel_size = 0.004
+modulate = Color(0.9, 0.7, 0.2, 1)
+outline_size = 0
+font_size = 48
+text = "CARGO RAMP  -  SEALED IN FLIGHT"
+double_sided = false
+
+[node name="DockMark0" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.004, 20)
+mesh = SubResource("BoxMesh_88")
+
+[node name="DockMark1" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.004, 24)
+mesh = SubResource("BoxMesh_89")
+
+[node name="DockMark2" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 0.004, 22)
+mesh = SubResource("BoxMesh_90")
+
+[node name="DockMark3" type="MeshInstance3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.44, 0.004, 22)
+mesh = SubResource("BoxMesh_91")
+
+[node name="DockLabel" type="Label3D" parent="Cargo"]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.5, 0.012, 22)
+pixel_size = 0.005
+modulate = Color(0.88, 0.7, 0.16, 1)
+outline_size = 0
+font_size = 48
+text = "DROP SHIP DOCK\n(reserved)"
+
+[node name="CargoTag" type="Label3D" parent="Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.6, 15.42)
+pixel_size = 0.004
+modulate = Color(0.9, 0.7, 0.2, 1)
+outline_size = 0
+font_size = 56
+text = "CARGO & AIRLOCK"
+double_sided = false
+
+[node name="LampNorth" parent="Cargo" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1, 5.95, 18.5)
+
+[node name="Light" parent="Cargo/LampNorth"]
+circuit_id = &"lights_cargo"
+light_energy = 3.0
+omni_range = 12.0
+
+[node name="LampSouth" parent="Cargo" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.5, 5.95, 24.5)
+
+[node name="Light" parent="Cargo/LampSouth"]
+circuit_id = &"lights_cargo"
+light_energy = 3.0
+omni_range = 12.0
+
+[node name="LampCatwalk" parent="Cargo" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.8, 4.6, 21.5)
+
+[node name="Light" parent="Cargo/LampCatwalk"]
+circuit_id = &"lights_cargo"
+light_energy = 0.8
+omni_range = 5.0

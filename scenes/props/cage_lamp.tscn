@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/ship/circuit_light.gd" id="1_light"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_cage_lamp.glb" id="2_model"]
+
+[node name="CageLamp" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Light" type="OmniLight3D" parent="." node_paths=PackedStringArray("bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.3)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 2.2
+omni_range = 8.0
+omni_attenuation = 1.2
+script = ExtResource("1_light")
+bulb = NodePath("../Model/prop_cage_lamp/lamp_bulb")

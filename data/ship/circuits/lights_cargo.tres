@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PowerCircuit" format=3]
+
+[ext_resource type="Script" path="res://systems/ship/power_circuit.gd" id="1_circuit"]
+
+[resource]
+script = ExtResource("1_circuit")
+id = &"lights_cargo"
+display_name = "Cargo bay lights"
+starts_on = true

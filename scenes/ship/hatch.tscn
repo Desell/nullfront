@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/ship/hatch.gd" id="1_hatch"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_hatch_door.glb" id="2_door"]
+
+[sub_resource type="BoxShape3D" id="Box_door"]
+size = Vector3(1.8, 2.5, 0.12)
+
+[node name="Hatch" type="Node3D" node_paths=PackedStringArray("door_body")]
+script = ExtResource("1_hatch")
+door_body = NodePath("DoorBody")
+
+[node name="DoorBody" type="AnimatableBody3D" parent="."]
+collision_layer = 5
+collision_mask = 0
+
+[node name="Model" parent="DoorBody" instance=ExtResource("2_door")]
+
+[node name="Shape" type="CollisionShape3D" parent="DoorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("Box_door")

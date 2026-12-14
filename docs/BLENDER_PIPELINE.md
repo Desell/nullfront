@@ -118,6 +118,61 @@ That check compares bytes, so it only holds for the exact exporter CI uses:
 Blender, bump `BPY_VERSION` in `.github/workflows/ci.yml` and re-export in the
 same commit. Other assets have no byte check, so any Blender 5.x works for them.
 
+## Ship interior props kit (M1)
+
+`tools/blender/make_ship_props.py` builds `art/blender/props/prop_ship_interior_kit.blend`
+(15 props: breaker, drive lever, valve, push button, hatch door, console bank,
+reactor core, Reconstitution Pod, bunk, locker, crate, cage lamp, galley
+counter, floodlight, archive terminal) and exports one `.glb` per prop. Parts
+that move in game are child objects pivoted at their origin (`breaker_handle`,
+`lever_handle`, `valve_handwheel`, `button_cap`, `lamp_bulb`); Godot scenes in
+`scenes/props/` animate them by name.
+
+**Don't end object names in a Godot import hint** (`_wheel`, `_col`,
+`_rigid`, `_navmesh`, `_vehicle`, `_occ`, `_noimp`...): Godot turns them into
+special nodes (`valve_wheel` imported as a VehicleWheel3D).
+`tools/blender/tests/test_ship_props.py` checks this.
+## MVP ship kit
+
+`tools/blender/make_mvp_kit.py` generates the first game assets by code (so
+they are reproducible and reviewable), saves their `.blend` sources and
+exports them. Re-running it overwrites those `.blend` files: once one is
+edited by hand in Blender, remove it from `ASSETS` in the script.
+
+```sh
+python tools/blender/make_mvp_kit.py              # all assets
+python tools/blender/make_mvp_kit.py ship_kit     # one .blend
+python tools/blender/render_mvp_previews.py       # PNGs in docs/previews/mvp_kit/
+```
+
+| Source | Exports | Moving parts (child nodes) |
+|---|---|---|
+| `art/blender/ship/ship_kit.blend` | `ship_wall_2m`, `ship_wall_viewport_2m`, `ship_door_2m`, `ship_floor_2m`, `ship_floor_grate_2m`, `ship_corridor_2m` | `door_leaf` |
+| `art/blender/props/prop_helm_console.blend` | `prop_helm_console` | `lever_throttle_l`, `lever_throttle_r`, `lever_emergency_jump` |
+| `art/blender/props/prop_star_map_table.blend` | `prop_star_map_table` | `hologram` |
+| `art/blender/crew/crew_suit_standing.blend` | `crew_suit_standing` (static display suit, scale reference) | |
+
+Kit metrics, so pieces snap together:
+
+* **2 m grid.** Walls are 2 m wide and 3 m tall, centred on a grid line
+  (0.2 m thick, faces at ±0.1 m; door and window frames reach ±0.12 m from
+  the centre line and the door lamp ±0.15 m, so they stand 0.02–0.05 m proud). Floor tiles
+  are 2 × 2 m with the walking surface at height 0 and 0.1 m of depth below.
+* **Openings.** Doorways 1.2 × 2.2 m; viewports 1.4 × 1.2 m, sill at 1.0 m,
+  left open so the exterior scene shows through.
+* **Corridors** run along their length axis (Blender Y, Godot Z), 2 m per
+  segment, 2 m wide outside, with a chamfered profile. Walking clearance is
+  **1.58 m wide by 2.5 m tall** (limited by the end ribs, and by the pipes at
+  1.5–1.8 m height); between the wall panels it is 1.75 m, and the ceiling
+  plate is at 2.6 m. Their end ribs are half ribs, so two segments form one
+  full rib. Size the player capsule from the walking clearance.
+* **Facing.** Props face Blender −Y (the operator stands at −Y), which is
+  Godot +Z. Walls are double-sided.
+* **Pivots.** Moving parts are child objects with their origin at the joint:
+  the door leaf at its bottom centre, levers at their hinge on the tilted
+  desk, the hologram at its centre 1.2 m above the floor.
+* **Budgets.** Every piece is under 6,000 triangles (tested).
+
 ## Git LFS check
 
 CI fails if any `.blend` (or other LFS-tracked file) was committed as a raw

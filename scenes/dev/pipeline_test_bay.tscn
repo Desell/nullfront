@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/dev/pipeline_test_bay.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://w0emehqd3no" path="res://assets/models/test/test_cube.glb" id="2_cube"]
+[ext_resource type="Material" path="res://assets/materials/palette/gunmetal.tres" id="3_floor"]
+
+[sub_resource type="Environment" id="Environment_space"]
+background_mode = 1
+background_color = Color(0.054902, 0.078431, 0.141176, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.3, 0.38, 1)
+ambient_light_energy = 1.0
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = ExtResource("3_floor")
+size = Vector3(12, 0.2, 8)
+
+[node name="PipelineTestBay" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_space")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+rotation = Vector3(-0.872665, 0.610865, 0)
+light_color = Color(0.78, 0.86, 0.95, 1)
+light_energy = 1.0
+shadow_enabled = true
+
+[node name="CageLamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.2, 1.2)
+light_color = Color(1, 0.66, 0.32, 1)
+light_energy = 2.0
+omni_range = 6.0
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("BoxMesh_floor")
+
+[node name="TestCube" parent="." instance=ExtResource("2_cube")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 0, 0, 0.6)
+
+[node name="Swatches" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 4.4)
+rotation = Vector3(-0.401426, 0, 0)
+fov = 60.0
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 900.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(0.231373, 0.819608, 0.435294, 1)
+theme_override_font_sizes/font_size = 20
+text = "NULLFRONT // M0 PIPELINE TEST BAY"

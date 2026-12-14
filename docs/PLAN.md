@@ -56,8 +56,8 @@ Three throwaway test scenes that prove the riskiest scale early, before content 
 * **Done when:** Within every per-frame budget in `docs/PERFORMANCE.md` §5 and the `scenes/exterior/` scene budget (§4) at the worst point of the path, The Nothing's GPU cost ≤ 2.5 ms on the minimum-spec PC (or the closest machine, noted), and the overdraw and particle limits for M9 recorded in PERFORMANCE.md.
 
 ### M2 — Bridge: Flight, Star Map & Time/Fuel Planner
-* **Scope:** Orbital phase (GDD Phase 1 & 3) with chunked time costs.
-* **Deliverables:** Helm controls (physical levers/switch banks → orbital moves between planets); holo star map; **system countdown** to The Nothing; Time & Fuel Planner screen (diegetic, green/teal CRT) showing chunk costs for travel, scan, repair; long-range scan of planets/anomalies; emergency jump lever; jump to next system (one-directional, prior system removed from map).
+* **Scope:** Orbital phase (GDD Phase 1 & 3): real-time flight in the system, with chunked time costs for fast travel.
+* **Deliverables:** Helm controls (physical levers/switch banks) for real-time flight within the system, plus fast travel between planets that costs fixed time chunks (GDD §2, Real Time by Default); holo star map; **system countdown** to The Nothing; Time & Fuel Planner screen (diegetic, green/teal CRT) showing chunk costs for travel, scan, repair; long-range scan of planets/anomalies; emergency jump lever; jump to next system (one-directional, prior system removed from map).
 * **Depends on:** M1
 * **Done when:** Solo player arrives in a generated system, scans 2+ planets, travels between them, watches time and fuel drop by fixed chunks, and jumps out before the countdown hits zero. *(What happens if The Nothing catches the ship is undecided; see Open Question 12.)*
 
@@ -103,6 +103,7 @@ Three throwaway test scenes that prove the riskiest scale early, before content 
 * **Deliverables:** Orbit: spiral void-cloud tempest on the system horizon, outer planets consumed first, asteroid collisions, silent magenta-violet lightning, previous systems erased from the star map. Surface (late window): sky shifts to bruise-purple/black, gravity updrafts lift debris, lightning severs comms. Performance-budgeted low poly shaders and particles.
 * **Depends on:** M2, M3
 * **Done when:** Watching the last 25% of a system timer or a landing window is unmistakably dangerous with no UI, and it holds target frame rate on min-spec.
+* **Note — Nothing-pressure flight (direction in GDD §3, details open in Open Question 12):** When The Nothing is near, the ship gets gradually harder to steer until it is torn apart; a skilled pilot can still escape at a cost (ship damage, lost resources). Escaping is real-time flying, not a quick-time event (GDD §2, Real Time by Default), so it needs the real-time in-system flight from M2. How control degrades and the costs are not set; prototype with tunable data, no fixed numbers.
 
 ### M10 — Expedition Structure & Meta-Progression
 * **Scope:** 6–8 sector runs, persistent ship, lateral unlocks, lore.
@@ -190,12 +191,12 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 3. **Godot version and renderer.** Which 4.x release to pin, and Forward+ vs Mobile vs Compatibility renderer (affects min-spec)?
 4. **Networking backend.** Godot ENet with direct/relay connections, or Steam networking? Host migration needed?
 5. **Target platforms and min-spec.** PC first; mobile out; PS5/Xbox/Switch a maybe (optional tier, `docs/PERFORMANCE.md` §8). Proposed PC minimum (GTX 1660 class, 1080p 60 fps) in `docs/PERFORMANCE.md` §1, to confirm. Steam Deck?
-6. **Combat.** GDD mentions gear to "fight", but no enemies are described and creatures can't be organic. Is there any combat, and against what (drones, hazards, machines)?
+6. **Combat.** Leaning slower-paced first-person shooter (GDD §4, Combat design direction, Dec 14, 2026); not decided. Still open: whether there is combat at all, and against what (drones, hazards, machines; creatures can't be organic), weapons and pacing.
 7. **Vehicles.** `docs/art/05` shows a rover in the cargo bay; the GDD doesn't mention vehicles. In scope?
 8. **Character animation.** Suited crew need rigs and animations for co-op visibility. Who produces these, and how far does "hard-surface only" stretch for suits?
 9. **Star Command.** Mentioned only as an Archive Data sink. Is it a narrative layer, a quest giver, or both?
 10. **Expedition goal.** What is the "climactic narrative goal" at the end of 6–8 sectors?
 11. **Team, budget and timeline.** Needed to turn milestone order into dates.
-12. **Caught by The Nothing.** What happens if the system countdown hits zero with the ship still in system? The GDD says runs end "without full resets" but doesn't say what failure costs.
+12. **Caught by The Nothing.** Direction set (GDD §3, Nothing Proximity Steering): near the storm the ship gets gradually harder to steer until it is torn to pieces, and a skilled pilot can escape at a cost (ship damage, lost resources). Decided (Dec 14, 2026, Michael): the escape is real-time flying, not a quick-time event; chunked time costs apply only to fast travel, and everything else, including flying within a system, can be done in real time (GDD §2). Still open: how control degrades, what "near" means, the escape costs, how this ties to the countdown, and what losing the ship means for the run ("without full resets").
 13. **Solo death limits.** Solo players get one Emergency Recall Drone per run. What happens on a second solo death: run over, ship-side penalty, or something else?
 14. **Main ship + drop ship landing tradeoff.** Proposed direction: main ship needs more space and flat ground but carries more; drop ship lands almost anywhere but carries less and is more weather-prone. Open: landing-site rules (max slope, footprint, how sites are shown), cargo capacity of each, how weather affects the drop ship, whether the drop ship counts against the GDD §5 cut "Multiple Ship Hull Sizes" (it's a second vehicle, not a second hull for the home ship), and whether it replaces the rover in `docs/art/05` (Question 7).

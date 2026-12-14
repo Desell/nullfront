@@ -19,8 +19,15 @@ mechanical ship outrunning The Nothing. Faceted low poly, first person, Godot.
 
 1. `git lfs install` then clone the repo.
 2. Start Godot 4.8, **Import**, pick `project.godot`. The first import takes a minute.
-3. Press **F5** (Run Project). You get the M0 pipeline test bay: the Blender
-   test cube and one swatch per palette colour, all flat-shaded. **F10** quits.
+3. Press **F5** (Run Project). You start in the ship's galley (M1). Walk the
+   four rooms, press **E** on hatches, breakers (Engineering), the drive lever
+   (Bridge), the coolant valve (crouch into the crawlway; **E** opens, **F**
+   closes) and hold **E** on the cargo floodlight switch (up the ladder).
+   Pull the drive lever and watch the stars through the windows. **Esc**
+   pauses, **F3** shows the debug overlay, **F10** quits.
+
+The M0 pipeline test bay is still there as a dev scene:
+`godot --path . res://scenes/dev/pipeline_test_bay.tscn`.
 
 From the command line:
 
@@ -38,6 +45,14 @@ python -m unittest discover -s tools/blender/tests            # Blender pipeline
 ```
 
 In the editor, GUT also has a panel at the bottom (GUT tab → Run All).
+`tests/unit/test_m1_walkthrough.gd` is the M1 "done when" as a test: a bot
+walks all four rooms, pulls the drive lever and flips a breaker.
+
+Review screenshots (`docs/screenshots/`) are rendered with:
+
+```sh
+xvfb-run -s "-screen 0 1600x900x24" godot --path . -s res://tools/godot/capture_screenshots.gd
+```
 
 ## Performance
 
@@ -66,11 +81,18 @@ Windows exports (downloadable from the run's artifacts).
 
 ```
 project.godot              Godot project (Forward+, Jolt physics)
-scenes/                    .tscn scenes; main.tscn is the boot scene
-systems/                   game code (GDScript) by system: boot/, art/, ...
+scenes/                    .tscn scenes; main.tscn is the boot scene (ship + player)
+  ship/ props/ player/       the ship interior, interactable props, the crew member
+  exterior/ ui/ dev/         universe outside the windows, HUD, dev-only scenes
+systems/                   game code (GDScript) by system:
+  interaction/               server-authoritative interactables (press/toggle/hold/valve)
+  player/                    first-person controller, ladders
+  ship/                      layout data types, greybox builder, power grid, hatches
+  exterior/                  decoupled interior/exterior view, universe
+  boot/ ui/ art/ dev/
 assets/materials/          flat_shaded.gdshader, palette/ (palette.json + .tres)
 assets/models/<category>/  exported .glb models (from art/blender/)
-data/                      content as Resource files (items, biomes, ...)
+data/                      content as Resource files (ship layout, circuits, ...)
 art/blender/<category>/    Blender sources, always committed (LFS)
 tests/                     GUT tests
 tools/blender/             Blender export + validation scripts
@@ -91,11 +113,11 @@ docs/                      GDD, plan, status, workflow, pipeline
 | jump | Space | A |
 | crouch | Ctrl or C | B |
 | sprint | Shift | left stick click |
-| interact | E or left click | X |
-| interact_alt | F or right click | Y |
+| interact (hold for hold controls, valve open) | E or left click | X |
+| interact_alt (valve close) | F or right click | Y |
 | flashlight | L | D-pad up |
 | pause | Esc | Start |
 | debug_overlay | F3 | — |
-| debug_quit (test bay only) | F10 | — |
+| debug_quit (dev) | F10 | — |
 
 Keys are bound by physical position, so WASD stays put on AZERTY and other layouts.

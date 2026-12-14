@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/player/player_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="2_inter"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+resource_local_to_scene = true
+radius = 0.32
+height = 1.8
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 0.3
+script = ExtResource("1_ctrl")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Capsule_body")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
+
+[node name="Camera" type="Camera3D" parent="Head"]
+fov = 75.0
+near = 0.05
+far = 200.0
+
+[node name="Interactor" type="RayCast3D" parent="Head/Camera"]
+target_position = Vector3(0, 0, -3)
+collision_mask = 4
+collide_with_areas = true
+script = ExtResource("2_inter")
