@@ -6,6 +6,7 @@
 [ext_resource type="Material" path="res://assets/materials/palette/olive_khaki.tres" id="4_planet"]
 [ext_resource type="Material" path="res://assets/materials/palette/gunmetal.tres" id="5_moon"]
 [ext_resource type="Material" path="res://assets/materials/palette/metal_grey.tres" id="6_band"]
+[ext_resource type="Script" path="res://systems/exterior/asteroid_field.gd" id="7_rocks"]
 
 [sub_resource type="Environment" id="Environment_space"]
 background_mode = 1
@@ -83,3 +84,9 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4200, -900, -7000)
 mesh = SubResource("Mesh_moon")
 cast_shadow = 0
+
+[node name="Asteroids" type="Node3D" parent="."]
+script = ExtResource("7_rocks")
+material = ExtResource("5_moon")
+
+[node name="Rocks" type="MultiMeshInstance3D" parent="Asteroids"]

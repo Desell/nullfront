@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FlightModel" format=3]
+
+[ext_resource type="Script" path="res://systems/flight/flight_model.gd" id="1_model"]
+
+[resource]
+script = ExtResource("1_model")
+dry_mass_kg = 120000.0
+hull_size = Vector3(14, 9, 50)
+main_thrust_n = 2400000.0
+retro_thrust_n = 800000.0
+lateral_thrust_n = 500000.0
+vertical_thrust_n = 500000.0
+max_torque_nm = Vector3(9000000, 9000000, 2200000)
+propellant_capacity_kg = 20000.0
+propellant_start_kg = 20000.0
+exhaust_velocity_mps = 60000.0
+rcs_lever_arm_m = 20.0
+assist_on_at_start = true
+assist_linear = 1
+assist_max_rate = Vector3(0.6, 0.6, 1)
+assist_rotation_response_s = 0.25
+assist_linear_response_s = 0.5
+assist_max_speed_mps = 400.0
+hull_spheres = PackedVector4Array(0, 0, -20, 6.5, 0, 0, -8, 7, 0, 0, 5, 7.5, 0, 0, 18, 7.5)
+hull_max = 100.0
+restitution = 0.3
+safe_impact_speed_mps = 2.0
+damage_per_mps = 4.0

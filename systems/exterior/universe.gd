@@ -68,3 +68,9 @@ func _scatter_sphere(rng: RandomNumberGenerator, count: int, radius: float, min_
 		var s := rng.randf_range(min_s, max_s)
 		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(Vector3.ONE * s), dir * radius))
 	return mm
+
+
+## What the ship can collide with out here (null when the scene has none).
+func get_obstacles() -> ObstacleField:
+	var rocks := get_node_or_null("Asteroids") as AsteroidField
+	return rocks.field if rocks else null

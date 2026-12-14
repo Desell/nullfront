@@ -1,0 +1,37 @@
+class_name FlightInput
+extends RefCounted
+## One physics tick of pilot intent at the helm. HelmControl fills it from
+## the input map; tests and bots fill it in directly.
+
+## Translation, each -1..1: x starboard, y up, z forward (bow).
+var thrust := Vector3.ZERO
+## Rotation, each -1..1: x pitch up, y yaw right, z roll right.
+var rotate := Vector3.ZERO
+## One-tick pulse: flip flight assist on/off.
+var toggle_assist := false
+## Held: flight assist brakes to a full stop (needs assist on).
+var full_stop := false
+
+
+func duplicate() -> FlightInput:
+	var copy := FlightInput.new()
+	copy.thrust = thrust
+	copy.rotate = rotate
+	copy.toggle_assist = toggle_assist
+	copy.full_stop = full_stop
+	return copy
+
+
+## Compact form for sending to the server.
+func to_array() -> Array:
+	return [thrust, rotate, toggle_assist, full_stop]
+
+
+static func from_array(data: Array) -> FlightInput:
+	var input := FlightInput.new()
+	if data.size() == 4 and data[0] is Vector3 and data[1] is Vector3:
+		input.thrust = (data[0] as Vector3).clampf(-1.0, 1.0)
+		input.rotate = (data[1] as Vector3).clampf(-1.0, 1.0)
+		input.toggle_assist = bool(data[2])
+		input.full_stop = bool(data[3])
+	return input
