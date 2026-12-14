@@ -44,12 +44,17 @@ func _rock_field() -> ObstacleField:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
 	for i in 120:
-		field.add(Vector3(rng.randf_range(-300, 300), rng.randf_range(-150, 150), rng.randf_range(-900, -60)),
-			rng.randf_range(5, 40))
+		field.add(
+			Vector3(
+				rng.randf_range(-300, 300), rng.randf_range(-150, 150), rng.randf_range(-900, -60)
+			),
+			rng.randf_range(5, 40)
+		)
 	return field
 
 
 # --- Determinism --------------------------------------------------------------
+
 
 func test_same_inputs_give_bit_identical_state() -> void:
 	var a := _scripted_flight(_rock_field())
@@ -66,11 +71,18 @@ func test_same_inputs_give_bit_identical_state() -> void:
 
 func test_scripted_flight_stays_finite_and_normalized() -> void:
 	var body := _scripted_flight(_rock_field())
-	assert_true(body.position.is_finite() and body.velocity.is_finite() and body.angular_velocity.is_finite())
+	assert_true(
+		(
+			body.position.is_finite()
+			and body.velocity.is_finite()
+			and body.angular_velocity.is_finite()
+		)
+	)
 	assert_almost_eq(body.orientation.length(), 1.0, 1e-5, "orientation stays a unit quaternion")
 
 
 # --- Newtonian motion (assist off) ---------------------------------------------
+
 
 func test_main_engine_acceleration_is_thrust_over_mass() -> void:
 	var body := FlightBody.new(model)
@@ -81,7 +93,9 @@ func test_main_engine_acceleration_is_thrust_over_mass() -> void:
 	var retro := FlightBody.new(model)
 	retro.assist = false
 	retro.step(_in(Vector3(0, 0, -1)), DT)
-	assert_almost_eq(-retro.forward_speed(), model.retro_thrust_n / retro.mass() * DT, 1e-4, "retro is weaker")
+	assert_almost_eq(
+		-retro.forward_speed(), model.retro_thrust_n / retro.mass() * DT, 1e-4, "retro is weaker"
+	)
 
 
 func test_ship_coasts_forever_without_thrust() -> void:
@@ -100,9 +114,16 @@ func test_spin_persists_without_assist() -> void:
 	body.assist = false
 	_run(body, _in(Vector3.ZERO, Vector3(0, 1, 0)), 30)
 	var rate := body.angular_velocity
-	assert_almost_eq(-rate.y, model.max_torque_nm.y / body.inertia().y * 0.5, 0.01, "yaw rate = torque / inertia * t")
+	assert_almost_eq(
+		-rate.y,
+		model.max_torque_nm.y / body.inertia().y * 0.5,
+		0.01,
+		"yaw rate = torque / inertia * t"
+	)
 	_run(body, _in(), 300)
-	assert_almost_eq(body.angular_velocity.y, rate.y, 1e-4, "a spin about a principal axis keeps going")
+	assert_almost_eq(
+		body.angular_velocity.y, rate.y, 1e-4, "a spin about a principal axis keeps going"
+	)
 
 
 func test_inertia_follows_the_hull_box() -> void:
@@ -112,6 +133,7 @@ func test_inertia_follows_the_hull_box() -> void:
 
 
 # --- Flight assist and limits ----------------------------------------------------
+
 
 func test_assist_holds_rotation_rate_limits() -> void:
 	for axis in 3:
@@ -123,10 +145,17 @@ func test_assist_holds_rotation_rate_limits() -> void:
 			body.step(_in(Vector3.ZERO, stick), DT)
 			peak = maxf(peak, body.angular_velocity.abs()[axis])
 		var limit := model.assist_max_rate[axis]
-		assert_almost_eq(absf(body.angular_velocity[axis]), limit, 0.005, "axis %d settles at its rate limit" % axis)
+		assert_almost_eq(
+			absf(body.angular_velocity[axis]),
+			limit,
+			0.005,
+			"axis %d settles at its rate limit" % axis
+		)
 		assert_lte(peak, limit + 0.005, "axis %d never overshoots" % axis)
 		_run(body, _in(), 240)
-		assert_almost_eq(body.angular_velocity.length(), 0.0, 0.001, "axis %d: assist stops the turn" % axis)
+		assert_almost_eq(
+			body.angular_velocity.length(), 0.0, 0.001, "axis %d: assist stops the turn" % axis
+		)
 
 
 func test_combined_turn_stays_bounded() -> void:
@@ -152,6 +181,26 @@ func test_assist_cancels_drift_but_keeps_forward_speed() -> void:
 	assert_almost_eq(-v.z, 100.0, 0.001, "forward speed kept")
 
 
+func test_assist_linear_off_keeps_drift() -> void:
+	model.assist_linear = FlightModel.AssistLinear.OFF
+	var body := FlightBody.new(model)
+	body.velocity = Vector3(30, -20, -100)
+	_run(body, _in(Vector3.ZERO, Vector3(0, 1, 0)), 120)
+	_run(body, _in(), 240)
+	assert_almost_eq(
+		body.velocity.length(), Vector3(30, -20, -100).length(), 0.001, "velocity untouched"
+	)
+	assert_almost_eq(body.angular_velocity.length(), 0.0, 0.001, "but rotation is still held")
+
+
+func test_assist_linear_full_stop_mode_stops_with_no_input() -> void:
+	model.assist_linear = FlightModel.AssistLinear.FULL_STOP
+	var body := FlightBody.new(model)
+	body.velocity = Vector3(10, 5, -80)
+	_run(body, _in(), 60 * 20)
+	assert_almost_eq(body.velocity.length(), 0.0, 0.05)
+
+
 func test_full_stop_brings_the_ship_to_rest() -> void:
 	var body := FlightBody.new(model)
 	body.velocity = Vector3(15, 5, -120)
@@ -174,7 +223,12 @@ func test_assist_caps_speed_and_manual_does_not() -> void:
 	assert_gt(body.velocity.length(), model.assist_max_speed_mps + 10.0, "no cap in manual")
 	body.assist = true
 	_run(body, _in(), 60 * 30)
-	assert_almost_eq(body.velocity.length(), model.assist_max_speed_mps, 0.5, "assist on again brakes back to the cap")
+	assert_almost_eq(
+		body.velocity.length(),
+		model.assist_max_speed_mps,
+		0.5,
+		"assist on again brakes back to the cap"
+	)
 
 
 func test_toggle_assist_is_a_pulse() -> void:
@@ -199,14 +253,21 @@ func test_inputs_are_clamped() -> void:
 
 # --- Fuel ---------------------------------------------------------------------
 
+
 func test_fuel_burns_thrust_over_exhaust_velocity() -> void:
 	var body := FlightBody.new(model)
 	body.assist = false
 	var start := body.fuel.amount
 	_run(body, _in(Vector3(0, 0, 1)), 60)
-	assert_almost_eq(start - body.fuel.amount, model.main_thrust_n / model.exhaust_velocity_mps, 0.01,
-		"1 s of main engine")
-	assert_almost_eq(body.mass(), model.dry_mass_kg + body.fuel.amount, 0.001, "burnt propellant is gone mass")
+	assert_almost_eq(
+		start - body.fuel.amount,
+		model.main_thrust_n / model.exhaust_velocity_mps,
+		0.01,
+		"1 s of main engine"
+	)
+	assert_almost_eq(
+		body.mass(), model.dry_mass_kg + body.fuel.amount, 0.001, "burnt propellant is gone mass"
+	)
 
 
 func test_empty_tank_means_no_thrust_and_never_negative() -> void:
@@ -216,7 +277,9 @@ func test_empty_tank_means_no_thrust_and_never_negative() -> void:
 	_run(body, _in(Vector3(0, 0, 1), Vector3(1, 0, 0)), 120)
 	assert_eq(body.fuel.amount, 0.0, "tank empties exactly to zero")
 	var expected_dv := 50.0 * model.exhaust_velocity_mps / model.dry_mass_kg
-	assert_lt(body.velocity.length(), expected_dv * 1.05, "delta-v limited by the propellant aboard")
+	assert_lt(
+		body.velocity.length(), expected_dv * 1.05, "delta-v limited by the propellant aboard"
+	)
 	var v := body.velocity
 	var w := body.angular_velocity
 	_run(body, _in(Vector3(1, 1, 1), Vector3(1, 1, 1)), 60)
@@ -236,6 +299,7 @@ func test_fuel_tank_draw_and_add() -> void:
 
 # --- Steering hook (Nothing proximity, GDD §3) --------------------------------------
 
+
 func test_steering_multiplier_scales_rcs_authority() -> void:
 	var full := FlightBody.new(model)
 	full.assist = false
@@ -248,7 +312,12 @@ func test_steering_multiplier_scales_rcs_authority() -> void:
 	_run(full, yaw, 10)
 	_run(half, yaw, 10)
 	_run(none, yaw, 10)
-	assert_almost_eq(half.angular_velocity.y, full.angular_velocity.y * 0.5, 1e-5, "half authority, half the turn")
+	assert_almost_eq(
+		half.angular_velocity.y,
+		full.angular_velocity.y * 0.5,
+		1e-5,
+		"half authority, half the turn"
+	)
 	assert_eq(none.angular_velocity, Vector3.ZERO, "no authority, no turn")
 
 
@@ -269,6 +338,7 @@ func test_ship_flight_multiplies_steering_sources() -> void:
 
 
 # --- Collisions (placeholder) -------------------------------------------------------
+
 
 func _single_rock(z := -200.0, radius := 30.0) -> ObstacleField:
 	var field := ObstacleField.new(100.0)
@@ -338,7 +408,14 @@ func test_violent_off_centre_hits_stay_finite_and_spin_is_capped() -> void:
 		body.step(_in(), DT, field)
 		body.hull = model.hull_max  # keep going through every rock
 		peak = maxf(peak, body.angular_velocity.length())
-	assert_true(body.position.is_finite() and body.velocity.is_finite() and body.angular_velocity.is_finite(), "no NaN / inf")
+	assert_true(
+		(
+			body.position.is_finite()
+			and body.velocity.is_finite()
+			and body.angular_velocity.is_finite()
+		),
+		"no NaN / inf"
+	)
 	assert_lte(peak, model.max_spin_rate + 1e-4, "spin capped at the model's limit")
 
 

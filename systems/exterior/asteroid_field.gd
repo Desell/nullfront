@@ -17,9 +17,14 @@ extends Node3D
 ## Nothing spawns within this distance of the ship's start.
 @export var clear_radius := 260.0
 ## A few rocks placed close to the start so there is something to bump into.
-@export var near_rocks := PackedVector4Array([
-	Vector4(-60, 10, -420, 30), Vector4(90, -25, -650, 45), Vector4(0, 40, -900, 60)])
+@export var near_rocks := PackedVector4Array(
+	[Vector4(-60, 10, -420, 30), Vector4(90, -25, -650, 45), Vector4(0, 40, -900, 60)]
+)
 @export var material: Material
+## Collision sphere radius as a share of the drawn rock's radius. The faceted
+## mesh sits inside its sphere (flat faces, lumpy squash), so a full-size
+## collision sphere stopped the ship visibly short of the rock.
+@export_range(0.5, 1.0) var collision_fit := 0.88
 
 var field: ObstacleField
 
@@ -37,7 +42,7 @@ func _ready() -> void:
 func build_field() -> ObstacleField:
 	var result := ObstacleField.new(maxf(max_radius * 2.0, 100.0))
 	for rock in near_rocks:
-		result.add(Vector3(rock.x, rock.y, rock.z), rock.w)
+		result.add(Vector3(rock.x, rock.y, rock.z), rock.w * collision_fit)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = random_seed
 	var placed := 0
@@ -50,7 +55,7 @@ func build_field() -> ObstacleField:
 		var radius := lerpf(min_radius, max_radius, pow(rng.randf(), 2.5))
 		if pos.length() - radius < clear_radius:
 			continue
-		result.add(pos, radius)
+		result.add(pos, radius * collision_fit)
 		placed += 1
 	return result
 
@@ -69,8 +74,10 @@ func _build_multimesh(source: ObstacleField) -> MultiMesh:
 	rng.seed = random_seed + 1
 	for i in source.size():
 		var spin := Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU)
-		# Slightly lumpy, never bigger than the collision sphere.
-		var squash := Vector3(rng.randf_range(0.8, 1.0), rng.randf_range(0.75, 1.0), rng.randf_range(0.85, 1.0))
-		var basis := spin * Basis.from_scale(squash * source.radii[i])
+		# Slightly lumpy; the drawn radius is the collision radius / collision_fit.
+		var squash := Vector3(
+			rng.randf_range(0.9, 1.0), rng.randf_range(0.88, 1.0), rng.randf_range(0.92, 1.0)
+		)
+		var basis := spin * Basis.from_scale(squash * source.radii[i] / collision_fit)
 		mm.set_instance_transform(i, Transform3D(basis, source.centers[i]))
 	return mm

@@ -88,8 +88,12 @@ func step(input: FlightInput, dt: float, obstacles: ObstacleField = null) -> voi
 		force = _linear_force(input, dt, m)
 		# Propellant: every newton of thrust (RCS torque via its lever arm)
 		# costs 1 / exhaust velocity kg per second.
-		var thrust_total := absf(force.x) + absf(force.y) + absf(force.z) \
+		var thrust_total := (
+			absf(force.x)
+			+ absf(force.y)
+			+ absf(force.z)
 			+ (absf(torque.x) + absf(torque.y) + absf(torque.z)) / model.rcs_lever_arm_m
+		)
 		var wanted := thrust_total / model.exhaust_velocity_mps * dt
 		var got := fuel.draw(wanted)
 		last_fuel_used = got
@@ -113,7 +117,10 @@ func step(input: FlightInput, dt: float, obstacles: ObstacleField = null) -> voi
 	if angle > 0.0:
 		# Rotation-vector quaternion, built by hand (no axis normalization check).
 		var s := sin(angle * 0.5) / angle
-		orientation = (orientation * Quaternion(turn.x * s, turn.y * s, turn.z * s, cos(angle * 0.5))).normalized()
+		orientation = (
+			(orientation * Quaternion(turn.x * s, turn.y * s, turn.z * s, cos(angle * 0.5)))
+			. normalized()
+		)
 
 	# Translation: semi-implicit Euler, swept against obstacles.
 	velocity += (orientation * force) / m * dt
@@ -132,7 +139,9 @@ func _rotation_torque(input: FlightInput, dt: float, inertia_body: Vector3) -> V
 	if not assist:
 		return stick * limit
 	var target := stick * model.assist_max_rate
-	var wanted := (target - angular_velocity) * inertia_body / maxf(model.assist_rotation_response_s, dt)
+	var wanted := (
+		(target - angular_velocity) * inertia_body / maxf(model.assist_rotation_response_s, dt)
+	)
 	return wanted.clamp(-limit, limit)
 
 
@@ -168,7 +177,9 @@ func _linear_force(input: FlightInput, dt: float, m: float) -> Vector3:
 		if predicted > cap:
 			force -= dir * ((predicted - cap) * m / dt)
 	for axis in 3:
-		force[axis] = clampf(force[axis], -model.thrust_capacity(axis, false), model.thrust_capacity(axis, true))
+		force[axis] = clampf(
+			force[axis], -model.thrust_capacity(axis, false), model.thrust_capacity(axis, true)
+		)
 	return force
 
 
@@ -219,5 +230,7 @@ func _sweep_and_collide(motion: Vector3, obstacles: ObstacleField, m: float) -> 
 		var impact_speed := -closing
 		var damage := maxf(impact_speed - model.safe_impact_speed_mps, 0.0) * model.damage_per_mps
 		hull = maxf(hull - damage, 0.0)
-		last_impact = {"speed": impact_speed, "damage": damage, "obstacle": best_obstacle, "point": at + r}
+		last_impact = {
+			"speed": impact_speed, "damage": damage, "obstacle": best_obstacle, "point": at + r
+		}
 	return at - position

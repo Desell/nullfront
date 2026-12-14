@@ -21,7 +21,11 @@ func test_main_wires_flight_to_exterior_and_asteroids() -> void:
 	assert_eq(main.exterior.flight, flight)
 	assert_not_null(flight.obstacles, "the universe's asteroid field is the flight's obstacle set")
 	assert_gt(flight.obstacles.size(), 100)
-	assert_gt(flight.obstacles.nearest_surface_distance(Vector3.ZERO), 0.0, "the ship starts clear of every rock")
+	assert_gt(
+		flight.obstacles.nearest_surface_distance(Vector3.ZERO),
+		0.0,
+		"the ship starts clear of every rock"
+	)
 
 
 ## Server grants the helm (range checks are covered by the walkthrough).
@@ -34,7 +38,9 @@ func test_taking_the_helm_puts_the_player_at_it() -> void:
 	assert_true(player.at_helm)
 	assert_true(player.interactor.input_suspended, "the use key is free while flying")
 	var stand := helm.global_transform * helm.pilot_stand
-	assert_almost_eq(player.global_position.distance_to(stand.origin), 0.0, 0.01, "standing at the helm")
+	assert_almost_eq(
+		player.global_position.distance_to(stand.origin), 0.0, 0.01, "standing at the helm"
+	)
 	helm._server_receive(Interactable.Action.PRIMARY_START, player.peer_id)
 	assert_false(player.at_helm, "use again to leave (the pilot is in range)")
 	assert_false(player.interactor.input_suspended)
@@ -55,14 +61,102 @@ func test_flying_turns_the_universe_not_the_interior() -> void:
 	assert_gt(flight.body.forward_speed(), 5.0, "the helm's input reached the flight model")
 	assert_gt(flight.body.angular_velocity.length(), 0.1, "and turned the ship")
 	assert_eq(main.ship.global_transform, ship_pose, "the interior never moved")
-	assert_true(player.camera.global_transform.is_equal_approx(eyes), "the pilot's view inside is steady")
+	assert_true(
+		player.camera.global_transform.is_equal_approx(eyes), "the pilot's view inside is steady"
+	)
 	var ext: ExteriorView = main.exterior
-	var expected := ext.ship_transform * (ship_pose.affine_inverse() * player.camera.global_transform)
-	assert_true(ext.camera.global_transform.is_equal_approx(expected), "the exterior camera turned with the ship")
-	assert_false(ext.ship_transform.basis.is_equal_approx(Basis.IDENTITY), "the ship is no longer facing its start")
+	var expected := (
+		ext.ship_transform * (ship_pose.affine_inverse() * player.camera.global_transform)
+	)
+	assert_true(
+		ext.camera.global_transform.is_equal_approx(expected),
+		"the exterior camera turned with the ship"
+	)
+	assert_false(
+		ext.ship_transform.basis.is_equal_approx(Basis.IDENTITY),
+		"the ship is no longer facing its start"
+	)
 
 
 func test_flight_debug_text_shows_the_numbers() -> void:
 	var text := Hud.flight_debug_text(flight)
 	for word in ["SPEED", "FUEL", "HULL", "STEER", "SIM"]:
 		assert_string_contains(text, word)
+
+
+func test_pausing_lets_go_of_the_controls() -> void:
+	# Review finding 1: the ship kept burning on the last input while paused.
+	take_helm()
+	var burn := FlightInput.new()
+	burn.thrust = Vector3(0, 0, 1)
+	helm.input_override = burn
+	await wait_physics_frames(10)
+	main.hud.set_paused(true)
+	await wait_physics_frames(3)
+	var speed := flight.body.forward_speed()
+	var fuel := flight.body.fuel.amount
+	await wait_physics_frames(60)
+	assert_almost_eq(flight.body.forward_speed(), speed, 0.001, "no thrust while paused")
+	assert_eq(flight.body.fuel.amount, fuel, "no fuel burnt while paused")
+	main.hud.set_paused(false)
+	await wait_physics_frames(5)
+	assert_gt(flight.body.forward_speed(), speed, "flying again after resume")
+
+
+func test_stale_pilot_input_times_out() -> void:
+	take_helm()
+	var burn := FlightInput.new()
+	burn.thrust = Vector3(0, 0, 1)
+	helm.server_set_input(player.peer_id, burn)
+	assert_eq(helm.take_pilot_input().thrust, Vector3(0, 0, 1), "fresh input counts")
+	# Nothing new arrives (a frozen client): fake it by not sampling locally.
+	helm.set_physics_process(false)
+	await wait_physics_frames(helm.input_timeout_ticks + 2)
+	assert_eq(helm.take_pilot_input().thrust, Vector3.ZERO, "old input is dropped")
+
+
+func test_assist_toggle_survives_lost_packets() -> void:
+	# Review finding 2: presses are a count sent every tick, not a one-off.
+	take_helm()
+	helm.set_physics_process(false)  # the test is the only sender
+	var input := FlightInput.new()
+	input.assist_presses = 1  # the packet carrying the press was lost...
+	input.assist_presses = 2  # ...and the next one has two presses
+	helm.server_set_input(player.peer_id, input)
+	assert_false(helm.take_pilot_input().toggle_assist, "two presses cancel out")
+	input = FlightInput.new()
+	input.assist_presses = 3
+	helm.server_set_input(player.peer_id, input)
+	helm.server_set_input(player.peer_id, input.duplicate())  # repeated packet
+	assert_true(helm.take_pilot_input().toggle_assist, "one new press flips assist once")
+	assert_false(helm.take_pilot_input().toggle_assist, "and only once")
+	var data := FlightInput.from_array(input.to_array())
+	assert_eq(data.assist_presses, 3, "the count goes over the wire")
+
+
+func test_leave_key_and_prompts() -> void:
+	take_helm()
+	assert_eq(helm.get_prompt(), "Leave  Helm")
+	var leave := InputEventAction.new()
+	leave.action = &"flight_leave_helm"
+	leave.pressed = true
+	helm._unhandled_input(leave)
+	assert_eq(helm.get_pilot(), 0, "the leave key lets go of the helm")
+	assert_false(player.at_helm)
+	assert_eq(helm.get_prompt(), "Take  Helm  [free]")
+	helm.set_state({"pilot": 7})
+	assert_eq(
+		helm.get_prompt(), "Helm  [crewed]", "others see it crewed, not a Leave they can't use"
+	)
+
+
+func test_use_key_does_not_roll_the_ship_when_taking_the_helm() -> void:
+	# Review finding 5: E takes the helm and is also roll right.
+	Input.action_press(&"flight_roll_right")
+	take_helm()
+	assert_eq(helm.sample_input().rotate.z, 0.0, "held use key ignored as roll")
+	Input.action_release(&"flight_roll_right")
+	assert_eq(helm.sample_input().rotate.z, 0.0)
+	Input.action_press(&"flight_roll_right")
+	assert_eq(helm.sample_input().rotate.z, 1.0, "a fresh press rolls")
+	Input.action_release(&"flight_roll_right")

@@ -24,9 +24,12 @@ func _start() -> void:
 	_helm = main.ship.helm
 	_helm.set_state({"pilot": main.local_player.peer_id})
 	_helm.input_override = _input
-	_helm.pilot_changed.connect(func(_pilot: int) -> void:
-		_helm.input_override = null
-		set_physics_process(false), CONNECT_ONE_SHOT)
+	_helm.pilot_changed.connect(
+		func(_pilot: int) -> void:
+			_helm.input_override = null
+			set_physics_process(false),
+		CONNECT_ONE_SHOT
+	)
 
 
 func _physics_process(delta: float) -> void:

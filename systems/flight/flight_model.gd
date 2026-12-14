@@ -70,8 +70,9 @@ enum AssistLinear {
 
 @export_group("Hull & collisions (placeholder)")
 ## Collision spheres of the hull in body space: xyz centre, w radius (m).
-@export var hull_spheres := PackedVector4Array([
-	Vector4(0, 0, -20, 6.5), Vector4(0, 0, -8, 7.0), Vector4(0, 0, 5, 7.5), Vector4(0, 0, 18, 7.5)])
+@export var hull_spheres := PackedVector4Array(
+	[Vector4(0, 0, -20, 6.5), Vector4(0, 0, -8, 7.0), Vector4(0, 0, 5, 7.5), Vector4(0, 0, 18, 7.5)]
+)
 @export var hull_max := 100.0
 ## Bounciness of a hit (0 = dead stop, 1 = perfect bounce).
 @export_range(0.0, 1.0) var restitution := 0.3
@@ -84,7 +85,9 @@ enum AssistLinear {
 ## Principal moments of inertia of a solid box of `mass` kg (kg·m²).
 func inertia_for_mass(mass: float) -> Vector3:
 	var s := hull_size
-	return Vector3(s.y * s.y + s.z * s.z, s.x * s.x + s.z * s.z, s.x * s.x + s.y * s.y) * (mass / 12.0)
+	return (
+		Vector3(s.y * s.y + s.z * s.z, s.x * s.x + s.z * s.z, s.x * s.x + s.y * s.y) * (mass / 12.0)
+	)
 
 
 ## Thrust available along one body axis (0 x, 1 y, 2 z) in one direction.

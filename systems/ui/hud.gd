@@ -10,6 +10,8 @@ var flight: ShipFlight
 var helm: HelmControl
 ## Pixels the stick marker moves from the centre at full deflection.
 var stick_marker_range := 90.0
+var _nearest := INF
+var _nearest_age := 0.0
 
 @onready var _dot: Label = %Dot
 @onready var _prompt: Label = %Prompt
@@ -113,18 +115,22 @@ func _update_flight() -> void:
 		_stick.position = _stick_home() + Vector2(helm.stick.x, -helm.stick.y) * stick_marker_range
 	_flight.visible = flight != null and (flying or _debug.visible)
 	if _flight.visible:
-		_flight.text = flight_debug_text(flight) + ("\n\n" + flight_keys_text() if flying else "")
+		_nearest_age -= get_process_delta_time()
+		if _nearest_age <= 0.0:
+			# Linear scan of every rock: a few times a second is plenty.
+			_nearest_age = 0.25
+			_nearest = flight.obstacles.nearest_surface_distance(flight.body.position) if flight.obstacles else INF
+		_flight.text = flight_debug_text(flight, _nearest) + ("\n\n" + flight_keys_text() if flying else "")
 
 
 func _stick_home() -> Vector2:
 	return get_viewport().get_visible_rect().size / 2.0 - _stick.size / 2.0
 
 
-static func flight_debug_text(ship_flight: ShipFlight) -> String:
+static func flight_debug_text(ship_flight: ShipFlight, nearest := INF) -> String:
 	var b := ship_flight.body
 	var v := b.body_velocity()
 	var w := b.angular_velocity * (180.0 / PI)
-	var nearest := ship_flight.obstacles.nearest_surface_distance(b.position) if ship_flight.obstacles else INF
 	var lines := [
 		"// FLIGHT  %s%s" % ["ASSIST" if b.assist else "MANUAL (NEWTONIAN)",
 			"" if b.can_thrust() else "  THRUST OFFLINE"],

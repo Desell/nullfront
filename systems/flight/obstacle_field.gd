@@ -42,10 +42,26 @@ func add(center: Vector3, radius: float) -> int:
 ## Earliest hit of a sphere of radius `radius` moving from `from` by `motion`.
 ## Returns {hit, t (0..1 of the motion), index}; t = 0 when it starts inside.
 func sweep(from: Vector3, motion: Vector3, radius: float) -> Dictionary:
-	var lo := _cell(Vector3(minf(from.x, from.x + motion.x), minf(from.y, from.y + motion.y),
-		minf(from.z, from.z + motion.z)) - Vector3.ONE * radius)
-	var hi := _cell(Vector3(maxf(from.x, from.x + motion.x), maxf(from.y, from.y + motion.y),
-		maxf(from.z, from.z + motion.z)) + Vector3.ONE * radius)
+	var lo := _cell(
+		(
+			Vector3(
+				minf(from.x, from.x + motion.x),
+				minf(from.y, from.y + motion.y),
+				minf(from.z, from.z + motion.z)
+			)
+			- Vector3.ONE * radius
+		)
+	)
+	var hi := _cell(
+		(
+			Vector3(
+				maxf(from.x, from.x + motion.x),
+				maxf(from.y, from.y + motion.y),
+				maxf(from.z, from.z + motion.z)
+			)
+			+ Vector3.ONE * radius
+		)
+	)
 	var best_t := INF
 	var best := -1
 	var span := hi - lo + Vector3i.ONE
@@ -63,7 +79,7 @@ func sweep(from: Vector3, motion: Vector3, radius: float) -> Dictionary:
 				var key := Vector3i(x, y, z)
 				if not _cells.has(key):
 					continue
-				for i in (_cells[key] as PackedInt32Array):
+				for i in _cells[key] as PackedInt32Array:
 					var t := sweep_sphere(from, motion, radius, centers[i], radii[i])
 					if t < best_t or (t == best_t and i < best):
 						best_t = t
@@ -74,7 +90,9 @@ func sweep(from: Vector3, motion: Vector3, radius: float) -> Dictionary:
 
 
 ## Time (0..1) a moving sphere first touches a static one; INF for no hit.
-static func sweep_sphere(from: Vector3, motion: Vector3, radius: float, center: Vector3, other_radius: float) -> float:
+static func sweep_sphere(
+	from: Vector3, motion: Vector3, radius: float, center: Vector3, other_radius: float
+) -> float:
 	var reach := radius + other_radius
 	var offset := from - center
 	var c := offset.length_squared() - reach * reach

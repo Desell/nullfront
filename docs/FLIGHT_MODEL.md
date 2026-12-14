@@ -31,7 +31,7 @@ Grounded, *The Expanse*-like flight for one heavy ship:
 | Rotation | RCS torque per axis (pitch, yaw, roll) | `max_torque_nm` |
 | Propellant | every newton costs `1 / exhaust_velocity` kg/s; RCS torque counts through its lever arm. Empty tank = no thrust, no RCS, no assist | `exhaust_velocity_mps`, `rcs_lever_arm_m` |
 | Assist | rate hold, drift cancel (or off, or full stop), speed governor, response times | `assist_*` |
-| Collisions (placeholder) | hull = a few spheres; rocks = static spheres; swept every tick so nothing tunnels at any speed; impulse with restitution at the contact point (an off-centre hit spins the ship) | `hull_spheres`, `restitution` |
+| Collisions (placeholder) | hull = a few spheres; rocks = static spheres (`AsteroidField.collision_fit` of the drawn size); the straight-line motion of each tick is swept, so the ship can't pass through a rock at any speed; rotation within a tick is not swept (a hull sphere turning into a rock is pushed out on the next tick); impulse with restitution at the contact point (an off-centre hit spins the ship) | `hull_spheres`, `restitution` |
 | Damage (placeholder) | hull points lost per m/s of impact speed above a safe speed; 0 hull = breached, thrust off | `hull_max`, `safe_impact_speed_mps`, `damage_per_mps` |
 | Limits | spin capped at `max_spin_rate` (keeps violent hits stable) | `max_spin_rate` |
 
@@ -45,7 +45,9 @@ Starting numbers (a 120 t ship with 20 t of propellant): main engine ~1.7 g, ret
 ## Determinism and networking
 
 `FlightBody.step()` is pure: same model, same start, same inputs and the same fixed
-step (60 Hz physics tick) give a bit-identical state (tested). It uses no engine
+step (60 Hz physics tick) give a bit-identical state on the same build and platform
+(tested). Different CPUs or compilers can differ in the last bits of float maths, so
+co-op (M7) sends the server's state rather than relying on lockstep. It uses no engine
 physics bodies, so it costs ~0.01–0.05 ms a tick (see the PR's profiling numbers and
 `tools/godot/bench_flight.gd`). The server runs it (`ShipFlight`); the pilot's machine
 only sends input (`HelmControl`). Sending the ship's state to clients is M7.
@@ -60,7 +62,9 @@ spinning, accelerating ship has a perfectly still floor. Feeling the flight insi
 ## The Nothing hook
 
 `ShipFlight.set_steering_modifier(source, 0..1)`: any system can scale the RCS
-authority the helm and assist get; sources multiply. The Nothing (M9) will set its
+*turning* authority (torque) the helm and assist get; sources multiply. Strafing,
+drift cancel and the main engine are not scaled; whether The Nothing should also
+weaken those is part of the open design question. The Nothing (M9) will set its
 own source as it closes in. The effect itself (how control degrades, what counts as
 near) is still open (PLAN Open Question 12).
 
@@ -81,6 +85,8 @@ Take the helm with **E** at the bridge helm console; leave with **F**.
 
 The mouse is a virtual stick: moving it deflects the stick (orange `+` on screen),
 which springs back at `HelmControl.stick_recenter` per second (0 = stays put).
+Pausing lets go of the controls. If the server hears nothing from the pilot for
+`HelmControl.input_timeout_ticks` (half a second), it treats the controls as released.
 
 ## Placeholders and not built
 

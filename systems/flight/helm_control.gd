@@ -19,6 +19,9 @@ signal pilot_changed(peer_id: int)
 @export var throttle_degrees := 35.0
 ## Where the pilot stands while flying, in this node's space.
 @export var pilot_stand := Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 1.15))
+## Server: the pilot's input counts as zero when nothing new arrived for this
+## many physics ticks (lost packets, a frozen or disconnected client).
+@export var input_timeout_ticks := 30
 
 ## Set while a menu has the input (pause): no flight input is sampled.
 var input_suspended := false
@@ -28,7 +31,13 @@ var stick := Vector2.ZERO
 var input_override: FlightInput = null
 
 var _server_input := FlightInput.new()
+var _server_input_tick := -1000000
+var _server_presses := 0  # last assist_presses seen from this pilot
 var _assist_pulse := false
+var _local_presses := 0
+## Ignore roll-right until its key is let go (it is also the use key that
+## took the helm).
+var _roll_hold := false
 var _throttle_rest := Transform3D.IDENTITY
 
 
@@ -52,6 +61,15 @@ func get_status_text() -> String:
 	return "free" if get_pilot() == 0 else "crewed"
 
 
+## "Take  Helm  [free]" / "Leave  Helm" for the pilot / "Helm  [crewed]".
+func get_prompt() -> String:
+	if get_pilot() == 0:
+		return "Take  %s  [free]" % label
+	if is_local_pilot():
+		return "Leave  %s" % label
+	return "%s  [crewed]" % label
+
+
 func _initial_state() -> Dictionary:
 	return {"pilot": 0}
 
@@ -67,7 +85,6 @@ func _server_handle(action: Action, peer_id: int) -> void:
 
 ## Server only: nobody at the helm (also when the pilot disconnects, M7).
 func server_release() -> void:
-	_server_input = FlightInput.new()
 	set_state({"pilot": 0})
 
 
@@ -78,6 +95,12 @@ func _apply_state(new_state: Dictionary) -> void:
 	if get_pilot() != before or first:
 		stick = Vector2.ZERO
 		verb = "Take" if get_pilot() == 0 else "Leave"
+		_server_input = FlightInput.new()
+		_server_input_tick = -1000000
+		_server_presses = 0
+		_assist_pulse = false
+		_local_presses = 0
+		_roll_hold = is_local_pilot()
 		pilot_changed.emit(get_pilot())
 
 
@@ -87,6 +110,8 @@ func take_pilot_input() -> FlightInput:
 	if get_pilot() == 0:
 		return FlightInput.new()
 	var input := _server_input.duplicate()
+	if Engine.get_physics_frames() - _server_input_tick > input_timeout_ticks:
+		input = FlightInput.new()  # stale: don't keep burning on old input
 	input.toggle_assist = _assist_pulse
 	_assist_pulse = false
 	return input
@@ -96,10 +121,13 @@ func take_pilot_input() -> FlightInput:
 func server_set_input(peer_id: int, input: FlightInput) -> void:
 	if peer_id != get_pilot():
 		return
-	if input.toggle_assist:
+	# An odd number of new presses flips assist once more.
+	if input.assist_presses > _server_presses and (input.assist_presses - _server_presses) % 2 == 1:
 		_assist_pulse = not _assist_pulse
+	_server_presses = maxi(_server_presses, input.assist_presses)
 	input.toggle_assist = false
 	_server_input = input
+	_server_input_tick = Engine.get_physics_frames()
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
@@ -118,20 +146,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		request(Action.PRIMARY_START)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("flight_assist_toggle"):
-		_send(_pending_toggle())
+		_local_presses += 1
+		_send(sample_input())
 		get_viewport().set_input_as_handled()
 
 
-func _pending_toggle() -> FlightInput:
-	var input := sample_input()
-	input.toggle_assist = true
-	return input
-
-
 func _physics_process(delta: float) -> void:
-	if is_local_pilot() and not input_suspended:
-		stick = stick.move_toward(Vector2.ZERO, stick_recenter * delta)
-		_send(sample_input())
+	if is_local_pilot():
+		if input_suspended:
+			# Paused: hands off the controls. Keep sending, so the server
+			# knows the pilot is there and has let go.
+			var idle := FlightInput.new()
+			idle.assist_presses = _local_presses
+			_send(idle)
+		else:
+			stick = stick.move_toward(Vector2.ZERO, stick_recenter * delta)
+			_send(sample_input())
 	_update_throttle()
 
 
@@ -145,18 +175,29 @@ func _send(input: FlightInput) -> void:
 ## Reads the flight actions and the mouse stick into one tick of input.
 func sample_input() -> FlightInput:
 	if input_override:
+		if input_override.toggle_assist:
+			_local_presses += 1  # tests set the pulse; send it as a press
+			input_override.toggle_assist = false
 		var forced := input_override.duplicate()
-		input_override.toggle_assist = false  # a pulse is one tick
+		forced.assist_presses = _local_presses
 		return forced
 	var input := FlightInput.new()
+	input.assist_presses = _local_presses
 	input.thrust = Vector3(
 		Input.get_axis("flight_strafe_left", "flight_strafe_right"),
 		Input.get_axis("flight_down", "flight_up"),
-		Input.get_axis("flight_back", "flight_forward"))
+		Input.get_axis("flight_back", "flight_forward")
+	)
 	input.rotate = Vector3(
 		clampf(Input.get_axis("flight_pitch_down", "flight_pitch_up") + stick.y, -1.0, 1.0),
 		clampf(Input.get_axis("flight_yaw_left", "flight_yaw_right") + stick.x, -1.0, 1.0),
-		Input.get_axis("flight_roll_left", "flight_roll_right"))
+		Input.get_axis("flight_roll_left", "flight_roll_right")
+	)
+	if _roll_hold:
+		if Input.is_action_pressed("flight_roll_right"):
+			input.rotate.z = minf(input.rotate.z, 0.0)
+		else:
+			_roll_hold = false
 	input.full_stop = Input.is_action_pressed("flight_full_stop")
 	return input
 
@@ -166,4 +207,6 @@ func _update_throttle() -> void:
 		return
 	var forward := _server_input.thrust.z if multiplayer.is_server() and get_pilot() != 0 else 0.0
 	var angle := deg_to_rad(throttle_degrees) * forward
-	throttle_node.transform = Transform3D(_throttle_rest.basis * Basis(Vector3.RIGHT, angle), _throttle_rest.origin)
+	throttle_node.transform = Transform3D(
+		_throttle_rest.basis * Basis(Vector3.RIGHT, angle), _throttle_rest.origin
+	)

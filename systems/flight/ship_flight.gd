@@ -76,6 +76,7 @@ func get_render_transform() -> Transform3D:
 # Any system can scale the helm's steering authority; the multipliers of all
 # sources multiply. The Nothing (M9) will set its own source as it closes in.
 
+
 ## Sets one source's multiplier (0 = no steering, 1 = full).
 func set_steering_modifier(source: StringName, multiplier: float) -> void:
 	_steering[source] = clampf(multiplier, 0.0, 1.0)
