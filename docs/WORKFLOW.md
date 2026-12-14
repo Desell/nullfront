@@ -75,6 +75,32 @@ Every change goes through this flow. No step is skipped, including for docs-only
 - [ ] Docs updated: README / pipeline docs if commands changed, `docs/STATUS.md` written as it reads after merge.
 - [ ] Merge conflicts with other open PRs noted, with the merge order.
 
+### UX review checklist (every UI PR)
+
+Also run this list when the PR adds or changes UI, HUD, prompts, menus,
+diegetic screens, input or player feedback. Section numbers refer to
+`docs/UX.md`; this is the only copy of the list.
+
+Items that depend on a system that doesn't exist yet (gamepad glyph sets,
+rebinding, UI scale, comfort options) are marked **N/A** with the gap
+noted, not failed. Check what the PR touches.
+
+- [ ] **Right layer:** information sits in the lowest layer that can carry it (world → focus → corner HUD → menu, section 1.1); no ship state added to the HUD.
+- [ ] **Both devices:** every new control works with keyboard/mouse and with a gamepad only; focus order checked, focus always visible, Back works everywhere, nothing hover-only.
+- [ ] **Glyphs from bindings:** prompts show the active device's glyph from the input map, not hard-coded keys (gamepad glyphs N/A until glyph sets exist); a rebind changes the prompt (N/A until rebinding exists).
+- [ ] **Verbs and names:** verbs from the table in 1.6, names from the GDD (and the glossary once it exists), labels ≤ 3 words, prompts ≤ 6 words, strings go through `tr()`.
+- [ ] **Not colour alone:** each state also has a shape, word or sound; caution and critical differ by icon and sound as well as colour.
+- [ ] **Contrast:** text ≥ 4.5:1 on its background (red text large/bold only; no `void_purple` text, storm text in `void_magenta` only), icons and focus outlines ≥ 3:1; checked with the table in 3.1 or a contrast tool.
+- [ ] **Colour meaning:** purple/violet only for The Nothing; orange is the one accent/caution; red is critical; BRANDING rules followed.
+- [ ] **Text size:** meets section 3.3 at 1080p and still fits at UI scale 200 % once UI scale exists.
+- [ ] **Motion and flashing:** nothing flashes > 3 times/s; new shake, bob, easing or flicker respects Reduce motion / Reduce flashing (or is listed for them until those options exist).
+- [ ] **Sound ↔ visual:** every meaningful sound has a visual or caption, every important visual has a sound.
+- [ ] **Feedback and refusals:** every input gets feedback; refusals say why in the world and the prompt; irreversible actions confirm with the cost and default to the safe choice.
+- [ ] **Time:** times use the formats in 1.7; fast-travel costs preview the countdown after the choice; nothing runs a clock the player didn't start.
+- [ ] **Scope:** no cut feature (GDD §5: classes, crafting trees, extra currencies, hunger/sleep penalties, stat creep); undecided design is not invented (it goes to Open questions).
+- [ ] **Co-op:** shows who is using a shared control; pause and menus don't stop the shared world unless the design says so.
+- [ ] **Evidence:** screenshots scaled to the change: one for a prompt or label change; keyboard and gamepad focus states for a new screen or console.
+
 ## End of every task
 
 Update `docs/STATUS.md` in the same pull request. Write it as it will read
@@ -113,3 +139,4 @@ to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
 | Performance budgets, profiling | `docs/PERFORMANCE.md` |
 | Setup, layout, commands | `README.md` |
 | Logo, colours, clear space | `docs/BRANDING.md` |
+| UX: interaction, input, accessibility, screen flows | `docs/UX.md` |

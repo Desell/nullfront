@@ -177,7 +177,7 @@ signals → enums → constants → static vars → @export vars
   gameplay action has a keyboard and a gamepad binding (`test_input_map.gd`).
 * **Prompts show the binding from the input map**, never a hard-coded key:
   `Hud.key_name(&"interact")`, not `"[E]"` (PR #6 finding 3). UX rules for
-  prompts and glyphs: `docs/UX.md` (once merged).
+  prompts and glyphs: `docs/UX.md`.
 * **Gameplay reads input through one object** (`PlayerInput`) so tests and
   bots can drive it, and menus can suspend it in one place
   (`input_suspended`; PR #6 finding 1: pause didn't stop the player).
