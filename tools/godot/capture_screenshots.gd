@@ -28,7 +28,7 @@ func _run() -> void:
 	var player: PlayerController = main.local_player
 	for hatch: Hatch in main.ship.greybox.hatches:
 		hatch.server_set_on(true)
-	for shot in SHOTS:
+	for shot: Array in SHOTS:
 		player.global_position = shot[1]
 		player.set_look(deg_to_rad(shot[2]), deg_to_rad(shot[3]))
 		main.ship.drive_lever.server_set_on(shot[4])

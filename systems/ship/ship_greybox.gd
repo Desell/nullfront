@@ -71,7 +71,7 @@ func _build_space(space: ShipSpace) -> void:
 	_ceiling_beams(space)
 
 	var panes: Array = []
-	for side in [
+	for side: ShipSpace.Side in [
 		ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
 	]:
 		_build_wall(body, space, side, panes)
@@ -176,7 +176,7 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 		a0 -= t
 		a1 += t
 	var cuts: Array[float] = [a0, a1]
-	for hole in holes:
+	for hole: Dictionary in holes:
 		cuts.append(clampf(hole["from"], a0, a1))
 		cuts.append(clampf(hole["to"], a0, a1))
 	cuts.sort()
@@ -188,11 +188,11 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 			continue
 		var mid := (from + to) / 2
 		var spans: Array = [[0.0, h]]
-		for hole in holes:
+		for hole: Dictionary in holes:
 			if mid > hole["from"] and mid < hole["to"]:
 				spans = [[0.0, hole["y0"]], [hole["y1"], h]]
 				break
-		for span in spans:
+		for span: Array in spans:
 			var y0: float = span[0]
 			var y1: float = minf(span[1], h)
 			if y1 - y0 < 0.001:
@@ -209,7 +209,7 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 	for k in range(1, n + 1):
 		var a := float(f["a0"]) + (float(f["a1"]) - float(f["a0"])) * k / (n + 1)
 		var clear := true
-		for hole in holes:
+		for hole: Dictionary in holes:
 			if a > float(hole["from"]) - 0.3 and a < float(hole["to"]) + 0.3:
 				clear = false
 		if clear:
@@ -225,7 +225,7 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 		_side_size(f, float(f["a1"]) - float(f["a0"]), 0.12, 0.04)
 	)
 
-	for hole in holes:
+	for hole: Dictionary in holes:
 		if hole["kind"] == "door":
 			_door_frame(space, f, hole)
 		else:
@@ -239,7 +239,7 @@ func _door_frame(space: ShipSpace, f: Dictionary, hole: Dictionary) -> void:
 	var top: float = hole["y1"]
 	if top >= space.height - 0.01 and to - from >= (float(f["a1"]) - float(f["a0"])) - 0.01:
 		return  # the whole side is open (corridor end): the room side frames it
-	for post_a in [from - FRAME_WIDTH / 2, to + FRAME_WIDTH / 2]:
+	for post_a: float in [from - FRAME_WIDTH / 2, to + FRAME_WIDTH / 2]:
 		var y := 0.0
 		var stripe := 0
 		while y < top:
@@ -260,7 +260,7 @@ func _door_frame(space: ShipSpace, f: Dictionary, hole: Dictionary) -> void:
 
 
 func _window_frame(
-	body: StaticBody3D, space: ShipSpace, f: Dictionary, hole: Dictionary, panes: Array
+	body: StaticBody3D, _space: ShipSpace, f: Dictionary, hole: Dictionary, panes: Array
 ) -> void:
 	var from: float = hole["from"]
 	var to: float = hole["to"]
@@ -354,14 +354,14 @@ func _collider(body: StaticBody3D, center: Vector3, size: Vector3) -> void:
 	body.add_child(shape)
 
 
-func _merge_boxes(space: ShipSpace) -> MeshInstance3D:
+func _merge_boxes(_space: ShipSpace) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	var colors := _boxes.keys()
 	colors.sort()
-	for color in colors:
+	for color: String in colors:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for box in _boxes[color]:
+		for box: Array in _boxes[color]:
 			add_box(st, box[0], box[1])
 		st.commit(mesh)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, Palette.material(color))
@@ -375,7 +375,7 @@ func _merge_boxes(space: ShipSpace) -> MeshInstance3D:
 func _window_mesh(panes: Array) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for pane in panes:
+	for pane: Array in panes:
 		add_box(st, pane[0], pane[1])
 	var instance := MeshInstance3D.new()
 	instance.name = "Windows"
@@ -396,7 +396,7 @@ static func add_box(st: SurfaceTool, center: Vector3, size: Vector3) -> void:
 		[Vector3.BACK, Vector3.UP, Vector3.LEFT],
 		[Vector3.FORWARD, Vector3.UP, Vector3.RIGHT],
 	]
-	for face in faces:
+	for face: Array in faces:
 		var n: Vector3 = face[0]
 		var u: Vector3 = face[1]
 		var v: Vector3 = face[2]
@@ -405,7 +405,7 @@ static func add_box(st: SurfaceTool, center: Vector3, size: Vector3) -> void:
 		var dv := v * h
 		var quad := [o - du - dv, o - du + dv, o + du + dv, o + du - dv]
 		st.set_normal(n)
-		for idx in [0, 1, 2, 0, 2, 3]:  # clockwise = front face in Godot
+		for idx: int in [0, 1, 2, 0, 2, 3]:  # clockwise = front face in Godot
 			st.add_vertex(quad[idx])
 
 

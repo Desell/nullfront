@@ -33,7 +33,7 @@ func test_every_space_is_reachable_from_the_bridge() -> void:
 	var queue: Array[ShipSpace] = [layout.get_space(&"bridge")]
 	while not queue.is_empty():
 		var space: ShipSpace = queue.pop_front()
-		for side in [
+		for side: ShipSpace.Side in [
 			ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
 		]:
 			for opening in layout.openings(space, side):
@@ -46,7 +46,7 @@ func test_every_space_is_reachable_from_the_bridge() -> void:
 
 func test_doorways_are_tall_and_wide_enough_to_walk_through() -> void:
 	for space in layout.spaces:
-		for side in [
+		for side: ShipSpace.Side in [
 			ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
 		]:
 			for opening in layout.openings(space, side):
@@ -105,7 +105,7 @@ func test_props_use_palette_materials_only() -> void:
 	var ship: Ship = add_child_autofree(load(SHIP_SCENE).instantiate())
 	await wait_process_frames(1)
 	var bad := []
-	for mesh_instance in ship.find_children("*", "MeshInstance3D", true, false):
+	for mesh_instance: MeshInstance3D in ship.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = mesh_instance.mesh
 		if mesh == null:
 			continue
@@ -120,7 +120,7 @@ func test_props_use_palette_materials_only() -> void:
 func test_no_void_purple_inside_the_ship() -> void:
 	var ship: Ship = add_child_autofree(load(SHIP_SCENE).instantiate())
 	await wait_process_frames(1)
-	for mesh_instance in ship.find_children("*", "MeshInstance3D", true, false):
+	for mesh_instance: MeshInstance3D in ship.find_children("*", "MeshInstance3D", true, false):
 		if mesh_instance.mesh == null:
 			continue
 		for i in mesh_instance.mesh.get_surface_count():

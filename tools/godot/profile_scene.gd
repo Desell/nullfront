@@ -72,7 +72,7 @@ func _initialize() -> void:
 	var scene := packed.instantiate()
 	root.add_child(scene)
 	current_scene = scene
-	for key in [
+	for key: String in [
 		"draw_calls",
 		"primitives",
 		"objects",
@@ -212,7 +212,7 @@ func _finish() -> void:
 		file.close()
 	_print_summary(report, out)
 	var failed: bool = _opts["gate"] and not report["problems"].is_empty()
-	for problem in report["problems"]:
+	for problem: String in report["problems"]:
 		push_error("profile_scene: over budget: %s" % problem)
 	quit(1 if failed else 0)
 
@@ -246,7 +246,10 @@ func _print_summary(r: Dictionary, out: String) -> void:
 	var p: Dictionary = r["peaks"]
 	print(
 		(
-			"peaks      draw calls %d  primitives %d  objects %d  vram %.0f MB  static mem %.0f MB  physics active %d  nodes %d"
+			(
+				"peaks      draw calls %d  primitives %d  objects %d  vram %.0f MB"
+				+ "  static mem %.0f MB  physics active %d  nodes %d"
+			)
 			% [
 				p["draw_calls"],
 				p["primitives"],
@@ -265,7 +268,7 @@ func _print_summary(r: Dictionary, out: String) -> void:
 		)
 	)
 	print("gated      %s" % ", ".join(r["gated"]))
-	for problem in r["over_budget_not_gated"]:
+	for problem: String in r["over_budget_not_gated"]:
 		if not problem in r["problems"]:
 			print("note       %s (not gated on this machine)" % problem)
 	print(

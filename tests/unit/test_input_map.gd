@@ -17,12 +17,12 @@ const REQUIRED_ACTIONS := [
 
 
 func test_core_actions_exist() -> void:
-	for action in REQUIRED_ACTIONS:
+	for action: String in REQUIRED_ACTIONS:
 		assert_true(InputMap.has_action(action), "missing input action '%s'" % action)
 
 
 func test_core_actions_have_keyboard_and_gamepad() -> void:
-	for action in REQUIRED_ACTIONS:
+	for action: String in REQUIRED_ACTIONS:
 		var has_kbm := false
 		var has_pad := false
 		for event in InputMap.action_get_events(action):
@@ -34,7 +34,7 @@ func test_core_actions_have_keyboard_and_gamepad() -> void:
 
 func test_keys_use_physical_keycodes() -> void:
 	# Physical keys keep WASD in the same place on AZERTY and other layouts.
-	for action in REQUIRED_ACTIONS:
+	for action: String in REQUIRED_ACTIONS:
 		for event in InputMap.action_get_events(action):
 			if event is InputEventKey:
 				assert_ne(

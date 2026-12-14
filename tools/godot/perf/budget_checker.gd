@@ -143,7 +143,10 @@ static func _measure_node(
 
 static func _add_material(materials: Dictionary, material: Material) -> void:
 	if material:
-		materials[material.resource_path if material.resource_path else str(material.get_instance_id())] = true
+		var key := material.resource_path
+		if key == "":
+			key = str(material.get_instance_id())
+		materials[key] = true
 
 
 static func mesh_triangles(mesh: Mesh) -> int:

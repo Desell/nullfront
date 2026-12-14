@@ -2,6 +2,8 @@ extends GutTest
 ## Interactables: server-authoritative requests, range checks and each kind
 ## (press, toggle/breaker, hold, valve, drive lever).
 
+const BREAKER_SCENE := preload("res://scenes/props/breaker.tscn")
+
 var _player: Node3D
 
 
@@ -113,7 +115,7 @@ func test_valve_opens_while_held_and_closes_with_alt() -> void:
 func test_breakers_drive_the_power_grid_and_the_lever() -> void:
 	var grid := PowerGrid.new()
 	add_child_autofree(grid)
-	var breaker: Breaker = load("res://scenes/props/breaker.tscn").instantiate()
+	var breaker: Breaker = BREAKER_SCENE.instantiate()
 	breaker.circuit = load("res://data/ship/circuits/drive.tres")
 	breaker.position = Vector3(0.5, 1.0, -1)
 	add_child_autofree(breaker)
@@ -140,7 +142,7 @@ func test_breakers_drive_the_power_grid_and_the_lever() -> void:
 func test_circuit_lights_follow_their_breaker() -> void:
 	var grid := PowerGrid.new()
 	add_child_autofree(grid)
-	var breaker: Breaker = load("res://scenes/props/breaker.tscn").instantiate()
+	var breaker: Breaker = BREAKER_SCENE.instantiate()
 	breaker.circuit = load("res://data/ship/circuits/lights_galley.tres")
 	breaker.position = Vector3(0, 1.0, -1)
 	add_child_autofree(breaker)

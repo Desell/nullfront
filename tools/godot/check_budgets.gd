@@ -36,7 +36,7 @@ func _initialize() -> void:
 		print(
 			"  %s  %-6s %s  %s" % ["ok  " if ok else "FAIL", result["kind"], path, _summary(result)]
 		)
-		for problem in result["problems"]:
+		for problem: String in result["problems"]:
 			print("        %s" % problem)
 			push_error("%s over budget: %s" % [path, problem])
 		failures += 0 if ok else 1

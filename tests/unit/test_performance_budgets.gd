@@ -31,19 +31,21 @@ func _box(size := Vector3.ONE) -> MeshInstance3D:
 
 func test_budgets_json_has_every_section() -> void:
 	var budgets := BudgetChecker.load_budgets()
-	for section in ["assets", "scenes", "textures", "frame", "exempt"]:
+	for section: String in ["assets", "scenes", "textures", "frame", "exempt"]:
 		assert_has(budgets, section, "budgets.json needs a %s section" % section)
 	assert_has(budgets["assets"], "default")
 	assert_has(budgets["scenes"], "default")
-	for key in ["draw_calls", "primitives", "frame_ms_p95", "video_mem_mb"]:
+	for key: String in ["draw_calls", "primitives", "frame_ms_p95", "video_mem_mb"]:
 		assert_has(budgets["frame"], key)
 
 
 func test_every_category_prefix_has_an_asset_budget() -> void:
 	var assets: Dictionary = BudgetChecker.load_budgets()["assets"]
-	for prefix in ["ship_", "prop_", "crew_", "equip_", "terrain_", "world_", "fx_", "test_"]:
+	for prefix: String in [
+		"ship_", "prop_", "crew_", "equip_", "terrain_", "world_", "fx_", "test_"
+	]:
 		assert_has(assets, prefix, "docs/BLENDER_PIPELINE.md category %s" % prefix)
-		for key in ["triangles", "surfaces", "materials"]:
+		for key: String in ["triangles", "surfaces", "materials"]:
 			assert_has(assets[prefix], key)
 
 

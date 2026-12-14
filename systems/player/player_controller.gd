@@ -47,10 +47,10 @@ var visited_spaces: Array[StringName] = []
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _height := 1.8
 
-@onready var _shape: CollisionShape3D = $Shape
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera
 @onready var interactor: Interactor = $Head/Camera/Interactor
+@onready var _shape: CollisionShape3D = $Shape
 
 
 func _enter_tree() -> void:
