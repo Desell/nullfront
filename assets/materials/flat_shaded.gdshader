@@ -4,6 +4,10 @@
 // view-space position, so every triangle lights as one hard facet no matter
 // how the mesh normals were exported. Use it through the palette materials in
 // assets/materials/palette/ rather than directly.
+//
+// Known limit: very thin sliver triangles can show speckled edge pixels,
+// since derivatives are taken across 2x2 pixel quads. Fine for chunky
+// hard-surface props; keep it in mind for M9's storm and debris meshes.
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 

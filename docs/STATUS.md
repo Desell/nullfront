@@ -1,48 +1,37 @@
 # Status
 
-*Updated: 2026-12-14 · Update this file at the end of every task (see docs/WORKFLOW.md).*
+*Updated: 2026-12-14 · Update in each task's PR, written as it reads after merge (see docs/WORKFLOW.md).*
 
 ## Current milestone
 
-**M0 — Foundations & Pipeline:** in review as PR #3, CI green.
-Plan: `docs/PLAN.md` (in PR #2, not merged yet).
-
-M0 done-when: *a test cube modelled in Blender is exported by script, appears
-flat-shaded in Godot in the correct palette, and CI is green on a PR.*
-All of it passes locally and in CI on PR #3 (CI caught one stale test-cube export, fixed).
+**M1 — Ship Interior & First-Person Movement:** not started.
+M0 (Foundations & Pipeline) is done with PR #3: the Blender test cube is
+exported by script, imports flat-shaded in the palette, and CI is green.
+Plan: `docs/PLAN.md`.
 
 ## Done
 
-* GDD and CLAUDE.md on `main`.
-* Art direction (GDD Appendix A + `docs/art/` references): PR #1, open.
-* Project plan (`docs/PLAN.md`): PR #2, open.
-* M0 (PR #3):
-  * Godot **4.8-stable** project (Forward+ renderer, Jolt physics), pinned in `.godot-version`.
-  * Folder layout: `scenes/`, `systems/`, `assets/`, `data/`, `tests/`, `tools/`, `art/blender/`, `addons/`.
-  * Palette from Appendix A in `assets/materials/palette/palette.json` (12 entries) and flat-shaded `.tres` materials.
-  * Flat-shading shader `assets/materials/flat_shaded.gdshader`.
-  * Blender export script with validation (`tools/blender/nullfront_export.py`), test cube, 12 Blender tests.
-  * Godot import plugin that swaps `pal_*` materials for palette materials.
-  * Input map: move, look (gamepad), jump, crouch, sprint, interact, interact_alt, flashlight, pause, debug_overlay.
-  * Main scene: pipeline test bay (test cube + palette swatches).
-  * GUT 9.7.1 with 15 tests; GitHub Actions CI: Blender export, Godot import, palette check, tests, boot smoke test, Linux + Windows export.
-  * Blender sources live in the repo (`art/blender/`, Git LFS for `.blend`).
-  * Credit-saving workflow (`docs/WORKFLOW.md`, CLAUDE.md section) and this file.
+* GDD and CLAUDE.md (initial commit).
+* Art direction, GDD Appendix A + `docs/art/` references (PR #1).
+* Project plan, `docs/PLAN.md` (PR #2).
+* M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
 
 ## Next
 
-1. Merge PR #1 (art direction) and PR #2 (plan), then PR #3 (M0). Expect a small
-   CLAUDE.md merge conflict with PR #1 (both add rules at the end); keep both.
-2. Start **M1 — Ship Interior & First-Person Movement**: greybox of the 4 rooms,
-   first-person controller, server-authoritative interactables, decoupled
-   interior/exterior. Prove the moving-ship/no-jitter setup first.
+1. **M1:** greybox of the 4 rooms, first-person controller, server-authoritative
+   interactables, decoupled interior/exterior. Prove the moving-ship/no-jitter
+   setup first.
+2. **Set a min-spec target** early in M1 (PLAN risk table asked for it in M0;
+   moved here). Decide renderer (Forward+ now) and whether Steam Deck is a target.
+3. The M0 test bay is temporary: replace `scenes/main.tscn` with the ship in M1.
+   `pause` is unbound in code; `debug_quit` (F10) quits the test bay.
 
 ## Open questions
 
 From `docs/PLAN.md` §6 (still open unless noted):
 
 1. CLAUDE.md cites "Section 5 (AI-First Production Guardrails)" and "Section 6 (Scope Guardrails)"; the GDD has Scope Guardrails as Section 5 and no AI-First section.
-2. ~~Godot version~~ decided (below). Renderer: Forward+ chosen for now; min-spec / Steam Deck target still open.
+2. ~~Godot version~~ decided (below). Renderer: Forward+ for now; min-spec / Steam Deck target to set in M1.
 3. Networking backend (ENet vs Steam), host migration.
 4. Target platforms and min-spec.
 5. Combat: any, and against what?

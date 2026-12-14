@@ -50,8 +50,12 @@ One `.blend` may hold several root objects (a kit); each exports to its own `.gl
 ## Workflow
 
 1. **Open or create** the `.blend` in `art/blender/<category>/`.
-2. **Get palette materials** into the file: in Blender's Scripting tab, run
-   `tools/blender/nullfront_export.py` once, or in the Python console:
+2. **Get palette materials** into the file. From a terminal, this opens
+   Blender with every `pal_*` material added (then save as usual):
+   ```sh
+   blender art/blender/props/prop_valve.blend --python tools/blender/nullfront_export.py -- --materials-only
+   ```
+   Or, with the file already open, in Blender's Python Console:
    ```python
    import sys; sys.path.append("<repo>/tools/blender")
    import nullfront_export; nullfront_export.ensure_palette_materials()
@@ -107,3 +111,16 @@ the faceted look.
 and exports `assets/models/test/test_cube.glb`. Godot tests check that it
 imports at 1 m, sitting on the ground, with the three expected palette
 materials; CI re-exports it and fails if the committed `.glb` is out of date.
+
+That check compares bytes, so it only holds for the exact exporter CI uses:
+**re-export the test cube only with `bpy==5.3.1`** (Blender 5.3.1), via
+`python tools/blender/make_test_cube.py`. When the project moves to a newer
+Blender, bump `BPY_VERSION` in `.github/workflows/ci.yml` and re-export in the
+same commit. Other assets have no byte check, so any Blender 5.x works for them.
+
+## Git LFS check
+
+CI fails if any `.blend` (or other LFS-tracked file) was committed as a raw
+blob instead of an LFS pointer, which happens when `git lfs install` was never
+run on the machine that committed it. Fix: `git lfs install`, then
+`git rm --cached <file> && git add <file>` and commit again.

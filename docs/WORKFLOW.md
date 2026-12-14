@@ -25,12 +25,19 @@ session can pick up where the last one stopped.
 
 ## End of every task
 
-Update `docs/STATUS.md` in the same pull request:
+Update `docs/STATUS.md` in the same pull request. Write it as it will read
+**after the PR merges** (say "M0 done (PR #3)", not "in review"), so it is
+never stale on `main`:
 
 * Current milestone and its state.
 * What was done (one line each, with the PR).
 * What is next (the next concrete task).
 * Open questions and key decisions (with the date and who decided).
+
+Parallel PRs will often touch STATUS.md at the same time. To keep conflicts
+trivial, each task only edits its own lines: add one line under **Done**,
+one row under **Key decisions**, and rewrite **Current milestone** / **Next**
+only when the milestone changes. When a conflict happens, keep both sides.
 
 If a decision changes the design, update `docs/GDD.md` or `docs/PLAN.md` too,
 not only STATUS.md.

@@ -92,6 +92,15 @@ class ExportPipelineTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             nullfront_export.default_out_dir(Path("/home/someone/Desktop/thing.blend"))
 
+    def test_materials_only_adds_palette_without_exporting(self) -> None:
+        for mat in list(bpy.data.materials):
+            bpy.data.materials.remove(mat)
+        with tempfile.TemporaryDirectory() as tmp:
+            nullfront_export.main(["blender", "--", "--materials-only", "--out", tmp])
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+        names = {m.name for m in bpy.data.materials}
+        self.assertEqual(names, {"pal_" + e for e in self.palette})
+
 
 if __name__ == "__main__":
     # Inside Blender, unittest must not parse Blender's own arguments.

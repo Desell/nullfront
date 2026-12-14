@@ -9,11 +9,10 @@ Before implementing any feature, scene, shader, or Blender asset, read and follo
 - Blender files are always committed to the repo: sources in `art/blender/`, exports in `assets/models/` (see docs/BLENDER_PIPELINE.md).
 
 ## Working Workflow (saves credits; details in docs/WORKFLOW.md)
-- Start every session by reading docs/STATUS.md; read only the other files the task needs.
+- Start by reading docs/STATUS.md; read only the other files the task needs.
 - Commit small and often, with clear messages.
-- Run `/clear` between tasks; don't carry long chats.
-- At the end of every task, update docs/STATUS.md (milestone, done, next, open questions, decisions).
-- Keep this file lean: link to docs instead of inlining.
+- One task per session; when it is done, suggest `/clear` before the next.
+- Before a task's PR is final, update docs/STATUS.md.
 
 ## Project Quick Reference
 - Engine: Godot 4.8-stable (pinned in `.godot-version`). Setup, layout and commands: README.md.

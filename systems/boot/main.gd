@@ -18,14 +18,15 @@ const SWATCH_HEIGHT := 1.4  # floats above the test cube so nothing hides it
 func _ready() -> void:
 	_build_swatches()
 	var info := Engine.get_version_info()
-	_status.text = "NULLFRONT // M0 PIPELINE TEST BAY\nGodot %s  |  %d palette entries  |  Esc to quit" % [
+	_status.text = "NULLFRONT // M0 PIPELINE TEST BAY\nGodot %s  |  %d palette entries  |  F10 to quit" % [
 		info["string"], Palette.names().size()
 	]
 	print("%s (Godot %s)" % [BOOT_MESSAGE, info["string"]])
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+	# Test bay only. "pause" is kept free for the real pause menu (M1+).
+	if event.is_action_pressed("debug_quit"):
 		get_tree().quit()
 
 

@@ -11,6 +11,11 @@ or with the ``bpy`` module from PyPI (same Blender version):
 
     python tools/blender/nullfront_export.py art/blender/props/prop_valve.blend
 
+Add the palette materials to a file (opens Blender with them ready to use;
+in background mode (-b) the file is saved too):
+
+    blender art/blender/props/prop_valve.blend --python tools/blender/nullfront_export.py -- --materials-only
+
 Sources live in art/blender/<category>/ and exports land in the mirrored
 assets/models/<category>/ folder unless --out is given.
 
@@ -241,9 +246,20 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("blend", nargs="?", help="a .blend file to open (bpy module only)")
     parser.add_argument("--out", help="output folder (default: mirror of art/blender/ under assets/models/)")
+    parser.add_argument(
+        "--materials-only",
+        action="store_true",
+        help="only add/update the pal_* palette materials, don't export",
+    )
     args = parser.parse_args(_script_args(argv or sys.argv))
     if args.blend:
         bpy.ops.wm.open_mainfile(filepath=args.blend)
+    if args.materials_only:
+        ensure_palette_materials()
+        print("nullfront_export: palette materials ready")
+        if bpy.app.background and bpy.data.filepath:
+            bpy.ops.wm.save_mainfile()
+        return
     if args.out:
         out_dir = Path(args.out).resolve()
     elif bpy.data.filepath:

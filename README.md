@@ -20,7 +20,7 @@ mechanical ship outrunning The Nothing. Faceted low poly, first person, Godot.
 1. `git lfs install` then clone the repo.
 2. Start Godot 4.8, **Import**, pick `project.godot`. The first import takes a minute.
 3. Press **F5** (Run Project). You get the M0 pipeline test bay: the Blender
-   test cube and one swatch per palette colour, all flat-shaded. **Esc** quits.
+   test cube and one swatch per palette colour, all flat-shaded. **F10** quits.
 
 From the command line:
 
@@ -85,5 +85,6 @@ docs/                      GDD, plan, status, workflow, pipeline
 | flashlight | L | D-pad up |
 | pause | Esc | Start |
 | debug_overlay | F3 | — |
+| debug_quit (test bay only) | F10 | — |
 
 Keys are bound by physical position, so WASD stays put on AZERTY and other layouts.
