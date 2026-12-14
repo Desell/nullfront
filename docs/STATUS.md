@@ -40,7 +40,7 @@ From `docs/PLAN.md` §6 (still open unless noted):
 7. Who rigs and animates suited crew?
 8. Star Command's role; the expedition's end goal.
 9. Team, budget, timeline.
-10. Cloud sessions can't reach `lfs.github.com` yet, so they can't push new `.blend` files through LFS until that host is allowed in the environment's network settings.
+10. ~~Cloud sessions can't reach `lfs.github.com`~~ resolved: cloud sessions now push `.blend` files through LFS (PR #5).
 
 ## Key decisions
 
