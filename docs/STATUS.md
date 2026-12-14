@@ -14,6 +14,7 @@ Plan: `docs/PLAN.md`.
 * GDD and CLAUDE.md (initial commit).
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
+* Performance budgets and checks: `docs/PERFORMANCE.md`, `tools/perf/budgets.json`, budget check on Blender export and in CI, scene profiler (`tools/godot/profile_scene.gd`) gated in CI on render counters, reviewer profiling step, stress tests ST1/ST2 in PLAN.
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
 
 ## Next
@@ -21,9 +22,12 @@ Plan: `docs/PLAN.md`.
 1. **M1:** greybox of the 4 rooms, first-person controller, server-authoritative
    interactables, decoupled interior/exterior. Prove the moving-ship/no-jitter
    setup first.
-2. **Set a min-spec target** early in M1 (PLAN risk table asked for it in M0;
-   moved here). Decide renderer (Forward+ now) and whether Steam Deck is a target.
-3. The M0 test bay is temporary: replace `scenes/main.tscn` with the ship in M1.
+2. **Confirm the proposed PC min-spec** (GTX 1660 class, 1080p 60 fps) in
+   `docs/PERFORMANCE.md` §1, ideally by profiling on a real min-spec machine.
+   Still open: Steam Deck, and whether any console tier (§8) is wanted.
+3. **Stress tests ST1 (2 km² Landing Zone) and ST2 (4-player network)** from
+   `docs/PLAN.md`: ST1 can start now in parallel with M1; ST2 right after M1.
+4. The M0 test bay is temporary: replace `scenes/main.tscn` with the ship in M1.
    `pause` is unbound in code; `debug_quit` (F10) quits the test bay.
 
 ## Open questions
@@ -33,7 +37,7 @@ From `docs/PLAN.md` §6 (still open unless noted):
 1. CLAUDE.md cites "Section 5 (AI-First Production Guardrails)" and "Section 6 (Scope Guardrails)"; the GDD has Scope Guardrails as Section 5 and no AI-First section.
 2. ~~Godot version~~ decided (below). Renderer: Forward+ for now; min-spec / Steam Deck target to set in M1.
 3. Networking backend (ENet vs Steam), host migration.
-4. Target platforms and min-spec.
+4. Target platforms and min-spec: PC first, mobile out, consoles a maybe (decided by Michael); min-spec proposed in `docs/PERFORMANCE.md`, to confirm.
 5. Combat: any, and against what?
 6. Vehicles (the rover in `docs/art/05`)?
 7. Who rigs and animates suited crew?
@@ -51,4 +55,6 @@ From `docs/PLAN.md` §6 (still open unless noted):
 | 2026-12-14 | All Blender sources are committed to the repo in `art/blender/`, `.blend` via Git LFS | Michael |
 | 2026-12-14 | Required PR flow: developer PR → unbiased reviewer agent (runs game/tests) → developer answers every finding → Michael merges | Michael |
 | 2026-12-14 | Credit-saving workflow: small commits, `/clear` between tasks, STATUS.md updated every task | Michael |
+| 2026-12-14 | Platforms: mainly PC; mobile out; PS5/Xbox/Switch only a maybe, not targeted | Michael |
+| 2026-12-14 | Performance budgets in `tools/perf/budgets.json`, enforced on Blender export and in CI; PC min-spec proposal (GTX 1660 class, 1080p 60 fps) | Claude, open for review |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |

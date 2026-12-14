@@ -54,6 +54,7 @@ Every change goes through this flow. No step is skipped, including for docs-only
 - [ ] CI is green on the head commit; read the logs, not just the badge.
 - [ ] Run the tests locally (`README.md` → Tests).
 - [ ] If behaviour changed: run the game or the scene, exercise the feature, and attach a screenshot or log as evidence.
+- [ ] If the change affects rendering or scene content (models, scenes, lights, shaders, VFX, physics, terrain, networking): CI's budget check and scene profiling are green, and you ran `tools/godot/profile_scene.gd` on each affected scene on a real GPU (`docs/PERFORMANCE.md` §6). Attach the summary lines, compare with the previous report in CI's `perf-reports` artifact, and flag any new playable scene missing from `profile_scenes` or any budget raised without a reason in `docs/PERFORMANCE.md`.
 - [ ] GDD guardrails: hard-surface only, no cut features (GDD §5), Appendix A art direction (faceted, flat-shaded, palette, purple only for The Nothing).
 - [ ] Solo-viable and network-aware where the milestone requires it (PLAN ground rules).
 - [ ] Content is data (`Resource` files), not hard-coded, where it applies.
@@ -97,4 +98,5 @@ to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
 | Where we are now | `docs/STATUS.md` |
 | This workflow | `docs/WORKFLOW.md` |
 | Blender → Godot pipeline | `docs/BLENDER_PIPELINE.md` |
+| Performance budgets, profiling | `docs/PERFORMANCE.md` |
 | Setup, layout, commands | `README.md` |

@@ -85,7 +85,7 @@ One `.blend` may hold several root objects (a kit); each exports to its own `.gl
 | Every material slot is a palette `pal_*` material | error |
 | Subdivision Surface modifier | error |
 | Uses a reserved `void_*` colour | warning |
-| Over 20,000 triangles | warning |
+| Over the asset's triangle, surface or material budget (`tools/perf/budgets.json`, see `docs/PERFORMANCE.md` §3) | error |
 
 ## Changing the palette
 
