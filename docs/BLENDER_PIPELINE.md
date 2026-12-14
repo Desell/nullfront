@@ -118,6 +118,43 @@ That check compares bytes, so it only holds for the exact exporter CI uses:
 Blender, bump `BPY_VERSION` in `.github/workflows/ci.yml` and re-export in the
 same commit. Other assets have no byte check, so any Blender 5.x works for them.
 
+## MVP ship kit
+
+`tools/blender/make_mvp_kit.py` generates the first game assets by code (so
+they are reproducible and reviewable), saves their `.blend` sources and
+exports them. Re-running it overwrites those `.blend` files: once one is
+edited by hand in Blender, remove it from `ASSETS` in the script.
+
+```sh
+python tools/blender/make_mvp_kit.py              # all assets
+python tools/blender/make_mvp_kit.py ship_kit     # one .blend
+python tools/blender/render_mvp_previews.py       # PNGs in docs/previews/mvp_kit/
+```
+
+| Source | Exports | Moving parts (child nodes) |
+|---|---|---|
+| `art/blender/ship/ship_kit.blend` | `ship_wall_2m`, `ship_wall_viewport_2m`, `ship_door_2m`, `ship_floor_2m`, `ship_floor_grate_2m`, `ship_corridor_2m` | `door_leaf` |
+| `art/blender/props/prop_helm_console.blend` | `prop_helm_console` | `lever_throttle_l`, `lever_throttle_r`, `lever_emergency_jump` |
+| `art/blender/props/prop_star_map_table.blend` | `prop_star_map_table` | `hologram` |
+| `art/blender/crew/crew_suit_standing.blend` | `crew_suit_standing` (static display suit, scale reference) | |
+
+Kit metrics, so pieces snap together:
+
+* **2 m grid.** Walls are 2 m wide and 3 m tall, centred on a grid line
+  (0.2 m thick; door and window frames stand up to 0.15 m proud). Floor tiles
+  are 2 × 2 m with the walking surface at height 0 and 0.1 m of depth below.
+* **Openings.** Doorways 1.2 × 2.2 m; viewports 1.4 × 1.2 m, sill at 1.0 m,
+  left open so the exterior scene shows through.
+* **Corridors** run along their length axis (Blender Y, Godot Z), 2 m per
+  segment, 1.8 m clear width and 2.6 m clear height, chamfered profile. Their
+  end ribs are half ribs, so two segments form one full rib.
+* **Facing.** Props face Blender −Y (the operator stands at −Y), which is
+  Godot +Z. Walls are double-sided.
+* **Pivots.** Moving parts are child objects with their origin at the joint:
+  the door leaf at its bottom centre, levers at their hinge on the tilted
+  desk, the hologram at its centre 1.2 m above the floor.
+* **Budgets.** Every piece is under 6,000 triangles (tested).
+
 ## Git LFS check
 
 CI fails if any `.blend` (or other LFS-tracked file) was committed as a raw
