@@ -1,14 +1,27 @@
 name: CI
 
+# Repo setup, branch rules and why this file looks the way it does: docs/REPO.md.
+# Branch protection requires only the "CI result" job at the bottom, so jobs
+# can be added, renamed or skipped here without touching the ruleset.
+
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 3 * * *" # nightly full run on main, 03:17 UTC (docs/REPO.md §3)
   workflow_dispatch:
 
+# Least privilege: every job only reads the repo. A job that needs more asks
+# for it in its own permissions block.
+permissions:
+  contents: read
+
+# A new push to a PR cancels that PR's superseded run. Runs on main (push,
+# nightly, manual) each get their own group, so none is ever cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -18,15 +31,64 @@ env:
   BPY_VERSION: "5.3.1" # Blender 5.3 as a Python module
 
 jobs:
+  # Decides which heavy jobs a PR needs. Path filters live here, not under
+  # `on:`, because a workflow skipped by `on.paths` never reports a status and
+  # would leave a required check waiting forever. Pushes to main, the nightly
+  # and manual runs always run everything.
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      godot: ${{ steps.filter.outputs.godot }}
+      blender: ${{ steps.filter.outputs.blender }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: tools/ci/changed_paths.sh
+
+  repo:
+    name: Repo checks (LFS, large files)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: LFS-tracked files are pointers, not raw blobs
+        run: tools/ci/check_lfs_pointers.sh
+      - name: No large files outside LFS
+        run: tools/ci/check_large_files.sh
+
   blender:
     name: Blender export pipeline
+    needs: changes
+    if: needs.changes.outputs.blender == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          lfs: true
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      # LFS objects come from the cache when the set of .blend files is
+      # unchanged, which keeps CI off the LFS bandwidth quota (docs/REPO.md §4).
+      - name: List LFS objects
+        run: git lfs ls-files --long | cut -d' ' -f1 | sort > .lfs-ids
+      - name: Cache LFS objects
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+          restore-keys: lfs-
+      - name: Fetch LFS content
+        run: git lfs pull
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
           cache: pip
@@ -42,27 +104,22 @@ jobs:
           python tools/blender/make_test_cube.py
           git diff --exit-code --stat -- assets/models/test/test_cube.glb
 
-  lfs:
-    name: Git LFS pointers
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: LFS-tracked files are pointers, not raw blobs
-        run: tools/ci/check_lfs_pointers.sh
-
   godot:
     name: Godot import, tests, export
+    needs: changes
+    if: needs.changes.outputs.godot == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Read pinned Godot version
         id: godot
         run: echo "version=$(cat .godot-version)" >> "$GITHUB_OUTPUT"
       - name: Cache Godot and export templates
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/godot
@@ -73,6 +130,15 @@ jobs:
         run: tools/ci/install_godot.sh "${{ steps.godot.outputs.version }}"
       - name: Add Godot to PATH
         run: echo "$HOME/godot" >> "$GITHUB_PATH"
+      # Godot re-imports only what changed since the cached .godot/, so most
+      # runs skip the full import. The key changes with any import setting or
+      # asset; restore-keys falls back to the newest cache for this version.
+      - name: Cache Godot import (.godot/)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .godot
+          key: godot-import-${{ steps.godot.outputs.version }}-${{ hashFiles('project.godot', '**/*.import', 'assets/**', 'addons/**/*.gd') }}
+          restore-keys: godot-import-${{ steps.godot.outputs.version }}-
       - name: Import project
         run: godot --headless --path . --import
       - name: Palette materials match palette.json
@@ -91,7 +157,7 @@ jobs:
       - name: Profile scenes (render budgets)
         timeout-minutes: 10
         run: tools/ci/profile_scenes.sh perf-reports
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: perf-reports
@@ -109,8 +175,28 @@ jobs:
           godot --headless --path . --export-release "Linux" build/linux/nullfront.x86_64
           godot --headless --path . --export-release "Windows" build/windows/nullfront.exe
           test -s build/linux/nullfront.pck && test -s build/windows/nullfront.pck
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nullfront-builds
           path: build/
-          retention-days: 14
+          retention-days: ${{ github.event_name == 'pull_request' && 7 || 14 }}
+
+  # The only check branch protection requires (docs/REPO.md §2). Passes when
+  # every job above passed or was skipped on purpose by the path filter; fails
+  # on any failure or cancellation. Add new jobs to `needs` here.
+  result:
+    name: CI result
+    if: always()
+    needs: [changes, repo, blender, godot]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All required jobs passed or were skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Job results: $RESULTS"
+          if echo "$RESULTS" | grep -qE '"(failure|cancelled)"'; then
+            echo "::error::A CI job failed or was cancelled."
+            exit 1
+          fi
