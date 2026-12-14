@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Runs the standards checks on staged files before each commit.
+# Installed by tools/setup_dev.sh (git config core.hooksPath .githooks).
+# Skip once with: git commit --no-verify (CI still runs the full check).
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/tools/lint.sh" --staged

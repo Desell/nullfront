@@ -1,0 +1,34 @@
+name: Spike / stress test
+description: Time-boxed research or measurement. Its output is a doc, a number or a recommendation, not a feature.
+labels: ["type:spike"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question to answer
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source in the PLAN
+      placeholder: "PLAN ST1; Open Question 4"
+  - type: input
+    id: timebox
+    attributes:
+      label: Time box
+      placeholder: "1 day"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output and where it goes
+      description: "e.g. numbers recorded in docs/PERFORMANCE.md, a recommendation for a decision issue."
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: "- [ ] "

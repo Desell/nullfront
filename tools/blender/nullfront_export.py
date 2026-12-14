@@ -129,11 +129,7 @@ def ensure_palette_materials(palette: dict | None = None) -> dict[str, bpy.types
 
 
 def root_objects(scene: bpy.types.Scene) -> list[bpy.types.Object]:
-    return [
-        obj
-        for obj in scene.objects
-        if obj.parent is None and not obj.name.startswith("_")
-    ]
+    return [obj for obj in scene.objects if obj.parent is None and not obj.name.startswith("_")]
 
 
 def _with_children(obj: bpy.types.Object) -> list[bpy.types.Object]:
@@ -156,10 +152,14 @@ def validate(obj: bpy.types.Object, palette: dict, budgets: dict | None = None) 
     depsgraph = bpy.context.evaluated_depsgraph_get()
     for part in _with_children(obj):
         if any(abs(s - 1.0) > 1e-4 for s in part.scale):
-            report.errors.append(f"'{part.name}': scale is {tuple(part.scale)}, apply scale first (Ctrl+A)")
+            report.errors.append(
+                f"'{part.name}': scale is {tuple(part.scale)}, apply scale first (Ctrl+A)"
+            )
         for mod in part.modifiers:
             if mod.type == "SUBSURF":
-                report.errors.append(f"'{part.name}': Subdivision Surface is not allowed (faceted low poly only)")
+                report.errors.append(
+                    f"'{part.name}': Subdivision Surface is not allowed (faceted low poly only)"
+                )
         if part.type != "MESH":
             continue
         max_size = max(max_size, *part.dimensions)
@@ -167,7 +167,11 @@ def validate(obj: bpy.types.Object, palette: dict, budgets: dict | None = None) 
             report.errors.append(f"'{part.name}': has no material, assign a pal_* material")
         for slot in part.material_slots:
             mat_name = slot.material.name if slot.material else ""
-            entry = mat_name[len(PALETTE_PREFIX):].split(".")[0] if mat_name.startswith(PALETTE_PREFIX) else ""
+            entry = (
+                mat_name[len(PALETTE_PREFIX) :].split(".")[0]
+                if mat_name.startswith(PALETTE_PREFIX)
+                else ""
+            )
             if entry not in palette:
                 report.errors.append(
                     f"'{part.name}': material '{mat_name or '<empty slot>'}' is not a palette material"
@@ -193,7 +197,11 @@ def validate(obj: bpy.types.Object, palette: dict, budgets: dict | None = None) 
             f"'{obj.name}': largest dimension is {max_size:.4f} m; model in metres (1 unit = 1 m)"
         )
     budget = asset_budget(obj.name, budgets)
-    for key, used in (("triangles", triangles), ("surfaces", surfaces), ("materials", len(materials))):
+    for key, used in (
+        ("triangles", triangles),
+        ("surfaces", surfaces),
+        ("materials", len(materials)),
+    ):
         if key in budget and used > budget[key]:
             report.errors.append(
                 f"'{obj.name}': {used} {key}, over the budget of {budget[key]} "
@@ -276,7 +284,9 @@ def _script_args(argv: list[str]) -> list[str]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("blend", nargs="?", help="a .blend file to open (bpy module only)")
-    parser.add_argument("--out", help="output folder (default: mirror of art/blender/ under assets/models/)")
+    parser.add_argument(
+        "--out", help="output folder (default: mirror of art/blender/ under assets/models/)"
+    )
     parser.add_argument(
         "--materials-only",
         action="store_true",

@@ -1,0 +1,6 @@
+# Linters and formatters, pinned so every machine and CI agree.
+# Install: python3 -m pip install -r tools/requirements-dev.txt
+# Change a pin only together with docs/CODING_STANDARDS.md (see docs/adr/).
+gdtoolkit==4.8.0
+ruff==0.16.9
+shellcheck-py==0.11.0.1

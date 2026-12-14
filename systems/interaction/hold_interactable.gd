@@ -11,8 +11,8 @@ signal toggled(on: bool)
 @export var on_word := "on"
 @export var off_word := "off"
 
-var _holder := 0          # server: peer holding it, 0 = nobody
-var _progress := 0.0      # server: 0..1
+var _holder := 0  # server: peer holding it, 0 = nobody
+var _progress := 0.0  # server: 0..1
 var _local_started := -1.0  # every peer: when the current hold began (s)
 
 

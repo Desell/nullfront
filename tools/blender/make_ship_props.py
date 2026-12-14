@@ -54,7 +54,9 @@ class Part:
             self.slots.append(entry)
         return self.slots.index(entry)
 
-    def box(self, center, size, entry: str, bevel: float = BEVEL, chamfer: str | None = None) -> None:
+    def box(
+        self, center, size, entry: str, bevel: float = BEVEL, chamfer: str | None = None
+    ) -> None:
         """Axis-aligned box with single-segment chamfers."""
         result = bmesh.ops.create_cube(self.bm, size=1.0)
         verts = result["verts"]
@@ -66,14 +68,27 @@ class Part:
         if bevel > 0.0:
             edges = list({e for v in verts for e in v.link_edges})
             out = bmesh.ops.bevel(
-                self.bm, geom=edges, offset=min(bevel, min(size) * 0.3), offset_type="OFFSET",
-                segments=1, profile=0.5, affect="EDGES",
+                self.bm,
+                geom=edges,
+                offset=min(bevel, min(size) * 0.3),
+                offset_type="OFFSET",
+                segments=1,
+                profile=0.5,
+                affect="EDGES",
             )
             for face in out["faces"]:
                 face.material_index = self._slot(chamfer or entry)
 
-    def cylinder(self, center, radius: float, depth: float, entry: str, sides: int = 8,
-                 axis: str = "Z", radius_top: float | None = None) -> None:
+    def cylinder(
+        self,
+        center,
+        radius: float,
+        depth: float,
+        entry: str,
+        sides: int = 8,
+        axis: str = "Z",
+        radius_top: float | None = None,
+    ) -> None:
         """Low-sided cylinder (or cone) along an axis."""
         rot = {
             "Z": Matrix.Identity(4),
@@ -82,9 +97,14 @@ class Part:
         }[axis]
         matrix = Matrix.Translation(Vector(center)) @ rot @ Matrix.Rotation(math.pi / sides, 4, "Z")
         result = bmesh.ops.create_cone(
-            self.bm, cap_ends=True, cap_tris=False, segments=sides,
-            radius1=radius, radius2=radius if radius_top is None else radius_top,
-            depth=depth, matrix=matrix,
+            self.bm,
+            cap_ends=True,
+            cap_tris=False,
+            segments=sides,
+            radius1=radius,
+            radius2=radius if radius_top is None else radius_top,
+            depth=depth,
+            matrix=matrix,
         )
         for face in {f for v in result["verts"] for f in v.link_faces}:
             face.material_index = self._slot(entry)
@@ -164,9 +184,20 @@ def valve(m) -> None:
         a = 2 * math.pi * i / sides
         res = bmesh.ops.create_cube(wheel.bm, size=1.0)
         verts = res["verts"]
-        bmesh.ops.scale(wheel.bm, vec=Vector((2 * r * math.tan(math.pi / sides) + 0.02, 0.05, 0.05)), verts=verts)
-        bmesh.ops.rotate(wheel.bm, cent=Vector((0, 0, 0)), matrix=Matrix.Rotation(-a + math.pi / 2, 3, "Y"), verts=verts)
-        bmesh.ops.translate(wheel.bm, vec=Vector((math.cos(a) * r, 0, math.sin(a) * r)), verts=verts)
+        bmesh.ops.scale(
+            wheel.bm,
+            vec=Vector((2 * r * math.tan(math.pi / sides) + 0.02, 0.05, 0.05)),
+            verts=verts,
+        )
+        bmesh.ops.rotate(
+            wheel.bm,
+            cent=Vector((0, 0, 0)),
+            matrix=Matrix.Rotation(-a + math.pi / 2, 3, "Y"),
+            verts=verts,
+        )
+        bmesh.ops.translate(
+            wheel.bm, vec=Vector((math.cos(a) * r, 0, math.sin(a) * r)), verts=verts
+        )
         for f in {f for v in verts for f in v.link_faces}:
             f.material_index = wheel._slot("alert_red")
     for i in range(4):  # spokes
@@ -174,7 +205,9 @@ def valve(m) -> None:
         res = bmesh.ops.create_cube(wheel.bm, size=1.0)
         verts = res["verts"]
         bmesh.ops.scale(wheel.bm, vec=Vector((2 * r, 0.03, 0.035)), verts=verts)
-        bmesh.ops.rotate(wheel.bm, cent=Vector((0, 0, 0)), matrix=Matrix.Rotation(a, 3, "Y"), verts=verts)
+        bmesh.ops.rotate(
+            wheel.bm, cent=Vector((0, 0, 0)), matrix=Matrix.Rotation(a, 3, "Y"), verts=verts
+        )
         for f in {f for v in verts for f in v.link_faces}:
             f.material_index = wheel._slot("gunmetal")
     wheel.cylinder((0, -0.02, 0), 0.05, 0.08, "gunmetal", sides=6, axis="Y")
@@ -215,7 +248,9 @@ def console_bank(m) -> None:
     res = bmesh.ops.create_cube(c.bm, size=1.0)
     verts = res["verts"]
     bmesh.ops.scale(c.bm, vec=Vector((1.6, 0.6, 0.1)), verts=verts)
-    bmesh.ops.rotate(c.bm, cent=Vector((0, 0, 0)), matrix=Matrix.Rotation(math.radians(-18), 3, "X"), verts=verts)
+    bmesh.ops.rotate(
+        c.bm, cent=Vector((0, 0, 0)), matrix=Matrix.Rotation(math.radians(-18), 3, "X"), verts=verts
+    )
     bmesh.ops.translate(c.bm, vec=Vector((0, -0.05, 0.9)), verts=verts)
     for f in {f for v in verts for f in v.link_faces}:
         f.material_index = c._slot("metal_grey")
@@ -225,7 +260,12 @@ def console_bank(m) -> None:
         c.box((x, 0.2, 1.22), (0.4, 0.02, 0.4), "screen_green", bevel=0.0)
     c.box((0.0, 0.2, 1.47), (1.4, 0.02, 0.04), "alert_red", bevel=0.0)
     for i in range(6):  # switch bank
-        c.box((-0.65 + i * 0.1, -0.15, 0.97), (0.04, 0.04, 0.06), "amber" if i % 2 else "metal_grey", bevel=0.0)
+        c.box(
+            (-0.65 + i * 0.1, -0.15, 0.97),
+            (0.04, 0.04, 0.06),
+            "amber" if i % 2 else "metal_grey",
+            bevel=0.0,
+        )
     c.build()
 
 
@@ -332,8 +372,21 @@ def archive_terminal(m) -> None:
 
 
 PROPS = (
-    breaker, drive_lever, valve, push_button, hatch_door, console_bank, reactor_core,
-    recon_pod, bunk, locker, crate, cage_lamp, galley_counter, floodlight, archive_terminal,
+    breaker,
+    drive_lever,
+    valve,
+    push_button,
+    hatch_door,
+    console_bank,
+    reactor_core,
+    recon_pod,
+    bunk,
+    locker,
+    crate,
+    cage_lamp,
+    galley_counter,
+    floodlight,
+    archive_terminal,
 )
 
 

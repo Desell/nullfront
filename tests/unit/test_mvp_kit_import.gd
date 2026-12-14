@@ -49,21 +49,27 @@ func _instantiate(path: String) -> Node3D:
 
 
 func test_kit_models_use_only_palette_materials() -> void:
-	for path in MODELS:
+	for path: String in MODELS:
 		var root := _instantiate(path)
 		var meshes := _mesh_instances(root, [])
 		assert_gt(meshes.size(), 0, "%s has meshes" % path)
 		for mi in meshes:
 			for surface in mi.mesh.get_surface_count():
 				var mat := mi.mesh.surface_get_material(surface)
-				assert_true(mat is ShaderMaterial, "%s/%s surface %d is a palette material" % [path, mi.name, surface])
+				assert_true(
+					mat is ShaderMaterial,
+					"%s/%s surface %d is a palette material" % [path, mi.name, surface]
+				)
 				if mat:
 					assert_string_starts_with(mat.resource_path, Palette.MATERIAL_DIR)
-					assert_false(mat.resource_path.get_file().begins_with("void_"), "void colours are reserved")
+					assert_false(
+						mat.resource_path.get_file().begins_with("void_"),
+						"void colours are reserved"
+					)
 
 
 func test_kit_pieces_fit_the_2m_grid() -> void:
-	for path in MODELS:
+	for path: String in MODELS:
 		var size: Vector3 = MODELS[path]
 		if size == Vector3.ZERO:
 			continue
@@ -74,18 +80,20 @@ func test_kit_pieces_fit_the_2m_grid() -> void:
 
 
 func test_props_sit_on_the_floor_at_human_scale() -> void:
-	for path in ["res://assets/models/props/prop_helm_console.glb",
-			"res://assets/models/props/prop_star_map_table.glb",
-			"res://assets/models/crew/crew_suit_standing.glb"]:
+	for path: String in [
+		"res://assets/models/props/prop_helm_console.glb",
+		"res://assets/models/props/prop_star_map_table.glb",
+		"res://assets/models/crew/crew_suit_standing.glb"
+	]:
 		var aabb := _bounds(_instantiate(path))
 		assert_almost_eq(aabb.position.y, 0.0, 0.001, "%s origin at the base" % path)
 		assert_between(aabb.size.y, 0.9, 2.0, "%s is human scale" % path)
 
 
 func test_moving_parts_are_named_nodes() -> void:
-	for path in MOVING_PARTS:
+	for path: String in MOVING_PARTS:
 		var root := _instantiate(path)
-		for part_name in MOVING_PARTS[path]:
+		for part_name: String in MOVING_PARTS[path]:
 			var part := root.find_child(part_name, true, false)
 			assert_not_null(part, "%s has node %s" % [path, part_name])
 			if part:

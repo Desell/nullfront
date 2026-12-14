@@ -1,0 +1,8 @@
+# gdformat (gdtoolkit 4.8.0) settings. Run with tools/lint.sh --fix.
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  gut: null
+line_length: 100
+safety_checks: null
+use_spaces: null

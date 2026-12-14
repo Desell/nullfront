@@ -104,7 +104,9 @@ class MeshBuilder:
         bevel = min(bevel, min(size) * 0.3)
         self._finish_shape(verts, entry, bevel, trim)
 
-    def oriented_box(self, matrix: Matrix, size, entry: str, bevel: float = CHAMFER_M, trim="gunmetal") -> None:
+    def oriented_box(
+        self, matrix: Matrix, size, entry: str, bevel: float = CHAMFER_M, trim="gunmetal"
+    ) -> None:
         """Box of the given size centred on matrix (rotation + translation)."""
         verts = bmesh.ops.create_cube(
             self.bm, size=1.0, matrix=matrix @ Matrix.Diagonal((*size, 1.0))
@@ -165,15 +167,16 @@ class MeshBuilder:
         )["verts"]
         self._finish_shape(verts, entry, 0.0, None)
 
-    def ring(self, centre, radius: float, width: float, height: float, entry: str, segments: int = 16) -> None:
+    def ring(
+        self, centre, radius: float, width: float, height: float, entry: str, segments: int = 16
+    ) -> None:
         """Polygonal ring of flat bars (orbits, rims)."""
         chord = 2.0 * radius * math.sin(math.pi / segments) + width * 0.5
         for i in range(segments):
             angle = (i + 0.5) * 2.0 * math.pi / segments
-            matrix = (
-                Matrix.Translation(Vector(centre) + Vector((math.cos(angle) * radius, math.sin(angle) * radius, 0)))
-                @ Matrix.Rotation(angle + math.pi / 2, 4, "Z")
-            )
+            matrix = Matrix.Translation(
+                Vector(centre) + Vector((math.cos(angle) * radius, math.sin(angle) * radius, 0))
+            ) @ Matrix.Rotation(angle + math.pi / 2, 4, "Z")
             self.oriented_box(matrix, (chord, width, height), entry, bevel=0.0)
 
     def hazard_band(self, lo, hi, axis: int, stripes: int, bevel: float = 0.0) -> None:
@@ -186,7 +189,9 @@ class MeshBuilder:
             entry = "hazard_yellow" if i % 2 == 0 else "hazard_black"
             self.box(tuple(a), tuple(b), entry, bevel=bevel, trim=entry)
 
-    def to_object(self, name: str, parent: bpy.types.Object | None = None, matrix: Matrix | None = None):
+    def to_object(
+        self, name: str, parent: bpy.types.Object | None = None, matrix: Matrix | None = None
+    ):
         materials = nullfront_export.ensure_palette_materials()
         mesh = bpy.data.meshes.new(name)
         for face in self.bm.faces:
@@ -247,7 +252,11 @@ def build_wall() -> bpy.types.Object:
         _wall_skin(mb, 0.02, 0.92, [(1.32, 2.83)], "metal_grey", side)
         # A row of bolt heads on the rail.
         for x in (-0.7, -0.35, 0.0, 0.35, 0.7):
-            mb.box(*_mirror_y((x - 0.02, 0.1, 1.23), (x + 0.02, 0.11, 1.27), side), "metal_grey", bevel=0.005)
+            mb.box(
+                *_mirror_y((x - 0.02, 0.1, 1.23), (x + 0.02, 0.11, 1.27), side),
+                "metal_grey",
+                bevel=0.005,
+            )
     return mb.to_object("ship_wall_2m")
 
 
@@ -318,10 +327,22 @@ def build_door() -> bpy.types.Object:
     leaf = MeshBuilder()
     leaf.box((-dw, -0.04, 0.02), (dw, 0.04, dh), "metal_grey", bevel=0.02)
     for side in (1, -1):
-        leaf.box(*_mirror_y((-dw + 0.08, 0.04, 0.12), (dw - 0.08, 0.055, 0.95), side), "olive_khaki", bevel=0.01)
-        leaf.box(*_mirror_y((-dw + 0.08, 0.04, 1.25), (dw - 0.08, 0.055, dh - 0.1), side), "olive_khaki", bevel=0.01)
-        leaf.hazard_band(*_mirror_y((-dw + 0.02, 0.04, 1.0), (dw - 0.02, 0.058, 1.2), side), axis=0, stripes=9)
-        leaf.box(*_mirror_y((dw - 0.2, 0.055, 0.9), (dw - 0.14, 0.09, 1.3), side), "amber", bevel=0.008)  # handle
+        leaf.box(
+            *_mirror_y((-dw + 0.08, 0.04, 0.12), (dw - 0.08, 0.055, 0.95), side),
+            "olive_khaki",
+            bevel=0.01,
+        )
+        leaf.box(
+            *_mirror_y((-dw + 0.08, 0.04, 1.25), (dw - 0.08, 0.055, dh - 0.1), side),
+            "olive_khaki",
+            bevel=0.01,
+        )
+        leaf.hazard_band(
+            *_mirror_y((-dw + 0.02, 0.04, 1.0), (dw - 0.02, 0.058, 1.2), side), axis=0, stripes=9
+        )
+        leaf.box(
+            *_mirror_y((dw - 0.2, 0.055, 0.9), (dw - 0.14, 0.09, 1.3), side), "amber", bevel=0.008
+        )  # handle
     leaf.to_object("door_leaf", parent=root)
     return root
 
@@ -332,11 +353,21 @@ def build_floor() -> bpy.types.Object:
     mb.box((-half, -half, -0.1), (half, half, -0.02), "gunmetal", bevel=0.0)
     for cx in (-0.5, 0.5):
         for cy in (-0.5, 0.5):
-            mb.box((cx - 0.47, cy - 0.47, -0.02), (cx + 0.47, cy + 0.47, 0.0), "metal_grey", bevel=0.012)
+            mb.box(
+                (cx - 0.47, cy - 0.47, -0.02),
+                (cx + 0.47, cy + 0.47, 0.0),
+                "metal_grey",
+                bevel=0.012,
+            )
             # Corner bolts.
             for bx in (-0.4, 0.4):
                 for by in (-0.4, 0.4):
-                    mb.box((cx + bx - 0.02, cy + by - 0.02, 0.0), (cx + bx + 0.02, cy + by + 0.02, 0.008), "gunmetal", bevel=0.0)
+                    mb.box(
+                        (cx + bx - 0.02, cy + by - 0.02, 0.0),
+                        (cx + bx + 0.02, cy + by + 0.02, 0.008),
+                        "gunmetal",
+                        bevel=0.0,
+                    )
     return mb.to_object("ship_floor_2m")
 
 
@@ -385,22 +416,42 @@ def build_corridor() -> bpy.types.Object:
         # Shell: vertical wall, slanted upper panel (outside the clear profile).
         x0, x1 = sorted((sx * w, sx * (w + 0.1)))
         mb.box((x0, -half, 0.0), (x1, half, z_wall), "gunmetal", bevel=0.0)
-        mid = Vector((sx * ((w + w_top) / 2 + 0.05 * math.cos(slant_angle)), 0.0, (z_wall + h) / 2 + 0.05 * math.sin(slant_angle)))
+        mid = Vector(
+            (
+                sx * ((w + w_top) / 2 + 0.05 * math.cos(slant_angle)),
+                0.0,
+                (z_wall + h) / 2 + 0.05 * math.sin(slant_angle),
+            )
+        )
         rot = Matrix.Rotation(-sx * slant_angle, 4, "Y")
-        mb.oriented_box(Matrix.Translation(mid) @ rot, (0.1, GRID_M, slant_len), "metal_grey", bevel=0.0)
+        mb.oriented_box(
+            Matrix.Translation(mid) @ rot, (0.1, GRID_M, slant_len), "metal_grey", bevel=0.0
+        )
         # Inner skin panels on the vertical wall.
         for z0, z1, entry in ((0.15, 0.95, "olive_khaki"), (1.05, 1.85, "metal_grey")):
             xa, xb = sorted((sx * w, sx * (w - 0.025)))
             mb.box((xa, -half + 0.12, z0), (xb, half - 0.12, z1), entry, bevel=0.01)
         # Pipes and an amber cable run along the upper wall.
-        for z, r, entry in ((1.62, 0.04, "gunmetal"), (1.74, 0.04, "gunmetal"), (1.52, 0.022, "amber")):
+        for z, r, entry in (
+            (1.62, 0.04, "gunmetal"),
+            (1.74, 0.04, "gunmetal"),
+            (1.52, 0.022, "amber"),
+        ):
             mb.prism((sx * (w - 0.07), 0.0, z), r, GRID_M, entry, segments=6, axis="Y")
         # Half-ribs at both ends: adjacent segments form one full rib.
         for y0, y1 in ((-half, -half + 0.08), (half - 0.08, half)):
             xa, xb = sorted((sx * w, sx * (w - 0.1)))
             mb.box((xa, y0, 0.0), (xb, y1, z_wall), "gunmetal", bevel=0.01)
-            rib_mid = Vector((sx * ((w + w_top) / 2 - 0.05 * math.cos(slant_angle)), (y0 + y1) / 2, (z_wall + h) / 2 - 0.05 * math.sin(slant_angle)))
-            mb.oriented_box(Matrix.Translation(rib_mid) @ rot, (0.1, 0.08, slant_len), "gunmetal", bevel=0.01)
+            rib_mid = Vector(
+                (
+                    sx * ((w + w_top) / 2 - 0.05 * math.cos(slant_angle)),
+                    (y0 + y1) / 2,
+                    (z_wall + h) / 2 - 0.05 * math.sin(slant_angle),
+                )
+            )
+            mb.oriented_box(
+                Matrix.Translation(rib_mid) @ rot, (0.1, 0.08, slant_len), "gunmetal", bevel=0.01
+            )
 
     # Ceiling plate, ceiling ribs and a caged amber lamp.
     mb.box((-w_top - 0.02, -half, h), (w_top + 0.02, half, h + 0.1), "metal_grey", bevel=0.0)
@@ -439,7 +490,9 @@ def build_helm_console() -> bpy.types.Object:
     tilt = math.radians(18)
     desk = Matrix.Translation((0.0, -0.02, 0.85)) @ Matrix.Rotation(tilt, 4, "X")
     mb.box((-0.92, -0.42, -0.04), (0.92, 0.38, 0.03), "metal_grey", bevel=0.025, frame=desk)
-    mb.box((-0.88, -0.4, 0.03), (0.88, -0.36, 0.05), "gunmetal", bevel=0.008, frame=desk)  # palm rest
+    mb.box(
+        (-0.88, -0.4, 0.03), (0.88, -0.36, 0.05), "gunmetal", bevel=0.008, frame=desk
+    )  # palm rest
 
     # Left: button bank and a small green readout.
     keys = ("hazard_yellow", "amber", "alert_red", "metal_grey", "hazard_yellow")
@@ -447,25 +500,49 @@ def build_helm_console() -> bpy.types.Object:
         for col, entry in enumerate(keys):
             x = -0.8 + col * 0.075
             y = -0.25 + row * 0.09
-            mb.box((x, y, 0.03), (x + 0.055, y + 0.06, 0.055), entry if row == 0 else "metal_grey", bevel=0.006, frame=desk)
+            mb.box(
+                (x, y, 0.03),
+                (x + 0.055, y + 0.06, 0.055),
+                entry if row == 0 else "metal_grey",
+                bevel=0.006,
+                frame=desk,
+            )
     mb.box((-0.82, 0.0, 0.03), (-0.42, 0.25, 0.05), "gunmetal", bevel=0.01, frame=desk)
     mb.box((-0.79, 0.03, 0.05), (-0.45, 0.22, 0.056), "screen_green", bevel=0.0, frame=desk)
 
     # Centre: throttle slots (the levers are children).
     for x in (-0.13, 0.13):
         mb.box((x - 0.06, -0.25, 0.03), (x + 0.06, 0.1, 0.06), "gunmetal", bevel=0.01, frame=desk)
-        mb.box((x - 0.015, -0.22, 0.06), (x + 0.015, 0.07, 0.062), "hazard_black", bevel=0.0, frame=desk)
+        mb.box(
+            (x - 0.015, -0.22, 0.06),
+            (x + 0.015, 0.07, 0.062),
+            "hazard_black",
+            bevel=0.0,
+            frame=desk,
+        )
 
     # Right: rotary knobs, sliders and the hazard-boxed emergency jump lever.
     for i, x in enumerate((0.32, 0.42, 0.52)):
-        mb.prism((x, 0.18, 0.06), 0.03, 0.05, "metal_grey" if i != 1 else "amber", segments=8, frame=desk)
+        mb.prism(
+            (x, 0.18, 0.06), 0.03, 0.05, "metal_grey" if i != 1 else "amber", segments=8, frame=desk
+        )
     for x in (0.3, 0.38, 0.46, 0.54):
-        mb.box((x - 0.008, -0.28, 0.03), (x + 0.008, 0.05, 0.04), "hazard_black", bevel=0.0, frame=desk)
-        mb.box((x - 0.02, -0.15 + x * 0.2, 0.04), (x + 0.02, -0.11 + x * 0.2, 0.065), "metal_grey", bevel=0.005, frame=desk)
+        mb.box(
+            (x - 0.008, -0.28, 0.03), (x + 0.008, 0.05, 0.04), "hazard_black", bevel=0.0, frame=desk
+        )
+        mb.box(
+            (x - 0.02, -0.15 + x * 0.2, 0.04),
+            (x + 0.02, -0.11 + x * 0.2, 0.065),
+            "metal_grey",
+            bevel=0.005,
+            frame=desk,
+        )
     for i in range(6):  # hazard frame around the jump lever
         x0 = 0.62 + i * 0.04
         entry = "hazard_yellow" if i % 2 == 0 else "hazard_black"
-        mb.box((x0, -0.27, 0.03), (x0 + 0.04, 0.2, 0.05), entry, bevel=0.004, trim=entry, frame=desk)
+        mb.box(
+            (x0, -0.27, 0.03), (x0 + 0.04, 0.2, 0.05), entry, bevel=0.004, trim=entry, frame=desk
+        )
     mb.box((0.67, -0.2, 0.05), (0.81, 0.12, 0.07), "gunmetal", bevel=0.008, frame=desk)
 
     # Rear tower with the main CRT (Time & Fuel Planner) and side readouts.
@@ -478,13 +555,21 @@ def build_helm_console() -> bpy.types.Object:
         x0, x1 = sorted((sx * 0.55, sx * 0.88))
         mb.box((x0, 0.3, 0.78), (x1, 0.44, 1.08), "metal_grey", bevel=0.02)
         xa, xb = sorted((sx * 0.6, sx * 0.83))
-        mb.box((xa, 0.295, 0.85), (xb, 0.3, 1.02), "teal_glow" if sx < 0 else "screen_green", bevel=0.0)
+        mb.box(
+            (xa, 0.295, 0.85), (xb, 0.3, 1.02), "teal_glow" if sx < 0 else "screen_green", bevel=0.0
+        )
     root = mb.to_object("prop_helm_console")
 
     # Moving parts: pivots sit in the desk frame at the joint.
     for name, x in (("lever_throttle_l", -0.13), ("lever_throttle_r", 0.13)):
         _lever(name, root, desk @ Matrix.Translation((x, -0.06, 0.06)), "amber")
-    _lever("lever_emergency_jump", root, desk @ Matrix.Translation((0.74, -0.04, 0.07)), "alert_red", arm_len=0.2)
+    _lever(
+        "lever_emergency_jump",
+        root,
+        desk @ Matrix.Translation((0.74, -0.04, 0.07)),
+        "alert_red",
+        arm_len=0.2,
+    )
     return root
 
 
@@ -495,7 +580,8 @@ def build_star_map_table() -> bpy.types.Object:
     for i in range(4):  # gussets
         a = i * math.pi / 2
         mb.oriented_box(
-            Matrix.Translation((math.cos(a) * 0.32, math.sin(a) * 0.32, 0.3)) @ Matrix.Rotation(a, 4, "Z"),
+            Matrix.Translation((math.cos(a) * 0.32, math.sin(a) * 0.32, 0.3))
+            @ Matrix.Rotation(a, 4, "Z"),
             (0.22, 0.05, 0.44),
             "gunmetal",
         )
@@ -504,8 +590,18 @@ def build_star_map_table() -> bpy.types.Object:
     mb.ring((0, 0, 0.82), 0.785, 0.02, 0.03, "amber_glow", segments=8)  # trim strip
     mb.prism((0, 0, 0.885), 0.66, 0.01, "hazard_black")  # dark glass display
     for i in range(-2, 3):  # faint grid
-        mb.box((i * 0.22 - 0.004, -0.55, 0.889), (i * 0.22 + 0.004, 0.55, 0.892), "teal_glow", bevel=0.0)
-        mb.box((-0.55, i * 0.22 - 0.004, 0.889), (0.55, i * 0.22 + 0.004, 0.892), "teal_glow", bevel=0.0)
+        mb.box(
+            (i * 0.22 - 0.004, -0.55, 0.889),
+            (i * 0.22 + 0.004, 0.55, 0.892),
+            "teal_glow",
+            bevel=0.0,
+        )
+        mb.box(
+            (-0.55, i * 0.22 - 0.004, 0.889),
+            (0.55, i * 0.22 + 0.004, 0.892),
+            "teal_glow",
+            bevel=0.0,
+        )
     mb.prism((0, 0, 0.9), 0.08, 0.03, "teal_glow")  # projector
     root = mb.to_object("prop_star_map_table")
 
@@ -543,10 +639,18 @@ def build_suit() -> bpy.types.Object:
         mb.box((x - 0.088, -0.092, 0.68), (x + 0.088, 0.092, 0.72), "gunmetal", bevel=0.0)  # strap
         # Arms hang slightly out from the body.
         ax = sx * 0.32
-        mb.box((ax - 0.12, -0.11, 1.32), (ax + 0.12, 0.11, 1.48), "olive_khaki", bevel=0.03)  # shoulder pad
-        mb.box((ax - 0.065, -0.07, 1.05), (ax + 0.065, 0.07, 1.34), "metal_grey", bevel=0.02)  # upper arm
-        mb.box((ax - 0.07, -0.075, 0.78), (ax + 0.07, 0.075, 1.06), "metal_grey", bevel=0.02)  # forearm
-        mb.box((ax - 0.072, -0.077, 0.92), (ax + 0.072, 0.077, 0.96), "amber", bevel=0.0)  # cuff trim
+        mb.box(
+            (ax - 0.12, -0.11, 1.32), (ax + 0.12, 0.11, 1.48), "olive_khaki", bevel=0.03
+        )  # shoulder pad
+        mb.box(
+            (ax - 0.065, -0.07, 1.05), (ax + 0.065, 0.07, 1.34), "metal_grey", bevel=0.02
+        )  # upper arm
+        mb.box(
+            (ax - 0.07, -0.075, 0.78), (ax + 0.07, 0.075, 1.06), "metal_grey", bevel=0.02
+        )  # forearm
+        mb.box(
+            (ax - 0.072, -0.077, 0.92), (ax + 0.072, 0.077, 0.96), "amber", bevel=0.0
+        )  # cuff trim
         mb.box((ax - 0.06, -0.06, 0.66), (ax + 0.06, 0.06, 0.79), "gunmetal", bevel=0.02)  # glove
     mb.box((-0.2, -0.12, 0.86), (0.2, 0.12, 1.0), "gunmetal", bevel=0.02)  # hips
     mb.box((-0.21, -0.125, 0.94), (0.21, 0.125, 0.98), "amber", bevel=0.0)  # belt
@@ -597,7 +701,9 @@ def _reference_human() -> None:
     """A 1.8 m helper box (never exported) for judging scale in Blender."""
     mesh = bpy.data.meshes.new("_reference_human")
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, 0.9)) @ Matrix.Diagonal((0.5, 0.3, 1.8, 1)))
+    bmesh.ops.create_cube(
+        bm, size=1.0, matrix=Matrix.Translation((0, 0, 0.9)) @ Matrix.Diagonal((0.5, 0.3, 1.8, 1))
+    )
     bm.to_mesh(mesh)
     bm.free()
     obj = bpy.data.objects.new("_reference_human", mesh)
@@ -640,7 +746,9 @@ def main(argv: list[str] | None = None) -> None:
     argv = argv or sys.argv
     args = argv[argv.index("--") + 1 :] if "--" in argv else argv[1:]
     parser = argparse.ArgumentParser(description="Build and export the MVP ship kit")
-    parser.add_argument("only", nargs="*", help="build only .blend files whose path contains this text")
+    parser.add_argument(
+        "only", nargs="*", help="build only .blend files whose path contains this text"
+    )
     wanted = parser.parse_args(args).only
     for relative in ASSETS:
         if not wanted or any(w in relative for w in wanted):
