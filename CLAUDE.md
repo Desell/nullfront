@@ -6,6 +6,7 @@ Before implementing any feature, scene, shader, or Blender asset, read and follo
 ## Key Architectural Rules
 - Follow Section 5 (AI-First Production Guardrails): hard-surface geometry only, no organic creature sculpting.
 - Follow Section 6 (Scope Guardrails): do not implement cut features.
+- Follow the GDD's Art Direction appendix and match the reference images in docs/art/: faceted low poly, flat-shaded, with its palette and lighting.
 - Blender files are always committed to the repo: sources in `art/blender/`, exports in `assets/models/` (see docs/BLENDER_PIPELINE.md).
 
 ## Working Workflow (saves credits; details in docs/WORKFLOW.md)
