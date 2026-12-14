@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 192 154" width="192" height="154">
+  <title>Nullfront mark</title>
+  <g id="logo">
+    <path id="mark" fill="#FFFFFF" d="M44 40 L33 34 L34 38.5ZM87 46 L64 35 L75 57 L98 67ZM51 54 L56 63.5 L69 63ZM81 33 L90 46 L146 77 L90 108 L81 121 L70 128 L59 150 L188 77 L59 4 L70 26ZM62 85 L53 93 L69 91 L76 81ZM75 97 L64 119 L87 108 L98 87ZM41 112.5 L37 117.5 L46 114 L52 109Z"/>
+    <path id="mark-shard-0" fill="#3CE3EA" opacity="0.45" d="M31 72 L49 79 L36 80.5Z"/>
+    <path id="mark-shard-1" fill="#3CE3EA" opacity="0.3" d="M4 62 L16 66 L8 67.5Z"/>
+  </g>
+</svg>

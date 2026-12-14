@@ -98,3 +98,4 @@ to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
 | This workflow | `docs/WORKFLOW.md` |
 | Blender → Godot pipeline | `docs/BLENDER_PIPELINE.md` |
 | Setup, layout, commands | `README.md` |
+| Logo, colours, clear space | `docs/BRANDING.md` |

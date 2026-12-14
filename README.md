@@ -60,12 +60,14 @@ scenes/                    .tscn scenes; main.tscn is the boot scene
 systems/                   game code (GDScript) by system: boot/, art/, ...
 assets/materials/          flat_shaded.gdshader, palette/ (palette.json + .tres)
 assets/models/<category>/  exported .glb models (from art/blender/)
+assets/branding/           logo SVGs + PNG previews (docs/BRANDING.md)
 data/                      content as Resource files (items, biomes, ...)
 art/blender/<category>/    Blender sources, always committed (LFS)
 tests/                     GUT tests
 tools/blender/             Blender export + validation scripts
 tools/godot/               headless Godot tools (palette generator)
 tools/ci/                  CI helpers
+tools/branding/            logo SVG builder + preview renderer
 addons/gut/                GUT 9.7.1 (vendored, MIT)
 addons/nullfront_pipeline/ editor plugin: palette materials on import
 docs/                      GDD, plan, status, workflow, pipeline

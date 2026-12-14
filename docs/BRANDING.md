@@ -1,0 +1,94 @@
+# Branding: the Nullfront logo
+
+The logo is Michael's draft (`assets/branding/previews/original-draft.png`),
+rebuilt as clean vector art. It was not redesigned: the shapes, positions and
+colours follow the draft.
+
+* **NULL** in cyan outline, sliced and shedding shards to the left: reality
+  being erased behind you.
+* **FRONT** in solid white with an orange accent on the **T**: the crew and
+  the ship holding the line.
+* **The mark**, a forward chevron whose tail dissolves into shards:
+  one-directional travel, always outrunning The Nothing.
+
+## Files
+
+All in `assets/branding/`. Every file is outlines only (no fonts, no strokes,
+no masks), so it renders the same in browsers, design tools and Godot.
+
+| File | Use |
+|---|---|
+| `nullfront-logo.svg` | **Master.** Full colour, flat, transparent background. Use on dark backgrounds. |
+| `nullfront-logo-glow.svg` | Same, plus an optional glow layer (`<g id="glow">`, an SVG blur filter). For key art, store pages, trailers. Delete the group to get the flat logo back. |
+| `nullfront-logo-mono-white.svg` | One colour (white) for dark backgrounds, photos and single-colour print. |
+| `nullfront-logo-mono-dark.svg` | One colour (ink `#0F1317`) for light backgrounds. |
+| `nullfront-mark.svg` | Arrow mark only, full colour: app icon, favicon, avatar, loading spinner. |
+| `nullfront-mark-glow.svg` | Mark with the optional glow layer. |
+| `nullfront-mark-mono-white.svg` / `nullfront-mark-mono-dark.svg` | Mark in one colour, for dark / light backgrounds. |
+
+`previews/` holds a PNG of each file and `compare-original-vs-vector.png`
+(draft, vector and an edge overlay in the same coordinates). It has a
+`.gdignore`, so Godot does not import it.
+
+Prefer the flat files everywhere. The glow is decoration: where a filter is
+not supported (some tools, some SVG importers) the glow layer draws unblurred,
+hidden under the logo, so the file still looks like the flat logo. For an in-game glow, use the flat SVG and add the
+glow in the engine.
+
+In the one-colour versions the orange T accent becomes an outline offset
+around the T, and the dimmed shards are drawn at full strength.
+
+## Colours
+
+Sampled from the draft. They are brand colours for flat 2D use; they sit
+close to the in-game palette (`assets/materials/palette/palette.json`) but
+are not part of it.
+
+| Name | Hex | Where | Related palette colour |
+|---|---|---|---|
+| Null cyan | `#3CE3EA` | NULL outline, streaks, NULL shards; dim arrow shards at 30 to 45 % opacity | `teal_glow` (screens, holograms), brighter |
+| Front white | `#FFFFFF` | FRONT, the arrow | none |
+| Accent orange | `#F05D19` | The T accent only | `amber` / `amber_glow` (warning, thrusters), redder |
+| Ink | `#0F1317` | Background of the draft; one-colour logo on light backgrounds | close to `hazard_black` |
+
+Rules:
+
+* **No purple in the logo.** Bruise-purple and magenta are reserved for The
+  Nothing (GDD Appendix A).
+* Orange is the accent: only on the T. Do not recolour NULL or FRONT.
+* Don't add gradients, bevels, drop shadows or textures. The art style is
+  flat and faceted.
+
+## Clear space and size
+
+Let **X** be the cap height of FRONT (the height of the F; 99 units in the
+SVGs).
+
+* **Clear space:** keep at least **0.5 X** empty on every side of the logo's
+  bounding box (the box includes the arrow, the shards and the T's tail).
+  For the mark alone, keep **0.25 of the mark's height** on every side.
+* **Minimum size:** the full logo at **320 px wide** on screen (**60 mm** in
+  print); below that the NULL outline gets thinner than a pixel. Use the mark
+  instead below that, down to **32 px** (**8 mm**).
+* Scale proportionally only. Don't stretch, rotate, re-space or rearrange the
+  arrow and the word; the arrow sits centred above the word as in the files.
+* On busy art or photos, use the one-colour white logo, or place the full
+  colour logo on an ink (`#0F1317`) panel.
+
+## Rebuilding the files
+
+The SVGs are generated from hand-placed geometry in
+`tools/branding/build_logo.py` (rectangles, rounded rectangles and polygons,
+positioned in the draft's pixel coordinates). To change the logo, edit that
+script, not the SVGs:
+
+```
+pip install shapely
+python tools/branding/build_logo.py          # writes assets/branding/*.svg
+node tools/branding/render_previews.cjs      # writes the PNG previews (needs Playwright + Chromium)
+```
+
+## Not done yet
+
+Using the logo in Godot (boot splash, main menu, window icon) is a separate,
+later task.
