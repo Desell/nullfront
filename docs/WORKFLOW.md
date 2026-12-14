@@ -29,6 +29,7 @@ Every change goes through this flow. No step is skipped, including for docs-only
 
 1. **Developer agent opens the PR.** Branch, small commits, CI green, PR body
    says what changed and how it was checked. STATUS.md updated (see below).
+   Tests meet the definition of done in `docs/QA.md` §9.
 2. **An unbiased reviewer agent reviews it.** A separate session that did not
    write the change and gets no access to the developer's reasoning or chat:
    only the PR (diff, description, CI) and the repo. When the change affects
@@ -60,7 +61,7 @@ Every change goes through this flow. No step is skipped, including for docs-only
 - [ ] Content is data (`Resource` files), not hard-coded, where it applies.
 - [ ] Blender sources committed in `art/blender/`, exports in `assets/models/`, `.blend` through LFS.
 - [ ] No secrets, credentials or large unneeded files; vendored code keeps its license.
-- [ ] Tests cover the new behaviour; no test skipped or weakened.
+- [ ] Tests meet the definition of done in `docs/QA.md` §9 (a bug fix names its regression test); no test skipped or weakened. CI's test report comment shows the bot runs passed.
 - [ ] Docs updated: README / pipeline docs if commands changed, `docs/STATUS.md` written as it reads after merge.
 - [ ] Merge conflicts with other open PRs noted, with the merge order.
 
@@ -128,3 +129,4 @@ to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
 | Setup, layout, commands | `README.md` |
 | Logo, colours, clear space | `docs/BRANDING.md` |
 | UX: interaction, input, accessibility, screen flows | `docs/UX.md` |
+| QA: test layers, bot harness, bugs, definition of done (tests) | `docs/QA.md` |
