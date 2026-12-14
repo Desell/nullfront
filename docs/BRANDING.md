@@ -99,34 +99,51 @@ logo. GDD Appendix A points here.
 
 * Ink `#0F1317` for backgrounds and panels; white `#FFFFFF` for primary text
   and key shapes.
-* Null cyan `#3CE3EA` for outlines, secondary text, selection, focus and
-  "system / scanner" information.
+* Null cyan `#3CE3EA` for outlines, secondary text, selection and
+  "system / scanner" information. Focus has its own treatment (see
+  Accessibility).
 * Accent orange `#F05D19` sparingly, for one thing at a time: the primary
   action, the selected item, a caution ("needs attention"). It plays the
-  role the orange T plays in the logo.
+  role the orange T plays in the logo. On a solid orange fill, text and
+  icons are ink, never white (white on orange is 3.3:1).
 * Critical alerts (failure, damage, low O₂) use alert red `#D63A2F`
   (`alert_red` in `palette.json`), in menus and HUD as on the in-world
-  screens. Orange is caution, red is critical.
+  screens. Orange is caution, red is critical, and colour is never the only
+  cue (see Accessibility). Red is 4.0:1 on ink, so red text is large text
+  only; normal-size critical text is white on a red bar (4.7:1) or white
+  next to a red icon.
 * No purple or magenta anywhere in UI or graphics, except to show The Nothing
   and its effects (storm warnings, erased systems, void-corrupted items).
-  Purple always means danger from the storm.
+  Purple always means danger from the storm. Use `void_magenta` `#C13CFF`
+  (4.8:1) for purple lines, outlines, icons and text; `void_purple`
+  `#4A2470` (1.6:1) only for large fills and backgrounds, never for thin
+  lines or text.
 * Diegetic CRT screens keep their green and teal monospace readouts with red
   alert bars (Appendix A); their frames, headers and icons follow this
   standard.
+* Cyan, teal and green are one colour family: never use them to tell two
+  states apart.
 
 **Shapes and type**
 
 * Angular, squared letterforms like FRONT: straight stems, flat terminals,
   large rounded outer corners only on round letters (O, U, R bowl), and
   forward-leaning angled cuts on the right ends of top bars (as on the F
-  and T).
+  and T). Use this logo-style type for titles, headers and short labels.
+* Body text, numbers and timers use a plain angular sans that matches it
+  (font still to choose), with unambiguous `0/O`, `1/l/I`, `5/S` and `8/B`,
+  tabular figures for timers and counters, sentence case for anything
+  longer than a label, and at least 18 px at 1080p (24 px for HUD text read
+  in motion).
 * Panels, buttons and frames use straight edges. Corners are square, cut
   at an angle (like the ends of the F and T bars), or use the one large
   radius of the logo's O, U and R. No small, soft rounding.
 * Solid fill (like FRONT) for active, owned and confirmed states.
-* Cyan outline (like NULL) for inactive, empty or unavailable states. A
-  locked or unavailable item is a whole, unsliced outline; only something
-  being lost is also sliced (below).
+* Cyan outline (like NULL) for inactive or empty states.
+* Unavailable or locked items use a dimmed cyan outline (`ui_cyan_dim`,
+  still at least 3:1) with dimmed text, and show the reason when selected.
+  They are whole, unsliced outlines; only something being lost is also
+  sliced (below).
 * The forward chevron from the mark is the arrow for "next", "go", "jump",
   "confirm" and heading indicators. It always points the way you travel.
 
@@ -141,20 +158,60 @@ logo. GDD Appendix A points here.
   orange or red, not slices.
 * **Shards:** small parallelograms and triangles trailing to the left,
   getting smaller and dimmer, for erasure, transitions and loading.
+* Animated motifs follow the reduced-motion option: with it on, they appear
+  in their end state without the trail or slide.
 * Use the motifs to carry meaning, not as decoration on everything: a calm
   screen has none.
+
+**Accessibility**
+
+Contrast is checked as WCAG 2.x ratios on ink `#0F1317`: at least 4.5:1 for
+normal text, and 3:1 for large text (24 px, or 19 px bold, at 1080p), icons,
+outlines and focus.
+
+* **Alert levels never rely on colour alone.** Each level has its own icon
+  shape and word, plus its own sound where there is sound: caution is an
+  orange triangle with "CAUTION", critical is a red square with cut corners
+  with "CRITICAL", and The Nothing uses a magenta sliced shape. Orange and
+  red look alike to many colour-blind players.
+* **Focus** (gamepad and keyboard) is a thicker white outline (2 px wider
+  than the normal outline) with the forward chevron as a marker on the
+  left. It differs from selection and from unavailable items in shape, not
+  only colour.
+* **Flashing and motion:** nothing flashes more than 3 times a second,
+  pulsing alerts have a reduced-flashing option, and animated motifs follow
+  the reduced-motion option.
+
+**UI colour tokens**
+
+When UI is built, these live in one Godot `Theme` resource, the single
+source for UI colours (like `palette.json` for materials). Scenes use the
+tokens, never raw hex values.
+
+| Token | Hex | On ink | Use |
+|---|---|---|---|
+| `ui_ink` | `#0F1317` | | Backgrounds, panels; text on orange fills |
+| `ui_text` | `#FFFFFF` | 18.7:1 | Text OK: primary text, solid shapes, focus |
+| `ui_cyan` | `#3CE3EA` | 11.9:1 | Text OK: secondary text, outlines, selection |
+| `ui_cyan_dim` | `#267B80` | 3.75:1 | Large text, icons and outlines only: unavailable items |
+| `ui_accent` | `#F05D19` | 5.6:1 | Text OK: primary action, caution; ink text on it |
+| `ui_critical` | `#D63A2F` | 4.0:1 | Large text, bars and icons only; white text on it |
+| `ui_void_line` | `#C13CFF` | 4.8:1 | Text OK: The Nothing's lines, icons, labels |
+| `ui_void_fill` | `#4A2470` | 1.6:1 | Fills and backgrounds only: The Nothing |
 
 **Do**
 
 * Keep layouts flat and readable: solid fills, hard edges, generous ink
   space, as in the faceted low poly style.
 * Pair one cyan outline element with one solid white element, as the logo
-  pairs NULL and FRONT.
+  pairs NULL and FRONT. For example, a panel with a cyan frame and a white
+  title, or an unchecked option (outline) next to a checked one (fill).
 * Use the flat logo files from `assets/branding/` as they are (see Files and
   Clear space above).
 * Glow is allowed only as a soft halo around emissive things (the logo on a
-  splash, the active element on a screen, an alert), built in the engine.
-  Never as a gradient fill.
+  splash, the active element on a screen, an alert icon), built in the
+  engine. Never as a gradient fill, never behind text, and never the only
+  sign of a state.
 * On 3D surfaces (hatches, machinery) keep Appendix A's yellow-black hazard
   bands; signage and decals placed on them use this standard's type,
   symbols and colours.
