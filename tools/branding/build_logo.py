@@ -17,7 +17,7 @@ Outputs (written to assets/branding/):
   nullfront-mark-mono-white.svg   arrow mark, one colour, dark backgrounds
   nullfront-mark-mono-dark.svg    arrow mark, one colour, light backgrounds
 and preview sources to tools/branding/build/ (gitignored), which
-render_previews.mjs turns into PNGs.
+render_previews.cjs turns into PNGs.
 
 Run:  pip install shapely  &&  python tools/branding/build_logo.py
 """

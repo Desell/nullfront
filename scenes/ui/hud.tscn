@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/ui/hud.gd" id="1_hud"]
+
+[sub_resource type="SystemFont" id="Font_mono"]
+font_names = PackedStringArray("Monospace", "DejaVu Sans Mono", "Consolas")
+
+[sub_resource type="StyleBoxFlat" id="Style_bar_bg"]
+bg_color = Color(0.06, 0.08, 0.09, 0.7)
+
+[sub_resource type="StyleBoxFlat" id="Style_bar_fill"]
+bg_color = Color(0.91, 0.54, 0.11, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.04, 0.06, 0.07, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.23, 0.82, 0.44, 1)
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Dot" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -16.0
+offset_right = 10.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.91, 0.93, 0.95, 1)
+theme_override_font_sizes/font_size = 22
+text = "·"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Prompt" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 40.0
+offset_right = 400.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0.23, 0.82, 0.44, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = SubResource("Font_mono")
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Hold" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = 78.0
+offset_right = 90.0
+offset_bottom = 86.0
+theme_override_styles/background = SubResource("Style_bar_bg")
+theme_override_styles/fill = SubResource("Style_bar_fill")
+max_value = 1.0
+show_percentage = false
+
+[node name="Debug" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 620.0
+offset_bottom = 160.0
+theme_override_colors/font_color = Color(0.23, 0.82, 0.44, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = SubResource("Font_mono")
+theme_override_font_sizes/font_size = 16
+
+[node name="Pause" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -110.0
+offset_right = 200.0
+offset_bottom = 110.0
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="Box" type="VBoxContainer" parent="Pause"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Pause/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.23, 0.82, 0.44, 1)
+theme_override_fonts/font = SubResource("Font_mono")
+theme_override_font_sizes/font_size = 24
+text = "// PAUSED (ship keeps running)"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Pause/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = SubResource("Font_mono")
+text = "RESUME"
+
+[node name="Quit" type="Button" parent="Pause/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = SubResource("Font_mono")
+text = "QUIT TO DESKTOP"

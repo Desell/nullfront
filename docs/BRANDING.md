@@ -22,18 +22,24 @@ no masks), so it renders the same in browsers, design tools and Godot.
 | `nullfront-logo-glow.svg` | Same, plus an optional glow layer (`<g id="glow">`, an SVG blur filter). For key art, store pages, trailers. Delete the group to get the flat logo back. |
 | `nullfront-logo-mono-white.svg` | One colour (white) for dark backgrounds, photos and single-colour print. |
 | `nullfront-logo-mono-dark.svg` | One colour (ink `#0F1317`) for light backgrounds. |
-| `nullfront-mark.svg` | Arrow mark only, full colour: app icon, favicon, avatar, loading spinner. |
+| `nullfront-mark.svg` | Arrow mark only, full colour, for dark backgrounds: app icon, favicon, avatar, loading spinner (see Clear space and size). |
 | `nullfront-mark-glow.svg` | Mark with the optional glow layer. |
 | `nullfront-mark-mono-white.svg` / `nullfront-mark-mono-dark.svg` | Mark in one colour, for dark / light backgrounds. |
 
 `previews/` holds a PNG of each file and `compare-original-vs-vector.png`
-(draft, vector and an edge overlay in the same coordinates). It has a
-`.gdignore`, so Godot does not import it.
+(draft, vector and an edge overlay in the same coordinates).
 
-Prefer the flat files everywhere. The glow is decoration: where a filter is
-not supported (some tools, some SVG importers) the glow layer draws unblurred,
-hidden under the logo, so the file still looks like the flat logo. For an in-game glow, use the flat SVG and add the
-glow in the engine.
+`assets/branding/` has a `.gdignore` for now, so Godot does not import these
+files. The task that first uses the logo in-game removes it (or moves the
+file it needs) and commits the matching `.import` files.
+
+Prefer the flat files everywhere. The glow is decoration and needs SVG filter
+support. Where a filter is not supported the glow layer draws unblurred under
+the logo: the shapes line up, but the translucent shards and streaks look
+brighter. Deleting the glow group gives the flat artwork, on a canvas padded
+for the glow (1012 x 361 instead of 964 x 313); use the flat file instead
+when the size matters. For an in-game glow, use the flat SVG and add the glow
+in the engine.
 
 In the one-colour versions the orange T accent becomes an outline offset
 around the T, and the dimmed shards are drawn at full strength.
@@ -49,6 +55,7 @@ are not part of it.
 | Null cyan | `#3CE3EA` | NULL outline, streaks, NULL shards; dim arrow shards at 30 to 45 % opacity | `teal_glow` (screens, holograms), brighter |
 | Front white | `#FFFFFF` | FRONT, the arrow | none |
 | Accent orange | `#F05D19` | The T accent only | `amber` / `amber_glow` (warning, thrusters), redder |
+| Glow | `#7FE9F0` | Only in the `-glow` files: the blurred halo behind the white shapes (cyan and orange shapes glow in their own colour) | none |
 | Ink | `#0F1317` | Background of the draft; one-colour logo on light backgrounds | close to `hazard_black` |
 
 Rules:
@@ -68,8 +75,14 @@ SVGs).
   bounding box (the box includes the arrow, the shards and the T's tail).
   For the mark alone, keep **0.25 of the mark's height** on every side.
 * **Minimum size:** the full logo at **320 px wide** on screen (**60 mm** in
-  print); below that the NULL outline gets thinner than a pixel. Use the mark
-  instead below that, down to **32 px** (**8 mm**).
+  print). There the NULL outline is about 1.3 px; it drops below 1 px near
+  240 px, and the slices and shards stop reading. Below 320 px use the mark,
+  down to **32 px** wide (**8 mm**). At that size the two dim shards are lost;
+  that is acceptable.
+* **The mark is not square** (192 x 154). For square uses (app icon, avatar,
+  favicon) centre it on a square ink (`#0F1317`) tile with the clear space
+  above. The full-colour mark is white, so on light backgrounds use
+  `nullfront-mark-mono-dark.svg` or the ink tile.
 * Scale proportionally only. Don't stretch, rotate, re-space or rearrange the
   arrow and the word; the arrow sits centred above the word as in the files.
 * On busy art or photos, use the one-colour white logo, or place the full
