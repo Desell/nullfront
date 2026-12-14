@@ -34,7 +34,9 @@ Every change goes through this flow. No step is skipped, including for docs-only
    only the PR (diff, description, CI) and the repo. When the change affects
    behaviour, the reviewer runs it: the tests, and the game itself (open the
    scene, play the feature, take a screenshot) to check it works as intended,
-   not only that it compiles.
+   not only that it compiles. Which review lenses a PR needs, and
+   whether they run as one or several reviewer sessions, comes from the routing
+   matrix in `docs/PROCESS.md` §2.
 3. **The reviewer leaves findings as PR comments.** Inline comments on the
    lines they concern, or one review comment with numbered findings, each with
    a severity (high / medium / low) and the evidence (what was run, what was
@@ -97,6 +99,7 @@ to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
 | Milestones and build order | `docs/PLAN.md` |
 | Where we are now | `docs/STATUS.md` |
 | This workflow | `docs/WORKFLOW.md` |
+| Roles, review routing, board, Ready/Done | `docs/PROCESS.md` |
 | Blender → Godot pipeline | `docs/BLENDER_PIPELINE.md` |
 | Performance budgets, profiling | `docs/PERFORMANCE.md` |
 | Setup, layout, commands | `README.md` |
