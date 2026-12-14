@@ -1,0 +1,209 @@
+"""Tests for tools/ci/check_repo.py: each rule passes clean input and fails a
+broken example. Run: python3 -m unittest discover -s tools/ci/tests"""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import check_repo  # noqa: E402
+
+ARCH = {
+    "modules": {
+        "art": {"layer": "foundation", "may_use": []},
+        "interaction": {"layer": "framework", "may_use": ["art"]},
+        "ship": {"layer": "domain", "may_use": ["art", "interaction"]},
+        "boot": {"layer": "composition", "may_use": ["*"]},
+    },
+    "forbidden_from_game_code": ["res://tests/", "res://tools/", "res://addons/gut/"],
+}
+
+
+def repo(files: dict[str, str], eol: dict | None = None) -> check_repo.Repo:
+    return check_repo.Repo(files=list(files), read=lambda p: files[p], eol_info=eol or {})
+
+
+def script(path: str, body: str = "extends Node\n") -> dict[str, str]:
+    return {path: body, path + ".uid": "uid://x\n"}
+
+
+class NamesTest(unittest.TestCase):
+    def test_clean(self):
+        files = script("systems/ship/power_grid.gd", "class_name PowerGrid\nextends Node\n")
+        files |= script("tests/unit/test_grid.gd", "extends GutTest\n")
+        files |= script("tests/unit/fake_player.gd", "extends Node3D\n")
+        self.assertEqual(check_repo.check_names(repo(files)), [])
+
+    def test_bad_file_and_folder_names(self):
+        files = script("systems/Ship/PowerGrid.gd")
+        problems = check_repo.check_names(repo(files))
+        self.assertTrue(any("file name must be snake_case" in p for p in problems))
+        self.assertTrue(any("systems/Ship/: folder" in p for p in problems))
+
+    def test_class_name_must_match_file(self):
+        files = script("systems/ship/power_grid.gd", "class_name Grid\nextends Node\n")
+        self.assertIn("must match the file name", check_repo.check_names(repo(files))[0])
+
+    def test_test_scripts_are_named_test(self):
+        files = script("tests/unit/grid_checks.gd", "extends GutTest\n")
+        self.assertIn("test_*.gd", check_repo.check_names(repo(files))[0])
+
+    def test_scene_node_names(self):
+        ok = '[node name="Ship" type="Node3D"]\n[node name="Breaker_lights_galley" parent="."]\n'
+        bad = '[node name="string_lights" type="Node3D"]\n'
+        self.assertEqual(check_repo.check_names(repo({"scenes/ship/a.tscn": ok})), [])
+        self.assertEqual(len(check_repo.check_names(repo({"scenes/ship/b.tscn": bad}))), 1)
+
+    def test_vendored_is_skipped(self):
+        self.assertEqual(check_repo.check_names(repo({"addons/gut/GutScene.gd": ""})), [])
+
+
+class PlacementTest(unittest.TestCase):
+    def test_clean(self):
+        files = {
+            "assets/models/props/prop_valve.glb": "",
+            "art/blender/props/prop_kit.blend": "",
+            "scenes/props/valve.tscn": "",
+            "tools/ci/check_repo.py": "",
+        }
+        self.assertEqual(check_repo.check_placement(repo(files)), [])
+
+    def test_wrong_folder(self):
+        problems = check_repo.check_placement(repo({"data/ship/valve.gd": ""}))
+        self.assertIn("belong under", problems[0])
+
+    def test_model_prefix_and_category(self):
+        files = {
+            "assets/models/props/valve.glb": "",
+            "assets/models/vehicles/rover.glb": "",
+            "assets/models/valve.glb": "",
+        }
+        problems = check_repo.check_placement(repo(files))
+        self.assertEqual(len(problems), 3, problems)
+
+
+class SidecarTest(unittest.TestCase):
+    def test_missing_uid_and_import(self):
+        files = {"systems/ship/a.gd": "", "assets/models/props/prop_a.glb": ""}
+        problems = check_repo.check_sidecars(repo(files))
+        self.assertEqual(len(problems), 2, problems)
+
+    def test_orphans(self):
+        files = {"systems/ship/gone.gd.uid": "", "assets/x.png.import": ""}
+        self.assertEqual(len(check_repo.check_sidecars(repo(files))), 2)
+
+    def test_gdignore_folders_are_skipped(self):
+        files = {"docs/.gdignore": "", "docs/art/01-bridge.png": ""}
+        self.assertEqual(check_repo.check_sidecars(repo(files)), [])
+
+
+class GitAttributesTest(unittest.TestCase):
+    def test_rules(self):
+        eol = {
+            "a.gd": ("i/lf", "attr/text eol=lf"),
+            "b.png": ("i/-text", "attr/-text"),
+            "c.weird": ("i/lf", "attr/text=auto eol=lf"),
+            "d.gd": ("i/crlf", "attr/text eol=lf"),
+            "e.gd": ("i/-text", "attr/text eol=lf"),
+        }
+        problems = check_repo.check_git_attributes(repo({}, eol))
+        self.assertEqual([p.split(":")[0] for p in problems], ["c.weird", "d.gd", "e.gd"])
+
+
+class TextHygieneTest(unittest.TestCase):
+    def test_rules(self):
+        files = {
+            "systems/a.gd": "extends Node\n",
+            "systems/b.gd": "extends Node",
+            "systems/c.gd": "func f() -> void:\n    pass\n",
+            "tools/d.py": "x = 1  \n",
+            "tools/e.py": "if x:\n\ty = 1\n",
+            "docs/f.md": "line break  \n",
+            "assets/g.tres": "no newline is fine for Godot files",
+        }
+        problems = check_repo.check_text_hygiene(repo(files))
+        self.assertEqual(
+            [p.split(":")[0] for p in problems],
+            ["systems/b.gd", "systems/c.gd", "tools/d.py", "tools/e.py"],
+        )
+
+
+class ArchitectureTest(unittest.TestCase):
+    def files(self, ship_body: str) -> dict[str, str]:
+        files = script("systems/art/palette.gd", "class_name Palette\nextends RefCounted\n")
+        files |= script("systems/interaction/lever.gd", "class_name Lever\nextends Node\n")
+        files |= script("systems/boot/main.gd", "extends Node\nvar s: Ship\nvar l: Lever\n")
+        files |= script("systems/ship/ship.gd", "class_name Ship\nextends Node\n" + ship_body)
+        return files
+
+    def test_allowed(self):
+        files = self.files("var p := Palette\nvar l: Lever\n# Main in a comment is fine\n")
+        self.assertEqual(check_repo.check_architecture(repo(files), ARCH), [])
+
+    def test_lower_layer_may_not_use_higher(self):
+        files = self.files("")
+        files["systems/interaction/lever.gd"] += "var ship: Ship\n"
+        problems = check_repo.check_architecture(repo(files), ARCH)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("'interaction' may not use 'ship'", problems[0])
+
+    def test_res_paths_count_as_use(self):
+        files = self.files("")
+        files["systems/art/palette.gd"] += 'const X := preload("res://systems/ship/ship.gd")\n'
+        self.assertEqual(len(check_repo.check_architecture(repo(files), ARCH)), 1)
+
+    def test_unknown_module(self):
+        files = self.files("") | script("systems/combat/gun.gd")
+        problems = check_repo.check_architecture(repo(files), ARCH)
+        self.assertIn("not in tools/ci/architecture.json", problems[0])
+
+    def test_game_code_must_not_use_tools_or_tests(self):
+        files = self.files('const B := preload("res://tools/godot/perf/budget_checker.gd")\n')
+        files["scenes/main.tscn"] = '[ext_resource path="res://tests/unit/fake_player.gd"]\n'
+        problems = check_repo.check_architecture(repo(files), ARCH)
+        self.assertEqual(len(problems), 2, problems)
+
+    def test_nothing_may_depend_on_composition(self):
+        arch = {**ARCH, "modules": {**ARCH["modules"]}}
+        arch["modules"]["ship"] = {"layer": "domain", "may_use": ["boot"]}
+        problems = check_repo.check_architecture(repo(self.files("")), arch)
+        self.assertTrue(any("composition" in p for p in problems))
+
+    def test_real_architecture_file_is_consistent(self):
+        arch = check_repo.load_architecture()
+        problems = check_repo.check_architecture(repo({}), arch)
+        self.assertEqual(problems, [])
+
+
+class CodePatternTest(unittest.TestCase):
+    def check(self, body: str) -> list[str]:
+        return check_repo.check_code_patterns(repo({"systems/ship/a.gd": body}))
+
+    def test_clean(self):
+        body = (
+            "func f() -> void:\n"
+            "\tif not multiplayer.is_server():\n"
+            '\t\tpush_error("server only")\n'
+            "\t\treturn\n"
+            '\tvar t := "[%s] Use" % key\n'
+            '\t## "[E] Flip" in a doc comment is fine\n'
+            "\tvar n := get_parent()\n"
+        )
+        self.assertEqual(self.check(body), [])
+
+    def test_authority_assert(self):
+        self.assertEqual(len(self.check("\tassert(multiplayer.is_server())\n")), 1)
+
+    def test_hard_coded_key(self):
+        self.assertEqual(len(self.check('\tlabel.text = "[E] Open"\n')), 1)
+
+    def test_reaching_up(self):
+        self.assertEqual(len(self.check('\tvar s = get_node("../Ship")\n')), 1)
+        self.assertEqual(len(self.check("\tvar s = $../Ship\n")), 1)
+        self.assertEqual(len(self.check("\tvar s = get_parent().get_parent()\n")), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
