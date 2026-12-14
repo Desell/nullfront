@@ -65,6 +65,9 @@ jobs:
         run: tools/ci/check_lfs_pointers.sh
       - name: No large files outside LFS
         run: tools/ci/check_large_files.sh
+      # The CI report tools fail on bad input, not only pass on good (docs/QA.md §9).
+      - name: CI tool tests
+        run: python3 -m unittest discover -s tools/ci/tests -v
 
   blender:
     name: Blender export pipeline
