@@ -24,6 +24,7 @@ Plan: `docs/PLAN.md`.
 * GDD design directions: Combat leaning (slower FPS) and Nothing proximity steering; PLAN updated (PR #4).
 * Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #8).
 * Logo made the graphic design standard: rules in `docs/BRANDING.md`, GDD Appendix A, CLAUDE.md (PR #9).
+* UX design guide: interaction principles, controls and rebinding, accessibility (measured contrast and colour-blind checks), screen flows and wireframes, open UX questions, in `docs/UX.md`; UX review checklist in `docs/WORKFLOW.md` (PR #10).
 
 ## Next
 
@@ -95,4 +96,5 @@ From `docs/PLAN.md` §6 (still open unless noted):
 | 2026-12-14 | Logo: Michael's draft kept as is and rebuilt as hand-placed SVG outlines (no font); flat files are the master, glow is optional | Michael (draft), Claude (vector) |
 | 2026-12-14 | The logo is the standard for all 2D graphic design (menus, HUD, UI, splash, signage): its palette, shapes and motifs | Michael |
 | 2026-12-14 | Under the logo standard, in-world CRT readouts keep green/teal text with red alert bars (only frames, headers and icons follow the logo); caution orange, critical red | Claude, open for review |
+| 2026-12-14 | UX: diegetic first (world → focus prompt → corner HUD → menus), consoles used in a camera "console focus", one verb per action, every screen fully playable with keyboard/mouse or gamepad, never colour alone (caution orange and critical red also differ by icon and sound), no `void_purple` text | Claude (UX.md), open for review |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |
