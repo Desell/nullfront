@@ -29,16 +29,16 @@ Plan: `docs/PLAN.md`.
 
 ## Next
 
-1. **M2:** helm controls → orbital moves, holo star map, system countdown,
+1. **M2 (#14):** helm controls → orbital moves, holo star map, system countdown,
    Time & Fuel Planner screen, scans, emergency jump lever. The drive lever
    and `ExteriorView` (ship pose + speed) are the hooks to build on.
-2. **Confirm the proposed PC min-spec** (GTX 1660 class, 1080p 60 fps) in
+2. **Confirm the proposed PC min-spec (#28)** (GTX 1660 class, 1080p 60 fps) in
    `docs/PERFORMANCE.md` §1, ideally by profiling on a real min-spec machine.
    Still open: Steam Deck, and whether any console tier (§8) is wanted. The
    exterior is a second full-resolution 3D render updated every frame; measure
    it on min-spec and add a resolution scale if needed.
-3. **Stress tests ST1 (2 km² Landing Zone), ST2 (4-player network) and ST3
-   (The Nothing in the space view)** from `docs/PLAN.md`: M1 is merged, so all
+3. **Stress tests ST1 (2 km² Landing Zone, #24), ST2 (4-player network, #25) and ST3
+   (The Nothing in the space view, #26)** from `docs/PLAN.md`: M1 is merged, so all
    three can start now.
 4. Player movement is owned by its peer and interactables by the server; M7
    adds replication (player transforms, `Interactable.state` on join) and
