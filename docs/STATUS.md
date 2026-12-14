@@ -14,7 +14,7 @@ Plan: `docs/PLAN.md`.
 * GDD and CLAUDE.md (initial commit).
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
-* Performance budgets and checks: `docs/PERFORMANCE.md`, `tools/perf/budgets.json`, budget check on Blender export and in CI, scene profiler (`tools/godot/profile_scene.gd`) gated in CI on render counters, reviewer profiling step, stress tests ST1/ST2 in PLAN (PR #7).
+* Performance budgets and checks: `docs/PERFORMANCE.md`, `tools/perf/budgets.json`, budget check on Blender export and in CI, scene profiler (`tools/godot/profile_scene.gd`) gated in CI on render counters, reviewer profiling step, stress tests ST1–ST3 in PLAN (PR #7).
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
 
 ## Next
@@ -25,8 +25,9 @@ Plan: `docs/PLAN.md`.
 2. **Confirm the proposed PC min-spec** (GTX 1660 class, 1080p 60 fps) in
    `docs/PERFORMANCE.md` §1, ideally by profiling on a real min-spec machine.
    Still open: Steam Deck, and whether any console tier (§8) is wanted.
-3. **Stress tests ST1 (2 km² Landing Zone) and ST2 (4-player network)** from
-   `docs/PLAN.md`: ST1 can start now in parallel with M1; ST2 right after M1.
+3. **Stress tests ST1 (2 km² Landing Zone), ST2 (4-player network) and ST3
+   (The Nothing in the space view)** from `docs/PLAN.md`: ST1 can start now in
+   parallel with M1; ST2 and ST3 right after M1.
 4. The M0 test bay is temporary: replace `scenes/main.tscn` with the ship in M1.
    `pause` is unbound in code; `debug_quit` (F10) quits the test bay.
 

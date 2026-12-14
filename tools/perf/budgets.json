@@ -23,7 +23,7 @@
       "lights": 48,
       "shadow_lights": 6,
       "directional_shadow_lights": 1,
-      "rigid_bodies": 64,
+      "rigid_bodies": 200,
       "physics_bodies": 1500,
       "trimesh_faces": 200000,
       "particles": 20000
@@ -34,6 +34,15 @@
       "lights": 40,
       "shadow_lights": 6,
       "rigid_bodies": 48
+    },
+    "res://scenes/exterior/": {
+      "triangles": 750000,
+      "draw_calls": 2000,
+      "materials": 32,
+      "lights": 16,
+      "shadow_lights": 2,
+      "rigid_bodies": 32,
+      "particles": 30000
     },
     "res://scenes/props/": {
       "triangles": 20000,

@@ -35,11 +35,11 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 * **Note — main ship + drop ship (proposed, pending GDD update in #1):** Keep the docking/launch point for a drop ship in mind when laying out the Airlock/Cargo bay greybox. Not built in M1.
 
 ### Early stress tests (performance, see `docs/PERFORMANCE.md`)
-Two throwaway test scenes that prove the riskiest scale early, before content is built on top of it. Both use placeholder faceted geometry and are profiled with `tools/godot/profile_scene.gd`; their numbers become the settings M3 and M7 build on. If either misses its budget, the fix (smaller chunks, fewer bodies, lower tick rate) is decided then, not after the content exists.
+Three throwaway test scenes that prove the riskiest scale early, before content is built on top of it. Both use placeholder faceted geometry and are profiled with `tools/godot/profile_scene.gd`; their numbers become the settings M3, M7 and M9 build on. If either misses its budget, the fix (smaller chunks, fewer bodies, lower tick rate) is decided then, not after the content exists.
 
 #### ST1 — Landing Zone Scale Stress Test
 * **Scope:** Can a 2 km² faceted Landing Zone hold the frame budget on minimum spec?
-* **Deliverables:** Test scene `scenes/stress/landing_zone_stress.tscn` (in `profile_scenes`): a 2 km² zone of placeholder faceted terrain chunks generated from a seed and streamed around a scripted fly-through/walk path; MultiMesh rocks and crystals at a plausible density; 150 active physics bodies; one shadowed directional light plus 4 shadowed lamps (ship floodlights); a placeholder late-window storm sky and particle debris. Profiler reports from CI and from a real GPU.
+* **Deliverables:** Test scene `scenes/stress/landing_zone_stress.tscn` (in `profile_scenes`): a 2 km² zone of placeholder faceted terrain chunks generated from a seed and streamed around a scripted fly-through/walk path; MultiMesh rocks and crystals at a plausible density; 150 active physics bodies spawned at run time (the scene budget counts saved bodies; the profiler counts active ones); one shadowed directional light plus 4 shadowed lamps (ship floodlights); a placeholder late-window storm sky and particle debris. Profiler reports from CI and from a real GPU.
 * **Depends on:** M0. Can run in parallel with M1/M2.
 * **Done when:** Within every per-frame budget in `docs/PERFORMANCE.md` §5 at the worst point of the path, p95 ≤ 16.7 ms and p99 ≤ 25 ms on the minimum-spec PC (or the closest machine available, noted in the report), no streaming hitch above 25 ms, and chunk size, load radius and LOD distances recorded in PERFORMANCE.md for M3.
 
@@ -48,6 +48,12 @@ Two throwaway test scenes that prove the riskiest scale early, before content is
 * **Deliverables:** Test scene/script that starts one host and 3 headless bot clients (ENet, Godot high-level multiplayer) in the M1 greybox; bots walk, flip breakers, pull levers and carry a physics object around; simulated 150 ms round trip and 2% packet loss; per-peer kbps from the profiler and a desync check (positions, interactable states and the carried object agree on all peers).
 * **Depends on:** M1 (server-authoritative interactables). Before M7.
 * **Done when:** 10 minutes with 4 peers stays within the network budgets in `docs/PERFORMANCE.md` §5 (host ≤ 384 kbps up, each client ≤ 64 kbps up / 128 kbps down) with no desync, and the host's frame time stays within budget. Uses ENet; if Steam networking is chosen (Open Question 4), re-run it.
+
+#### ST3 — The Nothing at Full Size (Space View)
+* **Scope:** Can the space view hold the frame budget when The Nothing fills it?
+* **Deliverables:** Test scene `scenes/stress/nothing_space_stress.tscn` (in `profile_scenes`): the bridge viewports looking out at a placeholder faceted storm front at full size, with layered transparent cloud meshes, silent lightning flashes, MultiMesh asteroid belts and debris; the camera (or the ship) moves along a scripted path toward and away from it. Profiler reports from CI and from a real GPU.
+* **Depends on:** M0, and the interior/exterior split from M1. Before M9.
+* **Done when:** Within every per-frame budget in `docs/PERFORMANCE.md` §5 and the `scenes/exterior/` scene budget (§4) at the worst point of the path, The Nothing's GPU cost ≤ 2.5 ms on the minimum-spec PC (or the closest machine, noted), and the overdraw and particle limits for M9 recorded in PERFORMANCE.md.
 
 ### M2 — Bridge: Flight, Star Map & Time/Fuel Planner
 * **Scope:** Orbital phase (GDD Phase 1 & 3) with chunked time costs.
@@ -169,10 +175,10 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 | Decoupled interior/exterior + physics on a moving ship | Jitter, desync, motion sickness | Prove in M1 before building rooms in detail |
 | 1.5–2 km² procedural zones on min-spec | Frame rate, load times | Budgets and proposed min-spec in `docs/PERFORMANCE.md`; ST1 stress test before M3; chunk streaming and LOD in M3 |
 | Solo on a 4-room ship | Too much running between rooms | Streamlined solo bridge controls; test solo at every milestone |
-| The Nothing VFX cost | Frame drops at the most important moment | Low poly mesh-based clouds over volumetrics; budget in M9 |
+| The Nothing VFX cost | Frame drops at the most important moment | Low poly mesh-based clouds over volumetrics; `scenes/exterior/` budget and ST3 stress test before M9 |
 | Time-budget balance | Too generous = no tension; too tight = frustrating | Tunable data; debug time-skip; playtest from M2 |
 | AI-assisted asset consistency | Mismatched style | Shared palette materials, kit scripts and Appendix A as checklist in review |
-| Having to scale the game down late for performance | Cut content or looks late | Budgets in CI on every PR and profiling in review from M0 (`docs/PERFORMANCE.md`); ST1/ST2 early |
+| Having to scale the game down late for performance | Cut content or looks late | Budgets in CI on every PR and profiling in review from M0 (`docs/PERFORMANCE.md`); ST1–ST3 early |
 | Scope (12 milestones, many systems) | Slip | Vertical slice first; anything not in the slice can be deferred |
 
 ---

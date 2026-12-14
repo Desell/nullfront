@@ -52,7 +52,7 @@ Checked on export by `tools/blender/nullfront_export.py` (refuses to export) and
 
 | Prefix | Triangles | Surfaces | Materials | Why |
 |---|---|---|---|---|
-| `ship_` modular kit | 6,000 | 12 | 8 | Repeated hundreds of times in the ship: kept tight. |
+| `ship_` modular kit | 6,000 | 12 | 8 | Repeated hundreds of times, but identical pieces are instanced, so surfaces matter more than triangles: the scene budget (§4) is what limits how many fit. |
 | `prop_` | 6,000 | 24 | 12 | Mostly one-off hero props (helm console) with moving child parts. |
 | `crew_` | 8,000 | 12 | 8 | Up to 4 on screen, plus displays. |
 | `equip_` | 3,000 | 8 | 6 | Held in first person, close to camera. |
@@ -75,11 +75,12 @@ The MVP kit in PR #5 fits: its largest are `prop_helm_console` (2,060 triangles,
 
 | Scene | Triangles | Draw calls (est.) | Lights (shadowed) | Directional shadow | Rigid bodies | Physics bodies | Trimesh faces | Particles |
 |---|---|---|---|---|---|---|---|---|
-| default | 1,000,000 | 3,000 | 48 (6) | 1 | 64 | 1,500 | 200,000 | 20,000 |
+| default | 1,000,000 | 3,000 | 48 (6) | 1 | 200 | 1,500 | 200,000 | 20,000 |
 | `scenes/ship/` (whole 4-room ship) | 750,000 | 2,500 | 40 (6) | 1 | 48 | 1,500 | 200,000 | 20,000 |
+| `scenes/exterior/` (space view, The Nothing) | 750,000 | 2,000 | 16 (2) | 1 | 32 | 1,500 | 200,000 | 30,000 |
 | `scenes/props/` (one interactable) | 20,000 | 40 | 4 (1) | 1 | 4 | 16 | 200,000 | 20,000 |
 
-Unique materials ≤ 48 and mesh instances ≤ 2,000 per scene. The `scenes/ship/` and `scenes/props/` rows apply as soon as M1 creates those folders. Landing Zones are procedural, so their static scene is small; they are held to the per-frame budgets (§5) by the profiler and the ST1 stress test (PLAN).
+Unique materials ≤ 48 (32 in `scenes/exterior/`) and mesh instances ≤ 2,000 per scene. The two draw-call numbers measure different things: this static estimate counts every mesh surface once, while the rendered count (§5) adds depth and shadow passes and merges instances of a shared mesh. Trust the rendered count (§5) for what a frame costs; the static one is an early guard against heavy content that needs no renderer. The `scenes/ship/`, `scenes/exterior/` and `scenes/props/` rows apply as soon as M1 creates those folders. Landing Zones are procedural, so their static scene is small; they are held to the per-frame budgets (§5) by the profiler and the ST1 stress test (PLAN).
 
 ## 5. Per-frame budgets (what one frame draws)
 
@@ -102,9 +103,16 @@ Measured by `tools/godot/profile_scene.gd` while rendering. By default it turns 
 * Small props (under ~0.5 m) and particles don't cast shadows. Positional shadow atlas 4096 on Low.
 
 ### Physics (Jolt)
-* At most 150 active bodies at once, 64 rigid bodies loaded per scene. Sleeping bodies are free; keep loot and cargo sleeping when strapped down.
+* At most **200 rigid bodies saved in a scene** (48 in the ship, 32 in the space view) and at most **150 active (awake) bodies at once**, counting bodies spawned at run time. Sleeping bodies are nearly free; keep loot and cargo sleeping when strapped down.
 * Ship and props collide with boxes and convex shapes; trimesh (concave) collision only for static terrain, ≤ 200,000 faces per scene.
-* *Proposal, to decide when The Nothing is built (M9):* storm debris lifted by updrafts (GDD §4) is visual (particles or shader motion), not physics bodies, unless a piece must be touchable. Hundreds of physics bodies would not fit the budget above.
+* *Proposal, to decide when The Nothing is built (M9):* storm debris lifted by updrafts (GDD §4) is visual (particles or shader motion), not physics bodies, unless a piece must be touchable. Hundreds of physics bodies would not fit the 150-active budget above.
+
+### Space view and The Nothing (exterior)
+The space outside the viewports and the bridge view while flying is where the storm, colliding asteroid belts and debris (GDD §4, "In Orbit") fill the screen, so it is likely the costliest view in the game. It gets its own scene budget (`scenes/exterior/`, §4) and must hold the same per-frame budgets (§5) with The Nothing at full size:
+* The storm and debris are faceted meshes and particles, not volumetrics (PLAN risk table); The Nothing gets 2.5 ms of GPU (§2).
+* Transparent overdraw: at most ~4 full-screen layers of transparent storm cloud at any pixel; particles ≤ 30,000 alive in the scene.
+* Asteroids and debris use MultiMesh with visibility ranges; collisions between them are visual unless the ship can hit them.
+* Proven by the ST3 stress test (PLAN) before M9 builds the real effect.
 
 ### Landing Zones (1.5–2 km²)
 * Built from streamed chunks generated from a seed; only nearby chunks are loaded, distant ones use visibility ranges and LODs (Godot's automatic mesh LOD plus HLOD chunks).
