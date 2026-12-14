@@ -141,13 +141,17 @@ python tools/blender/render_mvp_previews.py       # PNGs in docs/previews/mvp_ki
 Kit metrics, so pieces snap together:
 
 * **2 m grid.** Walls are 2 m wide and 3 m tall, centred on a grid line
-  (0.2 m thick; door and window frames stand up to 0.15 m proud). Floor tiles
+  (0.2 m thick, faces at ±0.1 m; door and window frames reach ±0.12 m from
+  the centre line and the door lamp ±0.15 m, so they stand 0.02–0.05 m proud). Floor tiles
   are 2 × 2 m with the walking surface at height 0 and 0.1 m of depth below.
 * **Openings.** Doorways 1.2 × 2.2 m; viewports 1.4 × 1.2 m, sill at 1.0 m,
   left open so the exterior scene shows through.
 * **Corridors** run along their length axis (Blender Y, Godot Z), 2 m per
-  segment, 1.8 m clear width and 2.6 m clear height, chamfered profile. Their
-  end ribs are half ribs, so two segments form one full rib.
+  segment, 2 m wide outside, with a chamfered profile. Walking clearance is
+  **1.58 m wide by 2.5 m tall** (limited by the end ribs, and by the pipes at
+  1.5–1.8 m height); between the wall panels it is 1.75 m, and the ceiling
+  plate is at 2.6 m. Their end ribs are half ribs, so two segments form one
+  full rib. Size the player capsule from the walking clearance.
 * **Facing.** Props face Blender −Y (the operator stands at −Y), which is
   Godot +Z. Walls are double-sided.
 * **Pivots.** Moving parts are child objects with their origin at the joint:
