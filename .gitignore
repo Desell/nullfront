@@ -3,6 +3,8 @@
 *.translation
 # Exported builds
 build/
+# Profiler reports (tools/ci/profile_scenes.sh)
+perf-reports/
 # Export credentials are kept in .godot/, never commit keystores or passwords
 *.keystore
 export_credentials.cfg

@@ -34,6 +34,27 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 * **Done when:** A player walks all 4 rooms, flips a breaker and pulls a lever, and the stars visibly move past the viewports while the interior never jitters.
 * **Note — main ship + drop ship (proposed, pending GDD update in #1):** Keep the docking/launch point for a drop ship in mind when laying out the Airlock/Cargo bay greybox. Not built in M1.
 
+### Early stress tests (performance, see `docs/PERFORMANCE.md`)
+Three throwaway test scenes that prove the riskiest scale early, before content is built on top of it. Both use placeholder faceted geometry and are profiled with `tools/godot/profile_scene.gd`; their numbers become the settings M3, M7 and M9 build on. If either misses its budget, the fix (smaller chunks, fewer bodies, lower tick rate) is decided then, not after the content exists.
+
+#### ST1 — Landing Zone Scale Stress Test
+* **Scope:** Can a 2 km² faceted Landing Zone hold the frame budget on minimum spec?
+* **Deliverables:** Test scene `scenes/stress/landing_zone_stress.tscn` (in `profile_scenes`): a 2 km² zone of placeholder faceted terrain chunks generated from a seed and streamed around a scripted fly-through/walk path; MultiMesh rocks and crystals at a plausible density; 150 active physics bodies spawned at run time (the scene budget counts saved bodies; the profiler counts active ones); one shadowed directional light plus 4 shadowed lamps (ship floodlights); a placeholder late-window storm sky and particle debris. Profiler reports from CI and from a real GPU.
+* **Depends on:** M0. Can run in parallel with M1/M2.
+* **Done when:** Within every per-frame budget in `docs/PERFORMANCE.md` §5 at the worst point of the path, p95 ≤ 16.7 ms and p99 ≤ 25 ms on the minimum-spec PC (or the closest machine available, noted in the report), no streaming hitch above 25 ms, and chunk size, load radius and LOD distances recorded in PERFORMANCE.md for M3.
+
+#### ST2 — 4-Player Co-op Network Stress Test
+* **Scope:** Can host-based co-op carry 4 players within the network budget?
+* **Deliverables:** Test scene/script that starts one host and 3 headless bot clients (ENet, Godot high-level multiplayer) in the M1 greybox; bots walk, flip breakers, pull levers and carry a physics object around; simulated 150 ms round trip and 2% packet loss; per-peer kbps from the profiler and a desync check (positions, interactable states and the carried object agree on all peers).
+* **Depends on:** M1 (server-authoritative interactables). Before M7.
+* **Done when:** 10 minutes with 4 peers stays within the network budgets in `docs/PERFORMANCE.md` §5 (host ≤ 384 kbps up, each client ≤ 64 kbps up / 128 kbps down) with no desync, and the host's frame time stays within budget. Uses ENet; if Steam networking is chosen (Open Question 4), re-run it.
+
+#### ST3 — The Nothing at Full Size (Space View)
+* **Scope:** Can the space view hold the frame budget when The Nothing fills it?
+* **Deliverables:** Test scene `scenes/stress/nothing_space_stress.tscn` (in `profile_scenes`): the bridge viewports looking out at a placeholder faceted storm front at full size, with layered transparent cloud meshes, silent lightning flashes, MultiMesh asteroid belts and debris; the camera (or the ship) moves along a scripted path toward and away from it. Profiler reports from CI and from a real GPU.
+* **Depends on:** M0, and the interior/exterior split from M1. Before M9.
+* **Done when:** Within every per-frame budget in `docs/PERFORMANCE.md` §5 and the `scenes/exterior/` scene budget (§4) at the worst point of the path, The Nothing's GPU cost ≤ 2.5 ms on the minimum-spec PC (or the closest machine, noted), and the overdraw and particle limits for M9 recorded in PERFORMANCE.md.
+
 ### M2 — Bridge: Flight, Star Map & Time/Fuel Planner
 * **Scope:** Orbital phase (GDD Phase 1 & 3): real-time flight in the system, with chunked time costs for fast travel.
 * **Deliverables:** Helm controls (physical levers/switch banks) for real-time flight within the system, plus fast travel between planets that costs fixed time chunks (GDD §2, Real Time by Default); holo star map; **system countdown** to The Nothing; Time & Fuel Planner screen (diegetic, green/teal CRT) showing chunk costs for travel, scan, repair; long-range scan of planets/anomalies; emergency jump lever; jump to next system (one-directional, prior system removed from map).
@@ -43,8 +64,8 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 ### M3 — Planetary Landing Zone Prototype
 * **Scope:** Phase 2 for **one** biome (recommend Ice or Volcanic first).
 * **Deliverables:** Descent commitment UI (choose 10/15/20 min window); orbital descent transition (loading-friendly); procedural Landing Zone at target size 1.5–2 km² with chunked streaming; ship landed with ramp; real-time extraction timer; minimal corner HUD (health, O₂, timer); 3–5 named biome items with pickup and carry; lethal extraction failure when the timer expires.
-* **Depends on:** M2 (commit uses system time/fuel), M1 (ramp/airlock)
-* **Done when:** Player commits a window, descends, explores a ~1.5 km² zone at target frame rate, picks up items, and either makes it back up the ramp before zero or dies at zero.
+* **Depends on:** M2 (commit uses system time/fuel), M1 (ramp/airlock), ST1 (zone scale settings)
+* **Done when:** Player commits a window, descends, explores a ~1.5 km² zone at target frame rate (`docs/PERFORMANCE.md`, settings from ST1), picks up items, and either makes it back up the ramp before zero or dies at zero.
 * **Note — main ship + drop ship (proposed, pending GDD update in #1):** Two ways down. The **main ship** needs a large, flat site but can haul more cargo; the **drop ship** lands almost anywhere but carries less and is more exposed to extreme weather. If adopted, M3 should prototype landing-site validation (slope/space checks) for both, and the commit UI should show the tradeoff. Rules and numbers are open (Open Question 14).
 
 ### M4 — Refinery, Cargo & the 4 Currencies
@@ -68,7 +89,7 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 ### M7 — Multiplayer Co-op (1–4)
 * **Scope:** Host-based co-op over Godot's high-level multiplayer.
 * **Deliverables:** Lobby/join flow; replicated player controllers, interactables, cargo, carried objects (Bio-Core); shared system clock and landing timer; host migration or clear "host leaves = session ends" rule; streamlined solo bridge controls retained.
-* **Depends on:** M1–M6 (built network-aware since M1)
+* **Depends on:** M1–M6 (built network-aware since M1), ST2 (network budget proven)
 * **Done when:** 4 players complete a full system loop (plan → land → haul → refine → fix a breaker → revive one player via Bio-Core → jump) over the internet with no desync of the clock, cargo or Bio-Core.
 
 ### M8 — Merits & Flaws + Equipment Loadouts
@@ -151,13 +172,14 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Multiplayer retrofitted late | Rewrite of every system | Server-authoritative interactables from M1; 2-player smoke test from M3 onward |
+| Multiplayer retrofitted late | Rewrite of every system | Server-authoritative interactables from M1; ST2 4-player network stress test after M1; 2-player smoke test from M3 onward |
 | Decoupled interior/exterior + physics on a moving ship | Jitter, desync, motion sickness | Prove in M1 before building rooms in detail |
-| 1.5–2 km² procedural zones on min-spec | Frame rate, load times | Chunk streaming and LOD in M3; set a min-spec target before M3 (M0 leaves it open) |
+| 1.5–2 km² procedural zones on min-spec | Frame rate, load times | Budgets and proposed min-spec in `docs/PERFORMANCE.md`; ST1 stress test before M3; chunk streaming and LOD in M3 |
 | Solo on a 4-room ship | Too much running between rooms | Streamlined solo bridge controls; test solo at every milestone |
-| The Nothing VFX cost | Frame drops at the most important moment | Low poly mesh-based clouds over volumetrics; budget in M9 |
+| The Nothing VFX cost | Frame drops at the most important moment | Low poly mesh-based clouds over volumetrics; `scenes/exterior/` budget and ST3 stress test before M9 |
 | Time-budget balance | Too generous = no tension; too tight = frustrating | Tunable data; debug time-skip; playtest from M2 |
 | AI-assisted asset consistency | Mismatched style | Shared palette materials, kit scripts and Appendix A as checklist in review |
+| Having to scale the game down late for performance | Cut content or looks late | Budgets in CI on every PR and profiling in review from M0 (`docs/PERFORMANCE.md`); ST1–ST3 early |
 | Scope (12 milestones, many systems) | Slip | Vertical slice first; anything not in the slice can be deferred |
 
 ---
@@ -168,7 +190,7 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 2. **Appendix A status.** Art Direction is in PR #1, not yet merged. This plan assumes it lands.
 3. **Godot version and renderer.** Which 4.x release to pin, and Forward+ vs Mobile vs Compatibility renderer (affects min-spec)?
 4. **Networking backend.** Godot ENet with direct/relay connections, or Steam networking? Host migration needed?
-5. **Target platforms and min-spec.** PC only? Steam Deck?
+5. **Target platforms and min-spec.** PC first; mobile out; PS5/Xbox/Switch a maybe (optional tier, `docs/PERFORMANCE.md` §8). Proposed PC minimum (GTX 1660 class, 1080p 60 fps) in `docs/PERFORMANCE.md` §1, to confirm. Steam Deck?
 6. **Combat.** Leaning slower-paced first-person shooter (GDD §4, Combat design direction, Dec 14, 2026); not decided. Still open: whether there is combat at all, and against what (drones, hazards, machines; creatures can't be organic), weapons and pacing.
 7. **Vehicles.** `docs/art/05` shows a rover in the cargo bay; the GDD doesn't mention vehicles. In scope?
 8. **Character animation.** Suited crew need rigs and animations for co-op visibility. Who produces these, and how far does "hard-surface only" stretch for suits?

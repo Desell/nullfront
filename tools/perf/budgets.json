@@ -1,0 +1,81 @@
+{
+  "_doc": "Performance budgets. Explained in docs/PERFORMANCE.md. Read by tools/godot/check_budgets.gd and tools/godot/profile_scene.gd (CI) and tools/blender/nullfront_export.py (on export). Change a number only together with docs/PERFORMANCE.md, in the same PR.",
+  "version": 1,
+  "assets": {
+    "_doc": "One exported model (.glb), by the category prefix of its file name. triangles: all meshes in the file, children included. surfaces: mesh surfaces, about one draw call each (plus one per shadow pass). materials: distinct materials.",
+    "default": { "triangles": 5000, "surfaces": 8, "materials": 8 },
+    "ship_": { "triangles": 6000, "surfaces": 12, "materials": 8 },
+    "prop_": { "triangles": 6000, "surfaces": 24, "materials": 12 },
+    "crew_": { "triangles": 8000, "surfaces": 12, "materials": 8 },
+    "equip_": { "triangles": 3000, "surfaces": 8, "materials": 6 },
+    "terrain_": { "triangles": 5000, "surfaces": 4, "materials": 4 },
+    "world_": { "triangles": 10000, "surfaces": 10, "materials": 8 },
+    "fx_": { "triangles": 1500, "surfaces": 2, "materials": 2 },
+    "test_": { "triangles": 1000, "surfaces": 4, "materials": 4 }
+  },
+  "scenes": {
+    "_doc": "Everything in one .tscn once instanced, counted before culling (the worst case if all of it were on screen). Keys after default are res:// folder prefixes; the longest match wins and its numbers replace the default ones. draw_calls is an estimate: mesh surfaces, one per surface per MultiMesh.",
+    "default": {
+      "triangles": 1000000,
+      "draw_calls": 3000,
+      "materials": 48,
+      "mesh_instances": 2000,
+      "lights": 48,
+      "shadow_lights": 6,
+      "directional_shadow_lights": 1,
+      "rigid_bodies": 200,
+      "physics_bodies": 1500,
+      "trimesh_faces": 200000,
+      "particles": 20000
+    },
+    "res://scenes/ship/": {
+      "triangles": 750000,
+      "draw_calls": 2500,
+      "lights": 40,
+      "shadow_lights": 6,
+      "rigid_bodies": 48
+    },
+    "res://scenes/exterior/": {
+      "triangles": 750000,
+      "draw_calls": 2000,
+      "materials": 32,
+      "lights": 16,
+      "shadow_lights": 2,
+      "rigid_bodies": 32,
+      "particles": 30000
+    },
+    "res://scenes/props/": {
+      "triangles": 20000,
+      "draw_calls": 40,
+      "materials": 12,
+      "lights": 4,
+      "shadow_lights": 1,
+      "rigid_bodies": 4,
+      "physics_bodies": 16
+    }
+  },
+  "textures": {
+    "_doc": "Largest side in pixels of any image under the folders checked. The flat-shaded palette needs no textures; images are for screens, decals and UI.",
+    "default": 1024,
+    "res://assets/ui/": 2048
+  },
+  "frame": {
+    "_doc": "Measured by tools/godot/profile_scene.gd while rendering. Render counters are the same on any machine for the same view, so CI gates them. Frame time and memory only mean something on the min-spec PC (docs/PERFORMANCE.md) and are gated only with --gate-frame-time.",
+    "draw_calls": 1500,
+    "primitives": 1500000,
+    "objects": 3000,
+    "frame_ms_p95": 16.7,
+    "frame_ms_p99": 25.0,
+    "video_mem_mb": 2500,
+    "static_mem_mb": 4000,
+    "physics_active_objects": 150,
+    "nodes": 20000
+  },
+  "profile_scenes": {
+    "_doc": "Scenes CI profiles on every PR with tools/ci/profile_scenes.sh (software Vulkan, camera sweep). Add each playable scene here when it is created.",
+    "res://scenes/main.tscn": "M0 test bay (boot scene)"
+  },
+  "exempt": {
+    "_doc": "Paths skipped by the checks, each with the reason. Keep this short; prefer raising a budget in docs/PERFORMANCE.md."
+  }
+}

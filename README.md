@@ -4,7 +4,7 @@ One-directional, 1–4 player co-op space simulation: a persistent, deeply
 mechanical ship outrunning The Nothing. Faceted low poly, first person, Godot.
 
 * Design: [docs/GDD.md](docs/GDD.md) · Plan: `docs/PLAN.md` · **Where we are: [docs/STATUS.md](docs/STATUS.md)**
-* Workflow: [docs/WORKFLOW.md](docs/WORKFLOW.md) · Blender pipeline: [docs/BLENDER_PIPELINE.md](docs/BLENDER_PIPELINE.md)
+* Workflow: [docs/WORKFLOW.md](docs/WORKFLOW.md) · Blender pipeline: [docs/BLENDER_PIPELINE.md](docs/BLENDER_PIPELINE.md) · Performance: [docs/PERFORMANCE.md](docs/PERFORMANCE.md)
 
 ## Requirements
 
@@ -54,6 +54,15 @@ Review screenshots (`docs/screenshots/`) are rendered with:
 xvfb-run -s "-screen 0 1600x900x24" godot --path . -s res://tools/godot/capture_screenshots.gd
 ```
 
+## Performance
+
+```sh
+godot --headless --path . -s res://tools/godot/check_budgets.gd                        # models, scenes, textures vs budgets
+godot --path . -s res://tools/godot/profile_scene.gd -- --scene=res://scenes/main.tscn  # frame time and counters
+```
+
+Budgets, the proposed min-spec and the full profiler options: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
 ## Builds
 
 Install the 4.8 export templates (Editor → Manage Export Templates), then:
@@ -64,7 +73,8 @@ godot --headless --path . --export-release "Windows" build/windows/nullfront.exe
 ```
 
 CI (`.github/workflows/ci.yml`) runs on every pull request: Blender export
-check, Godot import, palette check, GUT tests, a boot smoke test, and Linux +
+check, Godot import, palette check, GUT tests, performance budgets and scene
+profiling, a boot smoke test, and Linux +
 Windows exports (downloadable from the run's artifacts).
 
 ## Layout
@@ -86,7 +96,8 @@ data/                      content as Resource files (ship layout, circuits, ...
 art/blender/<category>/    Blender sources, always committed (LFS)
 tests/                     GUT tests
 tools/blender/             Blender export + validation scripts
-tools/godot/               headless Godot tools (palette generator)
+tools/godot/               headless Godot tools (palette generator, budget check, profiler)
+tools/perf/budgets.json    performance budgets (docs/PERFORMANCE.md)
 tools/ci/                  CI helpers
 addons/gut/                GUT 9.7.1 (vendored, MIT)
 addons/nullfront_pipeline/ editor plugin: palette materials on import
