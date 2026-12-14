@@ -20,6 +20,7 @@
 ## 2. Core Gameplay Loop
 * **Hybrid Time Budget System:**
   * **Orbital Planning (Chunked Time Costs):** Each star system gives a finite time window (e.g., 24–48 system hours) before "The Nothing" arrives. Traveling between planets, scanning anomalies, or performing major ship repairs consumes fixed chunks of system time.
+  * **Real Time by Default (Design Direction):** Chunked time costs apply only when the crew fast travels. Everything can always be done in real time instead, including flying within a system. Jumps between systems are the exception to real time and may get mechanics of their own. *Which actions offer fast travel, how fast travel and real time share the system countdown, and any jump mechanics are to be decided.*
   * **Surface Landing Commitment (Real-Time Clock):** Before descending to a planet, the crew commits a **fixed time window** (e.g., 10, 15, or 20 minutes of real-time surface operations) based on remaining system time, fuel, and planetary weather windows. Once that timer expires, storm turbulence and gravitational collapse make extraction lethal.
 * **Phase 1 — System Arrival & Planning (Low Tempo):** Arrive in a new star system, review the countdown to "The Nothing," scan extreme worlds, budget time/fuel chunks, and commit to a planetary descent window.
 * **Phase 2 — Planetary Expeditions (High Tension):** Drop into large procedural Landing Zones (1.5–2 km² across extreme biomes). Gather world-specific resources, decode doomed remnants, and haul loot/fallen crew back to the ship before the committed extraction timer hits zero.
@@ -45,7 +46,7 @@
 * **Ship Architecture:** Decoupled interior/exterior space (ship interior remains stable for smooth multiplayer movement while the exterior universe moves around viewports).
 * **Planetary Scale:** Discrete, large procedural Landing Zones (1.5–2 km² sandbox biomes across extreme climates: ocean, ice, desert, volcanic) accessed via orbital descent transitions, either by landing the main ship or by sending the drop ship (see Landing Tradeoff).
 * **Player Perspective:** First-person inside the ship and on planetary expeditions; physical cockpit/bridge controls.
-* **Nothing Proximity Steering (Design Direction):** When "The Nothing" is near the ship, the ship becomes gradually harder to steer, until the storm tears it to pieces. A skilled pilot can still get the ship away, but escaping comes at a cost (for example ship damage and lost resources). *How control degrades, what counts as "near", what the escape costs and how this ties into the system countdown are to be decided. Also open: whether the escape is a real-time flight sequence, and how that fits the chunked orbital time model in Section 2.*
+* **Nothing Proximity Steering (Design Direction):** When "The Nothing" is near the ship, the ship becomes gradually harder to steer, until the storm tears it to pieces. A skilled pilot can still get the ship away, but escaping comes at a cost (for example ship damage and lost resources). The escape is real-time flying, not a quick-time event (see Real Time by Default in Section 2). *How control degrades, what counts as "near", what the escape costs and how this ties into the system countdown are to be decided.*
 
 ---
 

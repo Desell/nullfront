@@ -41,7 +41,7 @@ From `docs/PLAN.md` §6 (still open unless noted):
 8. Star Command's role; the expedition's end goal.
 9. Team, budget, timeline.
 10. Cloud sessions can't reach `lfs.github.com` yet, so they can't push new `.blend` files through LFS until that host is allowed in the environment's network settings.
-11. Caught by The Nothing / proximity steering (PLAN Q12): whether escape is real-time flying vs the chunked orbital model, how control degrades, what "near" means, escape costs, what losing the ship means for the run.
+11. Caught by The Nothing / proximity steering (PLAN Q12): escape is real-time flying (decided below); still open: how control degrades, what "near" means, escape costs, what losing the ship means for the run.
 
 ## Key decisions
 
@@ -54,4 +54,5 @@ From `docs/PLAN.md` §6 (still open unless noted):
 | 2026-12-14 | Required PR flow: developer PR → unbiased reviewer agent (runs game/tests) → developer answers every finding → Michael merges | Michael |
 | 2026-12-14 | Credit-saving workflow: small commits, `/clear` between tasks, STATUS.md updated every task | Michael |
 | 2026-12-14 | Design directions (details TBD): combat leans slower-paced FPS; near The Nothing the ship gets harder to steer until torn apart, a skilled pilot can escape at a cost | Michael |
+| 2026-12-14 | Real time by default: chunked time costs only for fast travel; in-system flying and The Nothing closing in are real time, no quick-time events; jumps are the exception and may get their own mechanics (TBD) | Michael |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |
