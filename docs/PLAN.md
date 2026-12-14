@@ -37,7 +37,7 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 * **Scope:** Orbital phase (GDD Phase 1 & 3) with chunked time costs.
 * **Deliverables:** Helm controls (physical levers/switch banks → orbital moves between planets); holo star map; **system countdown** to The Nothing; Time & Fuel Planner screen (diegetic, green/teal CRT) showing chunk costs for travel, scan, repair; long-range scan of planets/anomalies; emergency jump lever; jump to next system (one-directional, prior system removed from map).
 * **Depends on:** M1
-* **Done when:** Solo player arrives in a generated system, scans 2+ planets, travels between them, watches time and fuel drop by fixed chunks, and jumps out before the countdown hits zero (or loses the run if it doesn't).
+* **Done when:** Solo player arrives in a generated system, scans 2+ planets, travels between them, watches time and fuel drop by fixed chunks, and jumps out before the countdown hits zero. *(What happens if The Nothing catches the ship is undecided; see Open Question 12.)*
 
 ### M3 — Planetary Landing Zone Prototype
 * **Scope:** Phase 2 for **one** biome (recommend Ice or Volcanic first).
@@ -61,7 +61,7 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 * **Scope:** Downed → stabilize → death → Bio-Core haul → Reconstitution Pod.
 * **Deliverables:** Downed state with teammate stabilization; full death drops a heavy carryable **Bio-Core**; Reconstitution Pod in Engineering (costs Biomass + a system-time chunk); solo **Emergency Recall Drone** (one per run).
 * **Depends on:** M3, M4, M5
-* **Done when:** Solo: player dies on the surface, uses the Recall Drone once, and is reconstituted; second death in the run is final. Logic paths for teammate haul pass unit tests (fully proven in M7).
+* **Done when:** Solo: player dies on the surface, uses the Recall Drone once, and is reconstituted. *(What a second solo death in the same run means is undecided; see Open Question 13.)* Logic paths for teammate haul pass unit tests (fully proven in M7).
 
 ### M7 — Multiplayer Co-op (1–4)
 * **Scope:** Host-based co-op over Godot's high-level multiplayer.
@@ -103,10 +103,11 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 |---|---|
 | Final-quality low poly ship, all 4 rooms | Meta-progression (M10) |
 | One star system with countdown, 3 planets, star map + Time/Fuel Planner | More than one biome |
-| One Landing Zone biome (Ice or Volcanic), 10/15/20 min windows | Full Merits & Flaws (2 merits + 2 flaws as a taste) |
+| One Landing Zone biome (Ice or Volcanic), 10/15/20 min windows | Full Merits & Flaws system |
 | 5–8 named items refining into all 4 currencies | 3–4 player co-op hardening |
 | One breaker/valve failure + galley buff | Sidegrade modules |
 | Downed, Bio-Core haul, Reconstitution Pod, Recall Drone | Full Star Command / lore arc |
+| A taste of Merits & Flaws (2 merits + 2 flaws) | |
 | The Nothing on the horizon and in the late-window sky (first pass) | |
 | 2-player online co-op | |
 
@@ -149,12 +150,12 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 |---|---|---|
 | Multiplayer retrofitted late | Rewrite of every system | Server-authoritative interactables from M1; 2-player smoke test from M3 onward |
 | Decoupled interior/exterior + physics on a moving ship | Jitter, desync, motion sickness | Prove in M1 before building rooms in detail |
-| 1.5–2 km² procedural zones on min-spec | Frame rate, load times | Chunk streaming and LOD in M3; set a min-spec target in M0 |
+| 1.5–2 km² procedural zones on min-spec | Frame rate, load times | Chunk streaming and LOD in M3; set a min-spec target before M3 (M0 leaves it open) |
 | Solo on a 4-room ship | Too much running between rooms | Streamlined solo bridge controls; test solo at every milestone |
 | The Nothing VFX cost | Frame drops at the most important moment | Low poly mesh-based clouds over volumetrics; budget in M9 |
 | Time-budget balance | Too generous = no tension; too tight = frustrating | Tunable data; debug time-skip; playtest from M2 |
 | AI-assisted asset consistency | Mismatched style | Shared palette materials, kit scripts and Appendix A as checklist in review |
-| Scope (11 milestones, many systems) | Slip | Vertical slice first; anything not in the slice can be deferred |
+| Scope (12 milestones, many systems) | Slip | Vertical slice first; anything not in the slice can be deferred |
 
 ---
 
@@ -171,3 +172,5 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 9. **Star Command.** Mentioned only as an Archive Data sink. Is it a narrative layer, a quest giver, or both?
 10. **Expedition goal.** What is the "climactic narrative goal" at the end of 6–8 sectors?
 11. **Team, budget and timeline.** Needed to turn milestone order into dates.
+12. **Caught by The Nothing.** What happens if the system countdown hits zero with the ship still in system? The GDD says runs end "without full resets" but doesn't say what failure costs.
+13. **Solo death limits.** Solo players get one Emergency Recall Drone per run. What happens on a second solo death: run over, ship-side penalty, or something else?
