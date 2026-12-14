@@ -276,8 +276,9 @@ Every menu and every diegetic console works fully with mouse, keyboard
 only, and gamepad only.
 
 * **There is always a focused control** when a keyboard or pad is active,
-  shown clearly (section 3.1: a cyan outline plus a marker, not a colour
-  change alone). Opening a screen puts focus on the most likely action,
+  shown clearly with BRANDING's focus treatment: a thicker white outline
+  with the forward chevron as a marker, so it differs from selection and
+  from unavailable items in shape, not only colour. Opening a screen puts focus on the most likely action,
   never on a destructive one.
 * **Directions are predictable:** D-pad, left stick, arrow keys and Tab /
   Shift+Tab move focus in reading order. Set Godot `focus_neighbor_*`
@@ -310,12 +311,12 @@ flashing, and players who can't hold buttons for long. Use the
 
 ### 3.1 Colour and contrast
 
-**Colour roles** (from BRANDING and `palette.json`):
+**Colour roles** (from BRANDING and `palette.json`; in UI code use BRANDING's `ui_*` colour tokens from the one UI `Theme`, never raw hex):
 
 | Role | Colour | Meaning |
 |---|---|---|
 | Text, key shapes | white `#FFFFFF` | Primary |
-| Outline, focus, information | Null cyan `#3CE3EA` | System / scanner, selection, secondary text |
+| Outline, information | Null cyan `#3CE3EA` | System / scanner, selection, secondary text (focus is a thicker white outline, BRANDING) |
 | Accent / caution | orange `#F05D19` (UI) · `amber_glow` (world lamps) | Primary action, "needs attention" |
 | Critical | alert red `#D63A2F` (`alert_red`) | Failure, damage, low O₂ |
 | CRT readouts | `screen_green` `#3BD16F`, `teal_glow` `#2EC4B6` | In-world screens |
@@ -354,10 +355,10 @@ full severity) shows which pairs collapse:
 
 So:
 
-* **Caution** = orange + triangle icon + single chime. **Critical** = red +
-  octagon (or cut-corner square, per BRANDING shapes) icon + repeating alarm
-  + the word (`O₂ LOW`). **Storm** = purple + the shard motif + its own
-  sound.
+* Alert levels as in BRANDING → Accessibility: **Caution** = orange
+  triangle + "CAUTION" + single chime. **Critical** = red square with cut
+  corners + "CRITICAL" (and what, e.g. `O₂ LOW`) + repeating alarm.
+  **Storm** = magenta sliced shape + its own sound.
 * **States are words or shapes first:** breaker on/off shows lamp *and*
   lever position; CRT "OK" vs "FAULT" shows the word.
 * **Colour-blind options:** no global screen filter as the main fix (the
@@ -394,11 +395,14 @@ So:
 
 * **UI scale 75 %–200 %** for menus and HUD, separate from **subtitle size**.
   Layouts reflow, nothing gets cut off at 200 %.
-* **Minimum sizes at 1080p, 100 % scale:** body text 24 px, small labels
-  20 px, HUD numbers 28 px, extraction timer 40 px. Scale with resolution
+* **Sizes at 1080p, 100 % scale:** BRANDING sets the floor (18 px for menu
+  text, 24 px for HUD text read in motion). Defaults here sit above it: body
+  text 24 px, small labels 20 px, HUD numbers 28 px, extraction timer 40 px. Scale with resolution
   (sizes are for 1080p; at 4K they double).
-* **Type:** menus and HUD use an angular sans that matches the logo's FRONT
-  (BRANDING "Shapes and type"), with clear `0/O`, `1/l/I` and `5/S`. CRT
+* **Type** (BRANDING "Shapes and type"): logo-style letterforms for titles,
+  headers and short labels; a plain matching angular sans for body text,
+  numbers and timers, with clear `0/O`, `1/l/I`, `5/S`, `8/B` and tabular
+  figures. CRT
   screens use a monospace with the same clear forms. Font choice is open
   (Q9), with a licence that allows embedding.
 * **Diegetic screens:** must be legible in console focus at the minimum
@@ -824,8 +828,8 @@ Q13). The ending itself plays in the world; this screen follows it.
 
 ## 6. Building UI in Godot (practical rules)
 
-* One **UI theme** resource for all L1–L3 UI (fonts, sizes, colours from
-  BRANDING), so scale and high-contrast options change one place.
+* One **UI theme** resource for all L1–L3 UI (fonts, sizes, and the
+  `ui_*` colour tokens from BRANDING), so scale and high-contrast options change one place.
 * UI sizes are authored at 1080p and scaled with the window
   (`content_scale`), plus the player's UI scale.
 * Diegetic screens are `SubViewport`s on meshes, using the same theme with
