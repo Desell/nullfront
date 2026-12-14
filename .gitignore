@@ -1,0 +1,32 @@
+# Godot 4 editor cache and imported assets (rebuilt on import)
+.godot/
+*.translation
+# Exported builds
+build/
+# Export credentials are kept in .godot/, never commit keystores or passwords
+*.keystore
+export_credentials.cfg
+# Mono/C# (not used yet)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Blender backups and autosaves. The .blend sources themselves ARE committed.
+*.blend1
+*.blend2
+*.blend@
+quit.blend
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp

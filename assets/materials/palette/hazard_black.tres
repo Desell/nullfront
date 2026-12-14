@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/flat_shaded.gdshader" id="1_hq7ml"]
+
+[resource]
+resource_name = "hazard_black"
+render_priority = 0
+shader = ExtResource("1_hq7ml")
+shader_parameter/albedo = Color(0.10980392, 0.10980392, 0.11764706, 1)
+shader_parameter/roughness = 0.7
+shader_parameter/metallic = 0.1
+shader_parameter/emission_energy = 0.0

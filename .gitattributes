@@ -1,0 +1,55 @@
+# Normalize line endings; Godot text formats are LF everywhere.
+* text=auto eol=lf
+
+*.gd        text eol=lf diff=python
+*.gdshader  text eol=lf
+*.tscn      text eol=lf
+*.tres      text eol=lf
+*.godot     text eol=lf
+*.import    text eol=lf
+*.uid       text eol=lf
+*.cfg       text eol=lf
+*.json      text eol=lf
+*.py        text eol=lf diff=python
+*.md        text eol=lf
+*.svg       text eol=lf
+*.bat       text eol=crlf
+
+# Large art sources live in the repo through Git LFS (install: git lfs install).
+# Blender sources are always committed; see docs/BLENDER_PIPELINE.md.
+*.blend     filter=lfs diff=lfs merge=lfs -text
+*.fbx       filter=lfs diff=lfs merge=lfs -text
+*.obj       filter=lfs diff=lfs merge=lfs -text
+*.psd       filter=lfs diff=lfs merge=lfs -text
+*.kra       filter=lfs diff=lfs merge=lfs -text
+*.xcf       filter=lfs diff=lfs merge=lfs -text
+*.exr       filter=lfs diff=lfs merge=lfs -text
+*.hdr       filter=lfs diff=lfs merge=lfs -text
+*.tga       filter=lfs diff=lfs merge=lfs -text
+*.tif       filter=lfs diff=lfs merge=lfs -text
+*.tiff      filter=lfs diff=lfs merge=lfs -text
+*.wav       filter=lfs diff=lfs merge=lfs -text
+*.flac      filter=lfs diff=lfs merge=lfs -text
+*.aif       filter=lfs diff=lfs merge=lfs -text
+*.aiff      filter=lfs diff=lfs merge=lfs -text
+*.mp4       filter=lfs diff=lfs merge=lfs -text
+*.mov       filter=lfs diff=lfs merge=lfs -text
+
+# Small, game-ready binaries stay as normal git blobs so CI and the editor
+# work without LFS: exported low poly .glb models, .png/.jpg textures and
+# concept art, .ogg/.mp3 audio, fonts.
+*.glb       binary
+*.gltf      text eol=lf
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.webp      binary
+*.ogg       binary
+*.mp3       binary
+*.ttf       binary
+*.otf       binary
+*.woff2     binary
+
+# Exception: the tiny generated pipeline test cube is a normal blob so the M0
+# pipeline works on any machine, LFS or not. Real assets use LFS.
+art/blender/test/test_cube.blend -filter -diff -merge binary
