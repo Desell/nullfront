@@ -24,6 +24,7 @@ Plan: `docs/PLAN.md`.
 * GDD design directions: Combat leaning (slower FPS) and Nothing proximity steering; PLAN updated (PR #4).
 * Process and board: `docs/PROCESS.md` (roles, review routing matrix, Definition of Ready/Done), issue and PR templates, labels, CODEOWNERS, PR auto-labelling by area and review lens; milestone issues #12–#23 (M0, M1 closed), stress tests #24–#26, decision issues #27–#39; board setup script `tools/github/setup_project.sh` (PR #40).
 * Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #8).
+* Logo made the graphic design standard: rules in `docs/BRANDING.md`, GDD Appendix A, CLAUDE.md (PR #9).
 
 ## Next
 
@@ -94,4 +95,6 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 | 2026-12-14 | Real time by default: chunked time costs only for fast travel; in-system flying and The Nothing closing in are real time, no quick-time events; jumps are the exception and may get their own mechanics (TBD) | Michael |
 | 2026-12-14 | Logo: Michael's draft kept as is and rebuilt as hand-placed SVG outlines (no font); flat files are the master, glow is optional | Michael (draft), Claude (vector) |
 | 2026-12-14 | Orchestration: project manager, area leads and per-lens independent reviewers routed by what a PR touches; GitHub issues + Projects board as the backlog (`docs/PROCESS.md`) | Michael (ask), Claude (rules), open for review |
+| 2026-12-14 | The logo is the standard for all 2D graphic design (menus, HUD, UI, splash, signage): its palette, shapes and motifs | Michael |
+| 2026-12-14 | Under the logo standard, in-world CRT readouts keep green/teal text with red alert bars (only frames, headers and icons follow the logo); caution orange, critical red | Claude, open for review |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |
