@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/flat_shaded.gdshader" id="1_rhgfo"]
+
+[resource]
+resource_name = "alert_red"
+render_priority = 0
+shader = ExtResource("1_rhgfo")
+shader_parameter/albedo = Color(0.8392157, 0.22745098, 0.18431373, 1)
+shader_parameter/roughness = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/emission_energy = 0.8

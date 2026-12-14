@@ -1,0 +1,100 @@
+# Working Workflow
+
+How we work with Claude Code on Nullfront so sessions stay cheap and any fresh
+session can pick up where the last one stopped.
+
+## Every session
+
+1. **Read `docs/STATUS.md` first.** It says the current milestone, what is
+   done, what is next and what is undecided. Do not re-read the whole repo.
+2. **Read only what the task needs.** Open the files named in STATUS.md or
+   the task; search (`grep`, `find`) before opening whole folders. Large
+   files (GUT in `addons/gut/`, art in `docs/art/`) are almost never needed.
+3. **One task per session.** When the task is done, run `/clear` before the
+   next one. Don't carry long chats; the repo and STATUS.md are the memory.
+
+## While working
+
+* **Commit small and often.** One logical change per commit, with a message
+  that says what and why (`M1: add breaker interactable`), so a session that
+  stops halfway loses nothing.
+* **Push the branch** at least at every milestone of the task, and open the
+  pull request early.
+* **Run only the tests that matter** while iterating; the full suite once at
+  the end (CI runs it on every PR anyway).
+
+## Pull request flow (required)
+
+Every change goes through this flow. No step is skipped, including for docs-only PRs.
+
+1. **Developer agent opens the PR.** Branch, small commits, CI green, PR body
+   says what changed and how it was checked. STATUS.md updated (see below).
+2. **An unbiased reviewer agent reviews it.** A separate session that did not
+   write the change and gets no access to the developer's reasoning or chat:
+   only the PR (diff, description, CI) and the repo. When the change affects
+   behaviour, the reviewer runs it: the tests, and the game itself (open the
+   scene, play the feature, take a screenshot) to check it works as intended,
+   not only that it compiles.
+3. **The reviewer leaves findings as PR comments.** Inline comments on the
+   lines they concern, or one review comment with numbered findings, each with
+   a severity (high / medium / low) and the evidence (what was run, what was
+   seen). The reviewer never approves, merges, pushes or edits the branch.
+4. **The developer answers every finding.** For each one: fix it and reply with
+   the commit and what changed, or reply with the reason it is not fixed (out
+   of scope, disagree, follow-up issue). Inline threads get a reply in the
+   thread, then are resolved once fixed; numbered findings in a review body get
+   one reply comment answering each number. No finding is left unanswered. CI
+   must be green again after the fixes.
+5. **The person merges.** Only Michael merges. Agents never merge or approve.
+
+### Reviewer checklist
+
+- [ ] Read the PR description and the linked milestone in `docs/PLAN.md`; does the PR do what it says, and meet the milestone's "done when" if it claims to?
+- [ ] Read the whole non-vendored diff.
+- [ ] CI is green on the head commit; read the logs, not just the badge.
+- [ ] Run the tests locally (`README.md` → Tests).
+- [ ] If behaviour changed: run the game or the scene, exercise the feature, and attach a screenshot or log as evidence.
+- [ ] GDD guardrails: hard-surface only, no cut features (GDD §5), Appendix A art direction (faceted, flat-shaded, palette, purple only for The Nothing).
+- [ ] Solo-viable and network-aware where the milestone requires it (PLAN ground rules).
+- [ ] Content is data (`Resource` files), not hard-coded, where it applies.
+- [ ] Blender sources committed in `art/blender/`, exports in `assets/models/`, `.blend` through LFS.
+- [ ] No secrets, credentials or large unneeded files; vendored code keeps its license.
+- [ ] Tests cover the new behaviour; no test skipped or weakened.
+- [ ] Docs updated: README / pipeline docs if commands changed, `docs/STATUS.md` written as it reads after merge.
+- [ ] Merge conflicts with other open PRs noted, with the merge order.
+
+## End of every task
+
+Update `docs/STATUS.md` in the same pull request. Write it as it will read
+**after the PR merges** (say "M0 done (PR #3)", not "in review"), so it is
+never stale on `main`:
+
+* Current milestone and its state.
+* What was done (one line each, with the PR).
+* What is next (the next concrete task).
+* Open questions and key decisions (with the date and who decided).
+
+Parallel PRs will often touch STATUS.md at the same time. To keep conflicts
+trivial, each task only edits its own lines: add one line under **Done**,
+one row under **Key decisions**, and rewrite **Current milestone** / **Next**
+only when the milestone changes. When a conflict happens, keep both sides.
+
+If a decision changes the design, update `docs/GDD.md` or `docs/PLAN.md` too,
+not only STATUS.md.
+
+## Keeping CLAUDE.md lean
+
+`CLAUDE.md` is loaded into every session, so every line costs credits on
+every turn. Keep it to short rules and links. Put detail in `docs/` and link
+to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
+
+## Where things are documented
+
+| Topic | File |
+|---|---|
+| Game design (source of truth) | `docs/GDD.md` |
+| Milestones and build order | `docs/PLAN.md` |
+| Where we are now | `docs/STATUS.md` |
+| This workflow | `docs/WORKFLOW.md` |
+| Blender → Godot pipeline | `docs/BLENDER_PIPELINE.md` |
+| Setup, layout, commands | `README.md` |

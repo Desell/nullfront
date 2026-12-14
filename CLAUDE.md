@@ -7,3 +7,19 @@ Before implementing any feature, scene, shader, or Blender asset, read and follo
 - Follow Section 5 (AI-First Production Guardrails): hard-surface geometry only, no organic creature sculpting.
 - Follow Section 6 (Scope Guardrails): do not implement cut features.
 - Follow the GDD's Art Direction appendix and match the reference images in docs/art/: faceted low poly, flat-shaded, with its palette and lighting.
+- Blender files are always committed to the repo: sources in `art/blender/`, exports in `assets/models/` (see docs/BLENDER_PIPELINE.md).
+
+## Working Workflow (saves credits; details in docs/WORKFLOW.md)
+- Start by reading docs/STATUS.md; read only the other files the task needs.
+- Commit small and often, with clear messages.
+- One task per session; when it is done, suggest `/clear` before the next.
+- Before a task's PR is final, update docs/STATUS.md.
+
+## PR Flow (required; details and reviewer checklist in docs/WORKFLOW.md)
+- Developer opens the PR; a separate unbiased reviewer agent (no access to the developer's reasoning) reviews it, running the game/tests when behaviour changed.
+- Reviewer posts findings as PR comments only: never approves, merges or edits the branch.
+- Developer replies to every finding with the fix or the reason it isn't fixed. Only Michael merges.
+
+## Project Quick Reference
+- Engine: Godot 4.8-stable (pinned in `.godot-version`). Setup, layout and commands: README.md.
+- Tests: `godot --headless -s res://addons/gut/gut_cmdln.gd`; Blender: `python -m unittest discover -s tools/blender/tests`.
