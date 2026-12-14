@@ -29,23 +29,24 @@ pre-commit hook). **Before every push:** `tools/lint.sh` (or `--fix`).
   ```
 * If you think a rule is wrong, propose an ADR rather than working around it.
 
-## 2. Naming **[checked]**
+## 2. Naming (rows marked **[checked]**)
 
 | Thing | Style | Example |
 |---|---|---|
-| Files and folders (`.gd`, `.tscn`, `.tres`, `.gdshader`, `.glb`, `.blend`, `.py`, `.json`) | `snake_case` | `power_grid.gd`, `data/ship/circuits/` |
-| `class_name` | PascalCase **matching the file name** | `power_grid.gd` → `PowerGrid` |
-| Scene node names | PascalCase, optional `_<data id>` suffix | `CoolantValve`, `Breaker_lights_galley` |
-| Functions, variables, signals | `snake_case`; private members start with `_` | `is_powered()`, `_held_primary` |
-| Constants and enum values | `CONSTANT_CASE` | `INTERACT_LAYER_BIT`, `Action.PRIMARY_START` |
-| Enums | PascalCase | `enum Side { NORTH, SOUTH }` |
+| Files and folders (`.gd`, `.tscn`, `.tres`, `.gdshader`, `.glb`, `.blend`, `.py`, `.json`) **[checked]** | `snake_case` | `power_grid.gd`, `data/ship/circuits/` |
+| `class_name` **[checked]** | PascalCase **matching the file name** | `power_grid.gd` → `PowerGrid` |
+| Scene node names **[checked]** | PascalCase, optional `_<data id>` suffix | `CoolantValve`, `Breaker_lights_galley` |
+| Functions, variables, signals **[checked]** | `snake_case`; private members start with `_` | `is_powered()`, `_held_primary` |
+| Constants and enum values **[checked]** | `CONSTANT_CASE` | `INTERACT_LAYER_BIT`, `Action.PRIMARY_START` |
+| Enums **[checked]** | PascalCase | `enum Side { NORTH, SOUTH }` |
 | Signals | past tense, typed | `signal toggled(on: bool)` |
 | Content ids | `StringName` literal, `snake_case` | `&"lights_galley"` |
-| Models | category prefix (`ship_`, `prop_`, `crew_`, `equip_`, `terrain_`, `world_`, `fx_`, `test_`) | `prop_valve.glb` |
-| Tests | `tests/unit/test_<subject>.gd`; only GUT tests start with `test_` | `test_power_grid.gd` |
+| Models **[checked]** | category prefix (`ship_`, `prop_`, `crew_`, `equip_`, `terrain_`, `world_`, `fx_`, `test_`) | `prop_valve.glb` |
+| Tests **[checked]** | `tests/unit/test_<subject>.gd`; only GUT tests start with `test_` | `test_power_grid.gd` |
 | Booleans | read as a question | `is_on()`, `has_power`, `input_suspended` |
 
-Units go in the name or the doc comment, never nowhere: `turn_rate` with
+Signal tense, boolean names, content ids and units are checked in review.
+Units always go in the name or the doc comment: `turn_rate` with
 `## Fraction of full travel per second.`, or `interact_range` with
 `## … in metres.`
 
@@ -278,9 +279,11 @@ signals → enums → constants → static vars → @export vars
 | Unit tests | `godot --headless --path . -s res://addons/gut/gut_cmdln.gd` |
 | Repository rule tests | `python3 -m unittest discover -s tools/ci/tests` |
 
-CI runs all of them (Standards job and Godot job). The pre-commit hook runs
-`tools/lint.sh --staged` (formatting and lint of the staged files, plus the
-repository rules); skip it once with `git commit --no-verify` only if you
+CI runs all of them (Standards job and Godot job). `tools/lint.sh` checks
+tracked files and new files you haven't added yet. The pre-commit hook runs
+`tools/lint.sh --staged`, which formats and lints the *staged* content of the
+files being committed (copied out of the index), plus the repository rules
+on the working tree; skip it once with `git commit --no-verify` only if you
 will fix it before pushing.
 
 Tool versions are pinned in `tools/requirements-dev.txt`; the settings are

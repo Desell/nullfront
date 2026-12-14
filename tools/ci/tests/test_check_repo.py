@@ -74,6 +74,10 @@ class PlacementTest(unittest.TestCase):
         problems = check_repo.check_placement(repo({"data/ship/valve.gd": ""}))
         self.assertIn("belong under", problems[0])
 
+    def test_systems_holds_only_scripts(self):
+        files = {"systems/ship/layout.tres": "", "systems/ship/x.json": "", "systems/ship/a.gd": ""}
+        self.assertEqual(len(check_repo.check_placement(repo(files))), 2)
+
     def test_model_prefix_and_category(self):
         files = {
             "assets/models/props/valve.glb": "",
@@ -207,6 +211,9 @@ class CodePatternTest(unittest.TestCase):
 
     def test_authority_assert(self):
         self.assertEqual(len(self.check("\tassert(multiplayer.is_server())\n")), 1)
+        self.assertEqual(len(self.check('\tassert(is_multiplayer_authority(), "x")\n')), 1)
+        self.assertEqual(len(self.check("\tassert(get_multiplayer_authority() == 1)\n")), 1)
+        self.assertEqual(self.check("\tassert(speed >= 0.0)\n"), [])
 
     def test_hard_coded_key(self):
         self.assertEqual(len(self.check('\tlabel.text = "[E] Open"\n')), 1)

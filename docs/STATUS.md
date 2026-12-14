@@ -74,7 +74,7 @@ From `docs/PLAN.md` §6 (still open unless noted):
 11. The ship layout (rooms in a fore-to-aft line, room sizes, hatch placement) is Claude's greybox proposal, not a GDD decision. Review it in play before M5 builds systems into it.
 12. Drop ship docking: M1 only reserves a marked floor area in the cargo bay; how it docks is still open (PLAN Open Question 14).
 13. Caught by The Nothing / proximity steering (PLAN Q12): escape is real-time flying (decided below); still open: how control degrades, what "near" means, escape costs, what losing the ship means for the run.
-14. Architecture questions the GDD doesn't settle (network backend, where M2 flight code lives, floating origin, session autoload, save format, Landing Zone loading, event bus): `docs/ARCHITECTURE.md` §9, A1–A7.
+14. Architecture questions the GDD doesn't settle (network backend, where M2 flight code lives, floating origin, session autoload, save format, Landing Zone loading, event bus, game clock): `docs/ARCHITECTURE.md` §9, A1–A8. ADRs 0001–0008 are Proposed until Michael confirms them.
 
 ## Key decisions
 

@@ -1,8 +1,8 @@
 # ADR 0006: Static typing required; typing warnings are errors
 
-* **Status:** Accepted (2026-12-14)
+* **Status:** Proposed (2026-12-14)
 * **Owner:** lead developer
-* **Decided by:** Michael (merge of the engineering standards PR)
+* **Decided by:** Michael (pending: set to Accepted once he confirms, PR #42)
 
 ## Context
 

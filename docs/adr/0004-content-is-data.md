@@ -1,8 +1,8 @@
 # ADR 0004: Content is Resource data keyed by StringName ids
 
-* **Status:** Accepted (2026-12-14), recording the PLAN ground rule and M1
+* **Status:** Proposed (2026-12-14), recording the PLAN ground rule and M1
 * **Owner:** architect
-* **Decided by:** Michael (merge of the engineering standards PR)
+* **Decided by:** Michael (pending: set to Accepted once he confirms, PR #42)
 
 ## Context
 

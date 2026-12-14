@@ -7,14 +7,14 @@ why [ARCHITECTURE.md](../ARCHITECTURE.md) and
 
 | ADR | Decision | Status |
 |---|---|---|
-| [0001](0001-record-decisions-and-change-standards.md) | How we record decisions and change the standards | Accepted |
-| [0002](0002-server-authoritative-state.md) | Server-authoritative shared state; visuals derive from state | Accepted |
-| [0003](0003-interior-exterior-decoupling.md) | Interior fixed at the origin, universe moves around it | Accepted |
-| [0004](0004-content-is-data.md) | Content is `Resource` data keyed by `StringName` ids | Accepted |
-| [0005](0005-module-boundaries.md) | Modules in layers, dependencies checked by CI | Accepted |
-| [0006](0006-static-typing.md) | Static typing required; typing warnings are errors | Accepted |
-| [0007](0007-formatting-and-linting.md) | gdformat, gdlint, ruff, shellcheck and repo rules in CI and a pre-commit hook | Accepted |
-| [0008](0008-autoloads-and-signals.md) | Signals up, calls down; no event bus; autoloads only by ADR | Accepted |
+| [0001](0001-record-decisions-and-change-standards.md) | How we record decisions and change the standards | Proposed |
+| [0002](0002-server-authoritative-state.md) | Server-authoritative shared state; visuals derive from state | Proposed |
+| [0003](0003-interior-exterior-decoupling.md) | Interior fixed at the origin, universe moves around it | Proposed |
+| [0004](0004-content-is-data.md) | Content is `Resource` data keyed by `StringName` ids | Proposed |
+| [0005](0005-module-boundaries.md) | Modules in layers, dependencies checked by CI | Proposed |
+| [0006](0006-static-typing.md) | Static typing required; typing warnings are errors | Proposed |
+| [0007](0007-formatting-and-linting.md) | gdformat, gdlint, ruff, shellcheck and repo rules in CI and a pre-commit hook | Proposed |
+| [0008](0008-autoloads-and-signals.md) | Signals up, calls down; no event bus; autoloads only by ADR | Proposed |
 
 ## Roles
 
@@ -47,9 +47,11 @@ and breaks the next ten.
    addition, the *other* role reviews it: the lead developer reviews an
    architecture ADR, the architect reviews a code standards ADR. The
    reviewer says in a PR comment whether they agree and what they'd change.
-3. **Decide.** Michael decides by merging (or not). On merge, the status
-   becomes **Accepted** with the date; the PR sets it to Accepted as its
-   last commit after the review.
+3. **Decide.** Michael decides. Once he confirms (in the thread or on the
+   PR), the PR's last commit sets the status to **Accepted** with the date
+   and updates the matching STATUS.md Key decisions rows; then he merges.
+   An ADR merged while still **Proposed** is a draft rule: follow it, and
+   flip it to Accepted in a follow-up once he confirms.
 4. **Replace, don't edit.** An accepted ADR is not rewritten. A later ADR
    that changes it says "Supersedes 00NN", and the old one gets "Superseded
    by 00MM" in its status line. Typos and links can be fixed in place.

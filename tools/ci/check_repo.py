@@ -88,7 +88,9 @@ KEY_IN_STRING = re.compile(
 )  # fmt: skip
 UPWARD_NODE_PATH = re.compile(r"""(get_node(?:_or_null)?\(\s*["']\.\./|\$["']?\.\./)""")
 DOUBLE_PARENT = re.compile(r"get_parent\(\)\s*\.\s*get_parent\(\)")
-AUTHORITY_ASSERT = re.compile(r"\bassert\s*\([^)]*\b(is_server|multiplayer|authority)\b")
+# Any assert mentioning the server, multiplayer or authority, including
+# is_multiplayer_authority() (where \b would not match inside the word).
+AUTHORITY_ASSERT = re.compile(r"\bassert\s*\(.*(is_server|multiplayer|authority)")
 CLASS_NAME = re.compile(r"^class_name\s+(\w+)", re.M)
 EXTENDS_GUT = re.compile(r"^extends\s+GutTest\b", re.M)
 RES_PATH = re.compile(r"res://[\w./-]+")
@@ -199,6 +201,11 @@ def check_placement(repo: Repo) -> list[str]:
         if is_vendored(path):
             continue
         ext = ext_of(path)
+        if path.startswith("systems/") and ext not in ("gd", "uid"):
+            problems.append(
+                f"{path}: systems/ holds only scripts (.gd + .uid); data goes in data/, "
+                "assets in assets/ (ARCHITECTURE §3)"
+            )
         allowed = PLACEMENT.get(ext)
         if allowed and not path.startswith(allowed):
             problems.append(
@@ -445,7 +452,13 @@ def git(*args: str) -> str:
 
 
 def load_repo() -> Repo:
-    files = [f for f in git("ls-files", "-z").split("\0") if f]
+    # Tracked plus new files not yet added (but not ignored ones), so a new
+    # script without its .uid is caught before `git add`.
+    files = [
+        f
+        for f in git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
+        if f
+    ]
     # Unmerged files are listed once per stage; deleted-but-staged files are gone.
     files = [f for f in dict.fromkeys(files) if os.path.exists(os.path.join(ROOT, f))]
     eol = {}

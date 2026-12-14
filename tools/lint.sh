@@ -4,8 +4,8 @@
 #
 #   tools/lint.sh            check the whole repo
 #   tools/lint.sh --fix      format GDScript and Python in place, then check
-#   tools/lint.sh --staged   check only staged GDScript/Python/shell files
-#                            (repository checks always cover the whole repo)
+#   tools/lint.sh --staged   check the staged content of GDScript/Python/shell
+#                            files (repository checks cover the working tree)
 #
 # Needs: python3 -m pip install -r tools/requirements-dev.txt
 # Rules: docs/CODING_STANDARDS.md. The Godot-side checks (typed GDScript,
@@ -42,17 +42,52 @@ if [[ "$have_gdtoolkit" != "$want_gdtoolkit" ]]; then
   echo "lint: gdtoolkit $have_gdtoolkit installed, $want_gdtoolkit pinned; formatting may differ from CI." >&2
 fi
 
-# File lists (NUL-safe), never vendored code.
+# File lists, never vendored code. Full mode: tracked files plus new files
+# not yet added (not ignored ones). Staged mode: the staged content itself,
+# copied out of the index, so what is checked is what gets committed.
 list() {
   if ((staged)); then
-    git diff --cached --name-only --diff-filter=ACMR -z -- "$@"
+    git diff --cached --name-only --diff-filter=ACMR -- "$@"
   else
-    git ls-files -z -- "$@"
-  fi | { grep -zv '^addons/gut/' || true; }
+    git ls-files --cached --others --exclude-standard -- "$@"
+  fi | { grep -v '^addons/gut/' || true; }
 }
-mapfile -d '' gd_files < <(list '*.gd')
-mapfile -d '' py_files < <(list '*.py')
-mapfile -d '' sh_files < <(list '*.sh' '.githooks/*')
+# Plain assignments (not `< <(...)`) so a failing git stops the script
+# (set -e), as docs/CODING_STANDARDS.md §9 asks.
+gd_list="$(list '*.gd')"
+py_list="$(list '*.py')"
+sh_list="$(list '*.sh' '.githooks/*')"
+gd_files=()
+py_files=()
+sh_files=()
+if [[ -n "$gd_list" ]]; then mapfile -t gd_files <<< "$gd_list"; fi
+if [[ -n "$py_list" ]]; then mapfile -t py_files <<< "$py_list"; fi
+if [[ -n "$sh_list" ]]; then mapfile -t sh_files <<< "$sh_list"; fi
+
+if ! ((staged)); then
+  # A check that finds nothing to check must not pass (§9).
+  for kind in gd py sh; do
+    declare -n arr="${kind}_files"
+    if ((${#arr[@]} == 0)); then
+      echo "lint: found no .$kind files; run from a git checkout of the repo" >&2
+      exit 2
+    fi
+  done
+fi
+
+work="$PWD"
+if ((staged)) && ((${#gd_files[@]} + ${#py_files[@]} + ${#sh_files[@]})); then
+  if ((fix)); then
+    echo "lint: --fix and --staged can't be combined" >&2
+    exit 2
+  fi
+  work="$(mktemp -d)"
+  trap 'rm -rf "$work"' EXIT
+  git checkout-index --prefix="$work/" -- "${gd_files[@]}" "${py_files[@]}" "${sh_files[@]}"
+  cp gdlintrc gdformatrc ruff.toml "$work/"
+  mkdir -p "$work/tests"
+  cp tests/gdlintrc "$work/tests/"
+fi
 
 failed=0
 step() {
@@ -66,6 +101,7 @@ step() {
   fi
 }
 
+pushd "$work" > /dev/null
 if ((${#gd_files[@]})); then
   if ((fix)); then gdformat "${gd_files[@]}"; fi
   step "gdformat (GDScript formatting)" gdformat --check "${gd_files[@]}"
@@ -74,7 +110,7 @@ if ((${#gd_files[@]})); then
   game_gd=()
   test_gd=()
   for f in "${gd_files[@]}"; do
-    if [[ "$f" == tests/* ]]; then test_gd+=("$PWD/$f"); else game_gd+=("$f"); fi
+    if [[ "$f" == tests/* ]]; then test_gd+=("$work/$f"); else game_gd+=("$f"); fi
   done
   if ((${#game_gd[@]})); then step "gdlint (GDScript lint)" gdlint "${game_gd[@]}"; fi
   if ((${#test_gd[@]})); then
@@ -95,6 +131,10 @@ if ((${#sh_files[@]})); then
   else
     echo "skip  shellcheck not installed (pip install -r tools/requirements-dev.txt)" >&2
   fi
+fi
+popd > /dev/null
+if ((staged)) && ((${#gd_files[@]} + ${#py_files[@]} + ${#sh_files[@]} == 0)); then
+  echo "skip  formatters and linters: no staged GDScript, Python or shell files"
 fi
 step "repository rules (tools/ci/check_repo.py)" python3 tools/ci/check_repo.py
 if ! ((staged)); then

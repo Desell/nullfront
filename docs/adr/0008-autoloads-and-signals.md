@@ -1,8 +1,8 @@
 # ADR 0008: Signals up, calls down; no event bus; autoloads only by ADR
 
-* **Status:** Accepted (2026-12-14)
+* **Status:** Proposed (2026-12-14)
 * **Owner:** architect
-* **Decided by:** Michael (merge of the engineering standards PR)
+* **Decided by:** Michael (pending: set to Accepted once he confirms, PR #42)
 
 ## Context
 

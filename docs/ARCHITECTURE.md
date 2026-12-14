@@ -5,7 +5,8 @@ Owned by the architect role ([adr/README.md](adr/README.md)). Decisions are
 recorded as ADRs in [`docs/adr/`](adr/); this page is the current summary.
 Code style is in [CODING_STANDARDS.md](CODING_STANDARDS.md).*
 
-Machine-checked parts are marked **[checked]**: `tools/lint.sh` and CI fail
+The ADRs are **Proposed** until Michael confirms them (adr/README.md);
+until then follow them as draft rules. Machine-checked parts are marked **[checked]**: `tools/lint.sh` and CI fail
 when they are broken.
 
 ---
@@ -46,7 +47,7 @@ they go is listed under open questions (§9).
 
 | Folder | Holds | Owner | Rules |
 |---|---|---|---|
-| `systems/<module>/` | All game code (GDScript), one folder per module | Lead developer | Only `.gd` (+ `.uid`). **[checked]** |
+| `systems/<module>/` | All game code (GDScript), one folder per module | Lead developer | Only `.gd` (+ `.uid`); scripts outside `tools/`, `tests/` and `addons/` live here. **[checked]** |
 | `scenes/<area>/` | `.tscn` scenes: `ship/`, `props/`, `player/`, `exterior/`, `ui/`, `dev/`, `stress/` | Lead developer | A scene's root script lives in the matching `systems/` module. Node names PascalCase, optional `_<id>` suffix. **[checked]** |
 | `data/<domain>/` | Content as `.tres` Resources | Designer / lead developer | Never code. One folder per domain (`ship/`, later `items/`, `biomes/`...). |
 | `assets/models/<category>/` | Exported `.glb` (+ `.import`) | Art pipeline | Category prefix: `ship_`, `prop_`, `crew_`, `equip_`, `terrain_`, `world_`, `fx_`, `test_`. **[checked]** |
@@ -171,3 +172,4 @@ it possible:
 | A5 | Save format (Resource `.tres` vs JSON), slots, cloud saves | M10 |
 | A6 | How Landing Zones load: scene change, or a second world beside the ship | M3 |
 | A7 | Whether a global event bus is ever justified (audio cues, achievements) | when it comes up |
+| A8 | How game time is kept: one server-owned system clock that every system reads (rather than each counting its own chunks), and how fast travel's chunked costs and real-time play share the countdown (GDD §2 leaves this open) | M2 |
