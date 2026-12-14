@@ -199,3 +199,26 @@ func test_unreadable_image_is_a_problem_not_a_skip() -> void:
 	var result := BudgetChecker.new().check_path("res://does/not/exist.png")
 	assert_eq(result["kind"], "texture")
 	assert_eq(result["problems"].size(), 1)
+
+
+func test_confirmed_spec_budget_keys() -> void:
+	var budgets := BudgetChecker.load_budgets()
+	assert_has(budgets["frame"], "target_frame_ms_p95")
+	assert_lt(float(budgets["frame"]["target_frame_ms_p95"]), float(budgets["frame"]["frame_ms_p95"]),
+		"the 60 fps aim is stricter than the 30 fps floor")
+	assert_has(budgets, "build")
+	assert_lt(int(budgets["build"]["install_mb"]), 4096, "leaves room inside the 4 GB storage promise")
+
+
+func test_frame_time_aim_is_never_gated() -> void:
+	var Profiler := load("res://tools/godot/profile_scene.gd")
+	var frame: Dictionary = BudgetChecker.load_budgets()["frame"]
+	var strict: Dictionary = Profiler.gated_budgets(frame, false, true)
+	assert_has(strict, "frame_ms_p95")
+	assert_has(strict, "draw_calls")
+	assert_does_not_have(strict, "target_frame_ms_p95", "aim is never gated, even on min spec")
+	var ci: Dictionary = Profiler.gated_budgets(frame, false, false)
+	assert_does_not_have(ci, "frame_ms_p95")
+	assert_has(ci, "primitives")
+	var headless: Dictionary = Profiler.gated_budgets(frame, true, false)
+	assert_does_not_have(headless, "draw_calls")
