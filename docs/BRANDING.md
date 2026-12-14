@@ -88,6 +88,71 @@ SVGs).
 * On busy art or photos, use the one-colour white logo, or place the full
   colour logo on an ink (`#0F1317`) panel.
 
+## The logo as the graphic design standard
+
+The logo is the reference for all 2D graphic design in the game: menus,
+HUD, UI panels, splash and loading screens, icons, in-world signage and
+decals, and store and marketing art. When a design choice is open, match the
+logo. GDD Appendix A points here.
+
+**Palette**
+
+* Ink `#0F1317` for backgrounds and panels; white `#FFFFFF` for primary text
+  and key shapes.
+* Null cyan `#3CE3EA` for outlines, secondary text, selection, focus and
+  "system / scanner" information.
+* Accent orange `#F05D19` sparingly, for one thing at a time: the primary
+  action, a warning, the selected item. It plays the role the orange T plays
+  in the logo.
+* No purple or magenta anywhere in UI or graphics, except to show The Nothing
+  and its effects (storm warnings, void-corrupted items). Purple always means
+  danger from the storm.
+* Diegetic CRT screens keep their green and teal monospace readouts with red
+  alert bars (Appendix A); their frames, headers and icons follow this
+  standard.
+
+**Shapes and type**
+
+* Angular, squared letterforms like FRONT: straight stems, flat terminals,
+  large rounded outer corners only on round letters (O, U, R bowl), and
+  forward-leaning angled cuts on the right ends of top bars (as on the F
+  and T).
+* Panels, buttons and frames use straight edges with chamfered (cut)
+  corners, not soft rounded rectangles.
+* Outline (like NULL) for inactive, empty, unavailable or "being lost"
+  states; solid fill (like FRONT) for active, owned and confirmed states.
+* The forward chevron from the mark is the arrow for "next", "go", "jump",
+  "confirm" and heading indicators. It always points the way you travel.
+
+**Motifs**
+
+* **Sliced away:** straight diagonal cuts rising to the right (about 30°),
+  with each fragment re-outlined, for things being lost, erased, damaged or
+  disconnected (a lost system on the star map, a broken module, comms cut).
+* **Shards:** small parallelograms and triangles trailing to the left,
+  getting smaller and dimmer, for erasure, transitions and loading.
+* Use the motifs to carry meaning, not as decoration on everything: a calm
+  screen has none.
+
+**Do**
+
+* Keep layouts flat and readable: solid fills, hard edges, generous ink
+  space, as in the faceted low poly style.
+* Pair one cyan outline element with one solid white element, as the logo
+  pairs NULL and FRONT.
+* Use the flat logo files from `assets/branding/` as they are (see Files and
+  Clear space above); build glow in the engine if a screen needs it.
+
+**Don't**
+
+* Don't use purple, magenta or violet for anything that isn't The Nothing.
+* Don't use gradients, bevels, chrome, drop shadows or photo textures.
+* Don't use soft, rounded or script typefaces, or italic text for emphasis.
+* Don't let orange become a second main colour; if everything is orange,
+  nothing is the accent.
+* Don't slice or shatter things that aren't being lost; it would teach
+  players the wrong signal.
+
 ## Rebuilding the files
 
 The SVGs are generated from hand-placed geometry in
@@ -103,5 +168,5 @@ node tools/branding/render_previews.cjs      # writes the PNG previews (needs Pl
 
 ## Not done yet
 
-Using the logo in Godot (boot splash, main menu, window icon) is a separate,
-later task.
+Using the logo in Godot (boot splash, main menu, window icon) and building UI
+to this standard are separate, later tasks.
