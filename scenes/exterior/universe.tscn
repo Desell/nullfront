@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/exterior/universe.gd" id="1_uni"]
+[ext_resource type="Shader" path="res://assets/materials/star_field.gdshader" id="2_dust"]
+[ext_resource type="Material" path="res://assets/materials/palette/star_white.tres" id="3_star"]
+[ext_resource type="Material" path="res://assets/materials/palette/olive_khaki.tres" id="4_planet"]
+[ext_resource type="Material" path="res://assets/materials/palette/gunmetal.tres" id="5_moon"]
+[ext_resource type="Material" path="res://assets/materials/palette/metal_grey.tres" id="6_band"]
+
+[sub_resource type="Environment" id="Environment_space"]
+background_mode = 1
+background_color = Color(0.039, 0.055, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.2, 0.24, 0.34, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+
+[sub_resource type="ShaderMaterial" id="Mat_dust"]
+render_priority = 0
+shader = ExtResource("2_dust")
+shader_parameter/box_size = 600.0
+shader_parameter/velocity = Vector3(0, 0, 0)
+shader_parameter/streak_seconds = 0.03
+shader_parameter/color = Color(0.913725, 0.933333, 0.94902, 1)
+shader_parameter/energy = 2.5
+
+[sub_resource type="SphereMesh" id="Mesh_planet"]
+material = ExtResource("4_planet")
+radius = 2400.0
+height = 4800.0
+radial_segments = 14
+rings = 8
+
+[sub_resource type="SphereMesh" id="Mesh_moon"]
+material = ExtResource("5_moon")
+radius = 420.0
+height = 840.0
+radial_segments = 8
+rings = 5
+
+[sub_resource type="TorusMesh" id="Mesh_ring"]
+material = ExtResource("6_band")
+inner_radius = 3300.0
+outer_radius = 3900.0
+rings = 24
+ring_segments = 3
+
+[node name="Universe" type="Node3D"]
+script = ExtResource("1_uni")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_space")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, -0.612, 0.612, 0, 0.707, 0.707, -0.866, -0.354, 0.354, 0, 0, 0)
+light_color = Color(1, 0.86, 0.7, 1)
+light_energy = 1.3
+
+[node name="Dust" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Mat_dust")
+cast_shadow = 0
+
+[node name="Backdrop" type="Node3D" parent="."]
+
+[node name="FarStars" type="MultiMeshInstance3D" parent="Backdrop"]
+material_override = ExtResource("3_star")
+cast_shadow = 0
+
+[node name="Planet" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5200, 1400, -9000)
+mesh = SubResource("Mesh_planet")
+cast_shadow = 0
+
+[node name="Ring" type="MeshInstance3D" parent="Backdrop/Planet"]
+transform = Transform3D(0.97, 0.24, 0, -0.24, 0.97, 0.1, 0.024, -0.1, 1, 0, 0, 0)
+mesh = SubResource("Mesh_ring")
+cast_shadow = 0
+
+[node name="Moon" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4200, -900, -7000)
+mesh = SubResource("Mesh_moon")
+cast_shadow = 0

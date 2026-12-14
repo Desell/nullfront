@@ -12,6 +12,7 @@
     "alert_red":     { "hex": "#d63a2f", "roughness": 0.50, "metallic": 0.00, "emission": 0.8, "group": "screen", "notes": "Red alert bars on CRT screens." },
     "screen_green":  { "hex": "#3bd16f", "roughness": 0.40, "metallic": 0.00, "emission": 0.8, "group": "screen", "notes": "Green CRT readouts." },
     "teal_glow":     { "hex": "#2ec4b6", "roughness": 0.40, "metallic": 0.00, "emission": 1.2, "group": "screen", "notes": "Reactor core, Reconstitution Pod, scanner holograms." },
+    "star_white":    { "hex": "#e9eef2", "roughness": 0.50, "metallic": 0.00, "emission": 2.5, "group": "space", "notes": "Stars and distant suns seen through the viewports." },
     "void_purple":   { "hex": "#4a2470", "roughness": 0.90, "metallic": 0.00, "emission": 0.0, "group": "void", "notes": "RESERVED for The Nothing and void artifacts only." },
     "void_magenta":  { "hex": "#c13cff", "roughness": 0.50, "metallic": 0.00, "emission": 1.5, "group": "void", "notes": "RESERVED: silent lightning, void crystal glow." }
   }
