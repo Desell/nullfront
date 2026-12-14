@@ -7,15 +7,15 @@ why [ARCHITECTURE.md](../ARCHITECTURE.md) and
 
 | ADR | Decision | Status |
 |---|---|---|
-| [0001](0001-record-decisions-and-change-standards.md) | How we record decisions and change the standards | Proposed |
-| [0002](0002-server-authoritative-state.md) | Server-authoritative shared state; visuals derive from state | Proposed |
-| [0003](0003-interior-exterior-decoupling.md) | Interior fixed at the origin, universe moves around it | Proposed |
-| [0004](0004-content-is-data.md) | Content is `Resource` data keyed by `StringName` ids | Proposed |
-| [0005](0005-module-boundaries.md) | Modules in layers, dependencies checked by CI | Proposed |
-| [0006](0006-static-typing.md) | Static typing required; typing warnings are errors | Proposed |
-| [0007](0007-formatting-and-linting.md) | gdformat, gdlint, ruff, shellcheck and repo rules in CI and a pre-commit hook | Proposed |
-| [0008](0008-autoloads-and-signals.md) | Signals up, calls down; no event bus; autoloads only by ADR | Proposed |
-| [0009](0009-flight-module.md) | In-system flight is its own `flight` module (domain); ship, exterior and ui may use it, it uses neither | Proposed |
+| [0001](0001-record-decisions-and-change-standards.md) | How we record decisions and change the standards | Accepted |
+| [0002](0002-server-authoritative-state.md) | Server-authoritative shared state; visuals derive from state | Accepted |
+| [0003](0003-interior-exterior-decoupling.md) | Interior fixed at the origin, universe moves around it | Accepted |
+| [0004](0004-content-is-data.md) | Content is `Resource` data keyed by `StringName` ids | Accepted |
+| [0005](0005-module-boundaries.md) | Modules in layers, dependencies checked by CI | Accepted |
+| [0006](0006-static-typing.md) | Static typing required; typing warnings are errors | Accepted |
+| [0007](0007-formatting-and-linting.md) | gdformat, gdlint, ruff, shellcheck and repo rules in CI and a pre-commit hook | Accepted |
+| [0008](0008-autoloads-and-signals.md) | Signals up, calls down; no event bus; autoloads only by ADR | Accepted |
+| [0009](0009-flight-module.md) | In-system flight is its own `flight` module (domain); ship, exterior and ui may use it, it uses neither | Accepted |
 
 ## Roles
 

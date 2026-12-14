@@ -1,8 +1,8 @@
 # ADR 0002: The server owns shared state; visuals derive from state
 
-* **Status:** Proposed (2026-12-14), recording the M1 decision (PR #6)
+* **Status:** Accepted (2026-12-14), recording the M1 decision (PR #6)
 * **Owner:** architect
-* **Decided by:** Michael (pending: set to Accepted once he confirms, PR #42)
+* **Decided by:** Michael (accepted as proposed, 2026-12-14)
 
 ## Context
 

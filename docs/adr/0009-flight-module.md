@@ -1,8 +1,8 @@
 # ADR 0009: In-system flight lives in its own `flight` module
 
-* **Status:** Proposed (2026-12-14)
+* **Status:** Accepted (2026-12-14)
 * **Owner:** architect / lead developer
-* **Decided by:** Michael (pending: merge of PR #11)
+* **Decided by:** Michael (accepted as proposed, 2026-12-14)
 
 ## Context
 

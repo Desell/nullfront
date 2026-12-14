@@ -5,8 +5,7 @@ Owned by the architect role ([adr/README.md](adr/README.md)). Decisions are
 recorded as ADRs in [`docs/adr/`](adr/); this page is the current summary.
 Code style is in [CODING_STANDARDS.md](CODING_STANDARDS.md).*
 
-The ADRs are **Proposed** until Michael confirms them (adr/README.md);
-until then follow them as draft rules. Machine-checked parts are marked **[checked]**: `tools/lint.sh` and CI fail
+ADRs 0001–0009 were accepted by Michael on 2026-12-14. Machine-checked parts are marked **[checked]**: `tools/lint.sh` and CI fail
 when they are broken.
 
 ---
@@ -167,7 +166,7 @@ it possible:
 | # | Question | Needed by |
 |---|---|---|
 | A1 | Networking backend: Godot ENet vs Steam networking; host migration or "host leaves = session ends" (PLAN Q4) | ST2, M7 |
-| A2 | ~~Where in-system flight physics lives~~ proposed: its own `flight` module (ADR 0009, PR #11). | M2 |
+| A2 | ~~Where in-system flight physics lives~~ decided: its own `flight` module (ADR 0009, PR #11). | M2 |
 | A3 | Floating origin for `ExteriorView` (the ship's universe position grows without bound) | M2 |
 | A4 | Session/network service: an autoload (`Session`) or a node under `main`? | M7 |
 | A5 | Save format (Resource `.tres` vs JSON), slots, cloud saves | M10 |
