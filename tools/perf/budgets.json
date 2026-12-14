@@ -62,6 +62,10 @@
     "physics_active_objects": 150,
     "nodes": 20000
   },
+  "profile_scenes": {
+    "_doc": "Scenes CI profiles on every PR with tools/ci/profile_scenes.sh (software Vulkan, camera sweep). Add each playable scene here when it is created.",
+    "res://scenes/main.tscn": "M0 test bay (boot scene)"
+  },
   "exempt": {
     "_doc": "Paths skipped by the checks, each with the reason. Keep this short; prefer raising a budget in docs/PERFORMANCE.md."
   }

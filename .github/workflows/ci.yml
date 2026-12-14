@@ -81,6 +81,22 @@ jobs:
           git diff --exit-code --stat -- assets/materials/palette
       - name: Unit tests (GUT)
         run: godot --headless --path . -s res://addons/gut/gut_cmdln.gd
+      - name: Performance budgets (models, scenes, textures)
+        run: godot --headless --path . -s res://tools/godot/check_budgets.gd
+      - name: Install software Vulkan for profiling
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends mesa-vulkan-drivers xvfb
+      # Draw calls, primitives and objects in view are the same on any GPU, so
+      # they are gated here. Frame time from a software renderer means nothing
+      # and is not gated: profile on the min-spec PC (docs/PERFORMANCE.md).
+      - name: Profile scenes (render budgets)
+        run: tools/ci/profile_scenes.sh perf-reports
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-reports
+          path: perf-reports/
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Boot smoke test
         run: |
           godot --headless --path . --quit-after 120 2>&1 | tee boot.log

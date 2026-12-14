@@ -144,3 +144,25 @@ func test_committed_content_is_within_budget() -> void:
 			continue
 		var result := checker.check_path(path)
 		assert_eq(result["problems"].size(), 0, "%s: %s" % [path, ", ".join(result["problems"])])
+
+
+func test_profiler_percentiles() -> void:
+	var Profiler := load("res://tools/godot/profile_scene.gd")
+	var values := PackedFloat64Array()
+	for i in range(1, 101):
+		values.append(float(i))
+	var stats: Dictionary = Profiler._stats(values)
+	assert_almost_eq(stats["avg"], 50.5, 0.001)
+	assert_eq(stats["p50"], 50.0)
+	assert_eq(stats["p95"], 95.0)
+	assert_eq(stats["p99"], 99.0)
+	assert_eq(stats["max"], 100.0)
+	assert_eq(Profiler._stats(PackedFloat64Array())["p95"], 0.0)
+
+
+func test_every_profiled_scene_exists() -> void:
+	var scenes: Dictionary = BudgetChecker.load_budgets()["profile_scenes"]
+	assert_has(scenes, "res://scenes/main.tscn")
+	for path: String in scenes:
+		if not path.begins_with("_"):
+			assert_true(ResourceLoader.exists(path), "%s listed in profile_scenes" % path)
