@@ -80,7 +80,7 @@
 ## Appendix A — Art Direction (Low Poly)
 *Unnumbered on purpose so it does not shift existing section numbers. Reference images live in `docs/art/`.*
 
-* **Scope of the References:** The images are style references only (shape language, palette, lighting, mood). Content in them that the GDD does not define is **not in scope**: vehicles (the rover in 05), enemies or combat (the drone in 11), specific Merit/Flaw names, and the differing ship hulls across 06–11. In particular, "Void Paranoia" in 12 is not a valid flaw (flaws must follow the limits in the Scope Guardrails), and the four panels in 12 are example gear loadouts, not character classes.
+* **Scope of the References:** The images are concept art for inspiration, not fixed designs. Use them for shape language, palette, lighting and mood. Content in them that the GDD does not define is **not in scope**: vehicles (the rover in 05), enemies or combat (the drone in 11) and specific Merit/Flaw names. In particular, "Void Paranoia" in 12 is not a valid flaw (flaws must follow the limits in the Scope Guardrails), and the four panels in 12 are example gear loadouts, not character classes.
 
 * **Core Style — Faceted Low Poly:** Every surface reads as flat-shaded, hard-edged facets: terrain, rocks, ice, water swells, storm clouds, asteroids, planets and the ship itself. No smooth subdivision surfaces, no photoreal texturing. Detail comes from silhouette, chamfered panels, bolts, greebles, hazard stripes and color blocking, not high-frequency textures. Ship and gear stay chunky, industrial and readable at a glance (*The Expanse* "used tech", not sleek chrome).
 * **Hard-Surface Only:** Consistent with the hard-surface rule in `CLAUDE.md`, all assets are hard-surface: ship, props, terrain, suits (crew always fully suited and helmeted). No organic creature sculpting.
@@ -99,7 +99,8 @@
   * Living Quarters & Galley — `docs/art/04-ship-quarters-galley.png` (bunks with netting, galley, Archive Terminal, string lights, porthole).
   * Airlock, Cargo & Armory Bay — `docs/art/05-ship-cargo-airlock-bay.png` (open ramp, lockers, strapped crates, rover, floodlights).
 * **Exterior & Threat References:**
-  * Ship in flight — `docs/art/06-ship-in-flight.png` (blocky, modular hull with twin engine nacelles).
+  * Main ship (the persistent 4-room home ship) — `docs/art/06-ship-in-flight.png` (blocky, modular hull with twin engine nacelles) and the larger multi-pod hull in `docs/art/07-nothing-consuming-planet.png`. Treat both as inspiration for one main ship, not two designs.
+  * Drop ship (smaller lander that ferries crew between the main ship and Landing Zones) — the craft in `docs/art/08-biome-ice-surface.png` to `docs/art/11-wasteland-expedition-hud.png` (compact hull, landing legs, rear ramp, floodlights). *The drop ship is a new scope item that the GDD's gameplay sections do not yet cover.*
   * "The Nothing" consuming a system — `docs/art/07-nothing-consuming-planet.png` (spiral void storm shredding planets into debris).
 * **Per-Biome References (Landing Zones):**
   * Ice — `docs/art/08-biome-ice-surface.png` (pale blue faceted glaciers, crystals, sulfur-yellow ground breaks).
