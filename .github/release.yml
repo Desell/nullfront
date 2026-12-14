@@ -1,0 +1,21 @@
+# Categories for GitHub's generated release notes (docs/REPO.md §6). Squash
+# merges make each PR one line; labels come from docs/PROCESS.md and
+# .github/labeler.yml. Unlabelled PRs land in "Other changes".
+changelog:
+  exclude:
+    authors: [dependabot]
+  categories:
+    - title: Gameplay and engine
+      labels: ["area:engine"]
+    - title: Art and assets
+      labels: ["area:art"]
+    - title: UX and UI
+      labels: ["area:ux"]
+    - title: Design
+      labels: ["area:design"]
+    - title: Fixes
+      labels: ["type:bug"]
+    - title: Tooling, CI and process
+      labels: ["area:tooling", "area:process"]
+    - title: Other changes
+      labels: ["*"]

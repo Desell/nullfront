@@ -1,21 +1,34 @@
 # Godot 4 editor cache and imported assets (rebuilt on import)
 .godot/
 *.translation
-# Exported builds
+# Exported builds and release packages (published as GitHub Release files,
+# never committed; docs/REPO.md §6)
 build/
+dist/
+# Godot 3 import cache, in case an old tool recreates it. Godot 4 *.import
+# files next to assets ARE committed: they hold import settings.
+.import/
 # Profiler reports (tools/ci/profile_scenes.sh)
 perf-reports/
 # Export credentials are kept in .godot/, never commit keystores or passwords
 *.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
 export_credentials.cfg
+.env
+.env.*
 # Mono/C# (not used yet)
 .mono/
 data_*/
 mono_crash.*.json
 
-# Blender backups and autosaves. The .blend sources themselves ARE committed.
-*.blend1
-*.blend2
+# Blender backups and autosaves (Blender keeps up to 32: .blend1 ... .blend32).
+# The .blend sources themselves ARE committed.
+*.blend[0-9]
+*.blend[0-9][0-9]
 *.blend@
 quit.blend
 # Python
@@ -32,3 +45,7 @@ desktop.ini
 !.vscode/extensions.json
 .idea/
 *.swp
+*~
+# Merge leftovers
+*.orig
+*.rej

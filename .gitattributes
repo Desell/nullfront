@@ -56,6 +56,10 @@ CODEOWNERS      text eol=lf
 *.aiff      filter=lfs diff=lfs merge=lfs -text
 *.mp4       filter=lfs diff=lfs merge=lfs -text
 *.mov       filter=lfs diff=lfs merge=lfs -text
+*.spp       filter=lfs diff=lfs merge=lfs -text
+*.sbsar     filter=lfs diff=lfs merge=lfs -text
+*.zip       filter=lfs diff=lfs merge=lfs -text
+*.7z        filter=lfs diff=lfs merge=lfs -text
 
 # Small, game-ready binaries stay as normal git blobs so CI and the editor
 # work without LFS: exported low poly .glb models, .png/.jpg textures and
@@ -71,6 +75,14 @@ CODEOWNERS      text eol=lf
 *.ttf       binary
 *.otf       binary
 *.woff2     binary
+*.ico       binary
+*.icns      binary
+*.res       binary
+*.scn       binary
+*.bin       binary
+*.ktx2      binary
+*.dds       binary
+*.pck       binary
 *.woff      binary
 *.fnt       binary
 

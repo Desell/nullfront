@@ -1,0 +1,16 @@
+# Keeps the SHA-pinned GitHub Actions current (docs/REPO.md §3). Godot, GUT and
+# bpy are pinned by hand (.godot-version, addons/gut, BPY_VERSION in ci.yml)
+# and are upgraded on purpose, not by a bot.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Deps" # PR title "Deps: ..." passes the PR title check
+    open-pull-requests-limit: 3

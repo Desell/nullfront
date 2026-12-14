@@ -1,0 +1,43 @@
+name: PR title
+
+# The PR title becomes the squash commit on main, so it follows the convention
+# in docs/REPO.md §5: "<Scope>: <summary>", e.g. "M2: flyable ship" or
+# "Docs: UX guide". Runs on title edits too. No checkout, no secrets; the title
+# is read from an env var, never pasted into the script.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: 'Title is "<Scope>: <summary>"'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        shell: bash
+        run: |
+          echo "Title: $TITLE"
+          scope='(M[0-9]+|Docs|Design|Art|Branding|Engine|UX|Perf|QA|CI|Repo|Process|Standards|Tools|Fix|Deps|Release|Revert)'
+          # GitHub's Revert button titles a PR 'Revert "<original title>"'.
+          if [[ "$TITLE" =~ ^Revert\ \".+\"$ ]]; then
+            echo "Revert PR: OK."
+            exit 0
+          fi
+          if [[ ! "$TITLE" =~ ^${scope}:\ [^[:space:]].{2,}$ ]]; then
+            echo "::error::PR title must be '<Scope>: <summary>' with Scope one of M<n>, Docs, Design, Art, Branding, Engine, UX, Perf, QA, CI, Repo, Process, Standards, Tools, Fix, Deps, Release, Revert (docs/REPO.md §5)."
+            exit 1
+          fi
+          if [[ "$TITLE" == *. ]]; then
+            echo "::error::PR title should not end with a period."
+            exit 1
+          fi
+          if (( ${#TITLE} > 100 )); then
+            echo "::error::PR title is ${#TITLE} characters; keep it to 100 or fewer."
+            exit 1
+          fi
