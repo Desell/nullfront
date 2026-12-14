@@ -194,9 +194,21 @@ jobs:
       - name: All required jobs passed or were skipped
         env:
           RESULTS: ${{ toJSON(needs.*.result) }}
+          WANT_GODOT: ${{ needs.changes.outputs.godot }}
+          GOT_GODOT: ${{ needs.godot.result }}
+          WANT_BLENDER: ${{ needs.changes.outputs.blender }}
+          GOT_BLENDER: ${{ needs.blender.result }}
         run: |
           echo "Job results: $RESULTS"
           if echo "$RESULTS" | grep -qE '"(failure|cancelled)"'; then
             echo "::error::A CI job failed or was cancelled."
             exit 1
+          fi
+          # A job the path filter asked for must have run and passed, not
+          # been skipped for some other reason.
+          if [[ "$WANT_GODOT" == "true" && "$GOT_GODOT" != "success" ]]; then
+            echo "::error::The Godot job was needed but its result is '$GOT_GODOT'."; exit 1
+          fi
+          if [[ "$WANT_BLENDER" == "true" && "$GOT_BLENDER" != "success" ]]; then
+            echo "::error::The Blender job was needed but its result is '$GOT_BLENDER'."; exit 1
           fi

@@ -57,8 +57,12 @@ Rulesets, not classic branch protection: they are JSON in the repo
   Rules and back.
 
 **Release tags** (`tools/github/ruleset-tags.json`, `refs/tags/v*`): tags can
-be created but never moved or deleted, so a published version always points at
-the same commit.
+be created but not moved or deleted, so a published version always points at
+the same commit. Repository admins can bypass this one ruleset, only so a tag
+that `release.yml` rejected (not on `main`, wrong version) can be deleted:
+`git push origin :refs/tags/vX.Y.Z`. Never delete or move a tag that has a
+published release. (Agents act through the admin account too, so this is a
+process rule for them: agents never touch tags.)
 
 ### Applying them (owner action)
 
@@ -67,6 +71,7 @@ refuses settings writes), so Michael runs the script once from a machine
 with `gh auth login` as Desell:
 
 ```sh
+tools/github/apply_repo_settings.sh --dry-run     # optional: print every call and JSON, change nothing
 tools/github/apply_repo_settings.sh --no-checks   # now: everything except required checks
 # after the PR that adds "CI result" and "PR title" is merged:
 tools/github/apply_repo_settings.sh               # adds the required checks
@@ -74,8 +79,9 @@ tools/github/apply_repo_settings.sh               # adds the required checks
 
 The two steps exist because `CI result` and `PR title` don't exist until this
 PR merges; requiring them earlier would block every open PR. After step 2, an
-open PR that last ran CI before the merge needs one new push or a re-run to
-report `CI result`. The script is idempotent and only reports what it set.
+open PR that last ran CI before the merge needs a new push or the "Update
+branch" button to report `CI result`. A plain re-run is not enough: it reuses
+the PR's old merge commit and that commit's `ci.yml`. The script is idempotent and only reports what it set.
 
 Labels and milestones are a separate script, `tools/github/setup_repo.sh`
 (`docs/PROCESS.md`).
@@ -91,7 +97,8 @@ Labels and milestones are a separate script, `tools/github/setup_repo.sh`
 | `labeler.yml` | PRs (from `docs/PROCESS.md`) | Adds area/review labels |
 
 **One required check.** `CI result` needs every other CI job and passes only
-when each one passed or was skipped on purpose. Branch protection requires that
+when each one passed or was skipped on purpose (a job the path filter asked
+for must have passed, not been skipped). Branch protection requires that
 one name, so jobs can be added, renamed or split in `ci.yml` without touching
 the ruleset. **When you add a job to `ci.yml`, add it to `result.needs`.**
 
@@ -115,7 +122,12 @@ and manual runs always run everything.
 
 **Security.**
 * `permissions: contents: read` at the top of every workflow; a job that needs
-  more says so on the job (only `release.yml` writes, to create the draft).
+  more says so on the job. Known exceptions that write: `release.yml`
+  (`contents: write`, to create the draft release), `labeler.yml`
+  (`pull-requests: write`, via `pull_request_target`, which is safe only
+  because it never checks out PR code), and any QA job that comments a test
+  report on a PR (`pull-requests: write`, on that job only). Every new
+  exception is listed here.
 * Every action is pinned to a full commit SHA with the version in a comment.
   Dependabot (`.github/dependabot.yml`) bumps them weekly in one grouped PR.
 * Checkouts use `persist-credentials: false` so later steps can't reuse the token.
@@ -132,7 +144,8 @@ public, so Actions minutes and artifact storage are free, but short retention
 keeps the Actions tab usable. Releases (§6) are the permanent builds.
 
 **Nightly slot for QA.** `nightly.yml` is where slow checks go (soak tests,
-long profiles, full-history audits). Add jobs under the `# QA:` line. Nightly
+long profiles, full-history audits). Add jobs under the `# QA:` line; don't create a second
+nightly workflow or schedule. Nightly
 jobs are not required checks; a failure shows in the Actions tab and GitHub
 emails the owner. CI itself also runs nightly on `main` (`ci.yml` schedule),
 so a breakage from a dependency or runner change is noticed within a day.
@@ -179,8 +192,10 @@ it that way:
   **`<Scope>: <summary>`**, matching the history so far (`M1: ship interior...`,
   `Docs: ...`, `Branding: ...`):
   `M<n>` (milestone work), `Docs`, `Design`, `Art`, `Branding`, `Engine`, `UX`,
-  `Perf`, `QA`, `CI`, `Repo`, `Process`, `Tools`, `Fix`, `Deps`, `Release`,
-  `Revert`. Summary in plain words, no trailing period, at most 100 characters.
+  `Perf`, `QA`, `CI`, `Repo`, `Process`, `Standards`, `Tools`, `Fix`, `Deps`,
+  `Release`, `Revert`. Summary in plain words, no trailing period, at most 100
+  characters. GitHub's Revert button title, `Revert "<original title>"`, is
+  accepted as is.
   `pr-title.yml` enforces it. This is deliberately not Conventional Commits:
   the scopes say which part of the game changed, which is what the changelog
   needs.
@@ -198,13 +213,17 @@ it that way:
 * **Cutting a release:**
   1. PR `Release: vX.Y.Z` that sets `config/version="X.Y.Z"` in `project.godot`
      and adds the release line to `docs/STATUS.md`; merge it.
-  2. Tag the merge commit on `main` and push the tag:
+  2. Check the version first (`grep config/version project.godot` on
+     `origin/main` must say `X.Y.Z`), then tag the merge commit on `main` and
+     push the tag:
      `git tag -a vX.Y.Z -m "vX.Y.Z" origin/main && git push origin vX.Y.Z`.
   3. `release.yml` checks the tag is on `main` and matches `project.godot`,
      runs the tests, exports Linux and Windows, packages them with
      `SHA256SUMS.txt` and opens a **draft** release with generated notes
      (`0.x` versions are marked pre-release).
   4. Michael reads the draft and publishes it.
+  5. If `release.yml` rejects the tag, delete it (`git push origin
+     :refs/tags/vX.Y.Z`; admins only, see §2), fix the cause and tag again.
 * **Changelog:** the release notes, generated from squash-merged PR titles and
   grouped by the `area:*`/`type:*` labels (`.github/release.yml`). No
   hand-written CHANGELOG file to keep in sync.

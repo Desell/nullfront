@@ -23,9 +23,14 @@ jobs:
         shell: bash
         run: |
           echo "Title: $TITLE"
-          scope='(M[0-9]+|Docs|Design|Art|Branding|Engine|UX|Perf|QA|CI|Repo|Process|Tools|Fix|Deps|Release|Revert)'
+          scope='(M[0-9]+|Docs|Design|Art|Branding|Engine|UX|Perf|QA|CI|Repo|Process|Standards|Tools|Fix|Deps|Release|Revert)'
+          # GitHub's Revert button titles a PR 'Revert "<original title>"'.
+          if [[ "$TITLE" =~ ^Revert\ \".+\"$ ]]; then
+            echo "Revert PR: OK."
+            exit 0
+          fi
           if [[ ! "$TITLE" =~ ^${scope}:\ [^[:space:]].{2,}$ ]]; then
-            echo "::error::PR title must be '<Scope>: <summary>' with Scope one of M<n>, Docs, Design, Art, Branding, Engine, UX, Perf, QA, CI, Repo, Process, Tools, Fix, Deps, Release, Revert (docs/REPO.md §5)."
+            echo "::error::PR title must be '<Scope>: <summary>' with Scope one of M<n>, Docs, Design, Art, Branding, Engine, UX, Perf, QA, CI, Repo, Process, Standards, Tools, Fix, Deps, Release, Revert (docs/REPO.md §5)."
             exit 1
           fi
           if [[ "$TITLE" == *. ]]; then

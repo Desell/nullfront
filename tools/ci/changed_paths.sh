@@ -19,7 +19,7 @@ fi
 
 files="$(git diff --name-only "$BASE_SHA"...HEAD)"
 echo "Changed files:"
-echo "$files" | sed 's/^/  /'
+while IFS= read -r f; do echo "  $f"; done <<< "$files"
 
 # Changing CI itself runs everything.
 ci_paths='^(\.github/workflows/ci\.yml$|tools/ci/)'
