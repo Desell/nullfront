@@ -1,0 +1,15 @@
+# Python tooling (Blender scripts, CI helpers) lint and format settings.
+# Run with tools/lint.sh. Rules: docs/CODING_STANDARDS.md §9.
+line-length = 100
+target-version = "py313"
+# Python files only (ruff can also format code blocks inside Markdown).
+extend-exclude = ["*.md", "addons/gut"]
+
+[lint]
+# pycodestyle errors, pyflakes, import order, warnings, bugbear.
+select = ["E4", "E7", "E9", "F", "I", "W", "B"]
+
+[lint.per-file-ignores]
+# bpy must be imported before bmesh/mathutils when bpy runs as a module, so
+# the import order in Blender scripts is deliberate.
+"tools/blender/**" = ["I001"]

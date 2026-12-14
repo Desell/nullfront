@@ -14,11 +14,11 @@ signal assist_changed(on: bool)
 @export var model: FlightModel
 ## The bridge helm: who flies, and their input.
 @export var helm: HelmControl
-@export var power_grid: PowerGrid
-## Thrusters only fire while this circuit has power.
-@export var drive_circuit: StringName = &"drive"
 
 var body: FlightBody
+## Thrusters only fire while this is true. The ship sets it from its drive
+## circuit (Ship wires the power grid; flight doesn't depend on ship).
+var drive_powered := true
 ## What the ship can hit (the universe's asteroid field). Set by Main.
 var obstacles: ObstacleField
 ## Transform before the last step, for smooth rendering between ticks.
@@ -51,7 +51,7 @@ func tick(delta: float, input: FlightInput = null) -> void:
 	if input == null:
 		input = helm.take_pilot_input() if helm else FlightInput.new()
 	previous_transform = body.get_transform()
-	body.thrusters_powered = power_grid.is_powered(drive_circuit) if power_grid else true
+	body.thrusters_powered = drive_powered
 	body.steering_multiplier = get_steering_multiplier()
 	var was_assist := body.assist
 	var was_destroyed := body.is_destroyed()

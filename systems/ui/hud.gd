@@ -33,7 +33,12 @@ func _ready() -> void:
 	%Quit.pressed.connect(func() -> void: get_tree().quit())
 
 
-func bind(p: PlayerController, ext: ExteriorView, ship_flight: ShipFlight = null, ship_helm: HelmControl = null) -> void:
+func bind(
+	p: PlayerController,
+	ext: ExteriorView,
+	ship_flight: ShipFlight = null,
+	ship_helm: HelmControl = null
+) -> void:
 	player = p
 	exterior = ext
 	flight = ship_flight
@@ -59,8 +64,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("debug_overlay"):
 		_debug.visible = not _debug.visible
-	elif event is InputEventMouseButton and event.pressed and not _pause.visible \
-			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	elif (
+		event is InputEventMouseButton
+		and event.pressed
+		and not _pause.visible
+		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -83,7 +92,9 @@ static func key_name(action: StringName) -> String:
 			if DisplayServer.get_name() == "headless":
 				return OS.get_keycode_string(key.physical_keycode)
 			# Bound by position: show the label on this keyboard layout.
-			return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode))
+			return OS.get_keycode_string(
+				DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
+			)
 	return String(action)
 
 
@@ -98,10 +109,18 @@ func _process(_delta: float) -> void:
 	_hold.value = maxf(progress, 0.0)
 	if _debug.visible:
 		var space := player.current_space.display_name if player.current_space else "-"
-		_debug.text = "FPS %d\nPOS %.1f %.1f %.1f\nROOM %s\nSHIP %.0f m/s\nROOMS VISITED %s" % [
-			Engine.get_frames_per_second(), player.global_position.x, player.global_position.y,
-			player.global_position.z, space, exterior.speed if exterior else 0.0,
-			", ".join(player.visited_spaces)]
+		_debug.text = (
+			"FPS %d\nPOS %.1f %.1f %.1f\nROOM %s\nSHIP %.0f m/s\nROOMS VISITED %s"
+			% [
+				Engine.get_frames_per_second(),
+				player.global_position.x,
+				player.global_position.y,
+				player.global_position.z,
+				space,
+				exterior.speed if exterior else 0.0,
+				", ".join(player.visited_spaces)
+			]
+		)
 	_update_flight()
 
 
@@ -119,8 +138,14 @@ func _update_flight() -> void:
 		if _nearest_age <= 0.0:
 			# Linear scan of every rock: a few times a second is plenty.
 			_nearest_age = 0.25
-			_nearest = flight.obstacles.nearest_surface_distance(flight.body.position) if flight.obstacles else INF
-		_flight.text = flight_debug_text(flight, _nearest) + ("\n\n" + flight_keys_text() if flying else "")
+			_nearest = (
+				flight.obstacles.nearest_surface_distance(flight.body.position)
+				if flight.obstacles
+				else INF
+			)
+		_flight.text = (
+			flight_debug_text(flight, _nearest) + ("\n\n" + flight_keys_text() if flying else "")
+		)
 
 
 func _stick_home() -> Vector2:
@@ -132,12 +157,20 @@ static func flight_debug_text(ship_flight: ShipFlight, nearest := INF) -> String
 	var v := b.body_velocity()
 	var w := b.angular_velocity * (180.0 / PI)
 	var lines := [
-		"// FLIGHT  %s%s" % ["ASSIST" if b.assist else "MANUAL (NEWTONIAN)",
-			"" if b.can_thrust() else "  THRUST OFFLINE"],
+		(
+			"// FLIGHT  %s%s"
+			% [
+				"ASSIST" if b.assist else "MANUAL (NEWTONIAN)",
+				"" if b.can_thrust() else "  THRUST OFFLINE"
+			]
+		),
 		"SPEED   %8.1f m/s" % b.velocity.length(),
 		"VEL     fwd %7.1f  stb %6.1f  up %6.1f" % [-v.z, v.x, v.y],
 		"ROT     pit %6.1f  yaw %6.1f  rol %6.1f deg/s" % [w.x, -w.y, -w.z],
-		"THRUST  %7.0f kN   RCS %7.0f kN*m" % [b.last_force_body.length() / 1000.0, b.last_torque_body.length() / 1000.0],
+		(
+			"THRUST  %7.0f kN   RCS %7.0f kN*m"
+			% [b.last_force_body.length() / 1000.0, b.last_torque_body.length() / 1000.0]
+		),
 		"MASS    %8.1f t" % (b.mass() / 1000.0),
 		"FUEL    %8.1f kg  (%d%%)" % [b.fuel.amount, roundi(b.fuel.fraction() * 100.0)],
 		"HULL    %8.1f / %d" % [b.hull, roundi(b.model.hull_max)],
@@ -152,15 +185,25 @@ static func flight_debug_text(ship_flight: ShipFlight, nearest := INF) -> String
 static func flight_keys_text() -> String:
 	var k := func(action: StringName) -> String: return key_name(action)
 	return (
-		"[%s/%s] fwd/back  [%s/%s] strafe  [%s/%s] up/down\n"
-		% [
-			k.call(&"flight_forward"), k.call(&"flight_back"), k.call(&"flight_strafe_left"),
-			k.call(&"flight_strafe_right"), k.call(&"flight_up"), k.call(&"flight_down")
-		]
-		+ "[mouse] pitch/yaw  [%s/%s] roll  [%s] assist  [%s] full stop\n"
-		% [
-			k.call(&"flight_roll_left"), k.call(&"flight_roll_right"),
-			k.call(&"flight_assist_toggle"), k.call(&"flight_full_stop")
-		]
+		(
+			"[%s/%s] fwd/back  [%s/%s] strafe  [%s/%s] up/down\n"
+			% [
+				k.call(&"flight_forward"),
+				k.call(&"flight_back"),
+				k.call(&"flight_strafe_left"),
+				k.call(&"flight_strafe_right"),
+				k.call(&"flight_up"),
+				k.call(&"flight_down")
+			]
+		)
+		+ (
+			"[mouse] pitch/yaw  [%s/%s] roll  [%s] assist  [%s] full stop\n"
+			% [
+				k.call(&"flight_roll_left"),
+				k.call(&"flight_roll_right"),
+				k.call(&"flight_assist_toggle"),
+				k.call(&"flight_full_stop")
+			]
+		)
 		+ "[%s] leave helm" % k.call(&"flight_leave_helm")
 	)

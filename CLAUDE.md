@@ -3,6 +3,11 @@
 Before implementing any feature, scene, shader, or Blender asset, read and follow our Game Design Document:
 @docs/GDD.md
 
+## Read this first: engineering standards (all code, scenes, data, tooling)
+- Run `tools/setup_dev.sh` once per clone/session (pinned linters + pre-commit hook); run `tools/lint.sh` (`--fix` formats) before every push.
+- Code follows docs/CODING_STANDARDS.md: static typing everywhere (untyped code doesn't compile), signals up / calls down, server-owned shared state with visuals from state, `push_error` + `return` (never `assert`) for guards, no hard-coded content or keys, tests for every behaviour.
+- Structure follows docs/ARCHITECTURE.md: modules in `systems/` only use what `tools/ci/architecture.json` allows; new modules or rule changes need an ADR (docs/adr/README.md).
+
 ## Key Architectural Rules
 - Follow Section 5 (AI-First Production Guardrails): hard-surface geometry only, no organic creature sculpting.
 - Follow Section 6 (Scope Guardrails): do not implement cut features.

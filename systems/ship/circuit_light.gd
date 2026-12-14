@@ -6,8 +6,10 @@ extends Light3D
 @export var circuit_id: StringName = &"lights_bridge"
 @export var bulb: GeometryInstance3D
 
+
 func _ready() -> void:
 	add_to_group(PowerGrid.CONSUMERS_GROUP)
+
 
 func set_powered(powered: bool) -> void:
 	visible = powered

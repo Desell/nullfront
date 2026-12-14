@@ -104,7 +104,9 @@ func test_done_when_walk_all_rooms_flip_breaker_fly_stars_move() -> void:
 	assert_true(await use(breaker, Vector3(0, 0.33, 0)), "crosshair on the breaker")
 	assert_false(breaker.is_on(), "breaker flipped off")
 	assert_false(ship.power_grid.is_powered(&"lights_galley"), "galley circuit is dead")
-	assert_false((ship.get_node("Galley/LampPort/Light") as Light3D).visible, "galley lamps went out")
+	assert_false(
+		(ship.get_node("Galley/LampPort/Light") as Light3D).visible, "galley lamps went out"
+	)
 
 	# Round the reactor to the aft corridor and the cargo bay
 	assert_true(await walk_to(-3.0, 10.5), "round the reactor")
@@ -118,7 +120,9 @@ func test_done_when_walk_all_rooms_flip_breaker_fly_stars_move() -> void:
 	var travelled := exterior.ship_transform.origin.distance_to(start_origin)
 	assert_gt(travelled, 300.0, "the ship flew through the universe")
 	var dust: ShaderMaterial = exterior.universe.get_node("Dust").material_override
-	assert_gt((dust.get_shader_parameter("velocity") as Vector3).length(), 25.0, "star dust streams past")
+	assert_gt(
+		(dust.get_shader_parameter("velocity") as Vector3).length(), 25.0, "star dust streams past"
+	)
 	# ...while the interior never moved.
 	assert_eq(ship.global_transform, ship_pose, "the interior stayed exactly where it was")
 
@@ -136,13 +140,23 @@ func test_interior_is_still_while_cruising() -> void:
 		await wait_physics_frames(1)
 		heights.append(player.global_position.y)
 		positions.append(player.global_position)
-	assert_almost_eq(heights.max() - heights.min(), 0.0, 0.0005, "standing still means standing still")
-	assert_almost_eq(positions[0].distance_to(positions[-1]), 0.0, 0.0005, "no drift while the ship flies")
+	assert_almost_eq(
+		heights.max() - heights.min(), 0.0, 0.0005, "standing still means standing still"
+	)
+	assert_almost_eq(
+		positions[0].distance_to(positions[-1]), 0.0, 0.0005, "no drift while the ship flies"
+	)
 
 
 func test_exterior_camera_follows_the_player_camera() -> void:
 	await wait_process_frames(2)
 	var ext: ExteriorView = main.exterior
-	var expected: Transform3D = ext.ship_transform * (main.ship.global_transform.affine_inverse() * player.camera.global_transform)
-	assert_true(ext.camera.global_transform.is_equal_approx(expected), "exterior camera mirrors the player's view")
+	var expected: Transform3D = (
+		ext.ship_transform
+		* (main.ship.global_transform.affine_inverse() * player.camera.global_transform)
+	)
+	assert_true(
+		ext.camera.global_transform.is_equal_approx(expected),
+		"exterior camera mirrors the player's view"
+	)
 	assert_eq(ext.camera.fov, player.camera.fov)

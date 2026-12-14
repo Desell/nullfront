@@ -179,3 +179,14 @@ func test_dev_reset_key_restores_the_ship() -> void:
 	assert_eq(flight.body.fuel.amount, flight.model.propellant_start_kg)
 	assert_eq(flight.body.position, Vector3.ZERO)
 	assert_true(flight.body.can_thrust())
+
+
+func test_drive_breaker_in_engineering_cuts_the_thrusters() -> void:
+	var breaker: Breaker = main.ship.get_node("Engineering/Breaker_drive")
+	assert_true(flight.drive_powered)
+	breaker.server_set_on(false)
+	assert_false(flight.drive_powered, "Ship wires the drive circuit to flight")
+	flight.tick(1.0 / 60.0, FlightInput.new())
+	assert_false(flight.body.can_thrust())
+	breaker.server_set_on(true)
+	assert_true(flight.drive_powered)

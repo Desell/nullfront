@@ -14,6 +14,28 @@
 *.md        text eol=lf
 *.svg       text eol=lf
 *.bat       text eol=crlf
+*.gdshaderinc text eol=lf
+*.sh        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.toml      text eol=lf
+*.txt       text eol=lf
+*.js        text eol=lf
+*.cjs       text eol=lf
+*.mjs       text eol=lf
+*.csv       text eol=lf
+# Dotfiles and extension-less config. Every tracked file needs an explicit
+# rule: tools/ci/check_repo.py fails on files left to text=auto.
+.gitattributes  text eol=lf
+.gitignore      text eol=lf
+.gitkeep        text eol=lf
+.gdignore       text eol=lf
+.editorconfig   text eol=lf
+.godot-version  text eol=lf
+gdlintrc        text eol=lf
+gdformatrc      text eol=lf
+.githooks/*     text eol=lf
+CODEOWNERS      text eol=lf
 
 # Large art sources live in the repo through Git LFS (install: git lfs install).
 # Blender sources are always committed; see docs/BLENDER_PIPELINE.md.
@@ -49,6 +71,8 @@
 *.ttf       binary
 *.otf       binary
 *.woff2     binary
+*.woff      binary
+*.fnt       binary
 
 # Exception: the tiny generated pipeline test cube is a normal blob so the M0
 # pipeline works on any machine, LFS or not. Real assets use LFS.

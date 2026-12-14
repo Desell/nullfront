@@ -36,7 +36,13 @@ func _update_target() -> void:
 	var found: Interactable = null
 	if is_colliding():
 		found = interactable_from(get_collider())
-		if found and (not found.enabled or get_collision_point().distance_to(global_position) > found.interact_range):
+		if (
+			found
+			and (
+				not found.enabled
+				or get_collision_point().distance_to(global_position) > found.interact_range
+			)
+		):
 			found = null
 	if found != target:
 		target = found
@@ -54,7 +60,11 @@ static func interactable_from(collider: Object) -> Interactable:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_multiplayer_authority() or input_suspended or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if (
+		not is_multiplayer_authority()
+		or input_suspended
+		or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	):
 		return
 	if event.is_action_pressed("interact"):
 		press_primary()

@@ -29,6 +29,7 @@ Plan: `docs/PLAN.md`.
 * Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #8).
 * Logo made the graphic design standard: rules in `docs/BRANDING.md`, GDD Appendix A, CLAUDE.md (PR #9).
 * UX design guide: interaction principles, controls and rebinding, accessibility (measured contrast and colour-blind checks), screen flows and wireframes, open UX questions, in `docs/UX.md`; UX review checklist in `docs/WORKFLOW.md` (PR #10).
+* Engineering standards: `docs/ARCHITECTURE.md`, `docs/CODING_STANDARDS.md`, ADRs 0001–0008 in `docs/adr/` (how standards change: ADR + other-role review + Michael merges); enforced by `.editorconfig`, gdformat/gdlint, ruff, shellcheck, typed-GDScript-as-errors (`project.godot` `[debug]`, `tools/godot/check_scripts.gd`) and `tools/ci/check_repo.py` (names, placement, sidecars, `.gitattributes`, module dependencies in `tools/ci/architecture.json`, risky patterns) via `tools/lint.sh`, a CI Standards job and a pre-commit hook (`tools/setup_dev.sh`). Existing code reformatted and typed, no behaviour change (PR #42).
 
 ## Next
 
@@ -79,7 +80,8 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 11. The ship layout (rooms in a fore-to-aft line, room sizes, hatch placement) is Claude's greybox proposal, not a GDD decision. Review it in play before M5 builds systems into it.
 12. Drop ship docking: M1 only reserves a marked floor area in the cargo bay; how it docks is still open (PLAN Open Question 14).
 13. Caught by The Nothing / proximity steering (PLAN Q12): escape is real-time flying (decided below); still open: how control degrades, what "near" means, escape costs, what losing the ship means for the run.
-14. Flight feel (docs/FLIGHT_MODEL.md): Newtonian with flight assist and every number in data is Claude's proposal; Michael to fly it and tune or redirect (default assist on with drift cancel, 400 m/s assist cap, mouse as a spring-back virtual stick).
+14. Architecture questions the GDD doesn't settle (network backend, floating origin, session autoload, save format, Landing Zone loading, event bus, game clock): `docs/ARCHITECTURE.md` §9, A1–A8 (A2, where M2 flight code lives: ADR 0009, `systems/flight/`). ADRs 0001–0008 are Proposed until Michael confirms them.
+15. Flight feel (docs/FLIGHT_MODEL.md): Newtonian with flight assist and every number in data is Claude's proposal; Michael to fly it and tune or redirect (default assist on with drift cancel, 400 m/s assist cap, mouse as a spring-back virtual stick).
 
 ## Key decisions
 
@@ -108,3 +110,5 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 | 2026-12-14 | UX: diegetic first (world → focus prompt → corner HUD → menus), consoles used in a camera "console focus", one verb per action, every screen fully playable with keyboard/mouse or gamepad, never colour alone (caution orange and critical red also differ by icon and sound), no `void_purple` text | Claude (UX.md), open for review |
 | 2026-12-14 | Ship flight is a custom deterministic fixed-step rigid body (not a Jolt body), Newtonian with a flight-assist computer that uses the same thrusters and fuel; numbers are data (`FlightModel`); server runs it from the pilot's input | Claude (M2), proposal for Michael |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |
+| 2026-12-14 | Engineering standards and ADR process: architecture/code rules in `docs/ARCHITECTURE.md` and `docs/CODING_STANDARDS.md`, decisions as ADRs, rules enforced in CI and a pre-commit hook; architect and lead developer roles review standards changes, Michael merges | Michael (asked), Claude (rules), open for review |
+| 2026-12-14 | Static typing required, typing warnings are errors; gdtoolkit 4.8.0 (line length 100), ruff, shellcheck; module layers art → interaction → ship/player/exterior → ui → boot/dev (ADRs 0005–0007) | Claude, open for review |

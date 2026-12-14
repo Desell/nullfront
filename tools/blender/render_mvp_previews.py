@@ -44,7 +44,9 @@ def _setup_render(samples: int, scale: int) -> None:
     scene.world = world
 
 
-def _light(name: str, kind: str, location, energy: float, colour, rotation=(0, 0, 0), size: float = 1.0):
+def _light(
+    name: str, kind: str, location, energy: float, colour, rotation=(0, 0, 0), size: float = 1.0
+):
     data = bpy.data.lights.new(name, kind)
     data.energy = energy
     data.color = colour
@@ -83,15 +85,38 @@ def _camera_for(objects, direction=(-1.0, -1.6, 0.9), lens: float = 50.0, margin
 
 def _ground(size: float = 30.0) -> None:
     mesh = bpy.data.meshes.new("_ground")
-    mesh.from_pydata([(-size, -size, -0.101), (size, -size, -0.101), (size, size, -0.101), (-size, size, -0.101)], [], [(0, 1, 2, 3)])
+    mesh.from_pydata(
+        [
+            (-size, -size, -0.101),
+            (size, -size, -0.101),
+            (size, size, -0.101),
+            (-size, size, -0.101),
+        ],
+        [],
+        [(0, 1, 2, 3)],
+    )
     obj = bpy.data.objects.new("_ground", mesh)
     obj.data.materials.append(nullfront_export.ensure_palette_materials()["hazard_black"])
     bpy.context.scene.collection.objects.link(obj)
 
 
 def _studio_lights() -> None:
-    _light("key", "SUN", (0, 0, 10), 3.5, (1.0, 0.86, 0.7), rotation=(math.radians(50), 0, math.radians(-35)))
-    _light("fill", "SUN", (0, 0, 10), 0.8, (0.55, 0.85, 0.85), rotation=(math.radians(60), 0, math.radians(140)))
+    _light(
+        "key",
+        "SUN",
+        (0, 0, 10),
+        3.5,
+        (1.0, 0.86, 0.7),
+        rotation=(math.radians(50), 0, math.radians(-35)),
+    )
+    _light(
+        "fill",
+        "SUN",
+        (0, 0, 10),
+        0.8,
+        (0.55, 0.85, 0.85),
+        rotation=(math.radians(60), 0, math.radians(140)),
+    )
 
 
 def _render(path: Path) -> None:
@@ -139,7 +164,9 @@ def render_room(samples: int, scale: int) -> Path:
     roots = []
     for x in (-2, 0, 2):
         for y in (-1, 1):
-            roots.append(_place(k.build_floor_grate if (x, y) == (0, -1) else k.build_floor, (x, y, 0)))
+            roots.append(
+                _place(k.build_floor_grate if (x, y) == (0, -1) else k.build_floor, (x, y, 0))
+            )
     for y in (3, 5):
         roots.append(_place(k.build_corridor, (0, y, 0)))
     # Back wall (y = 2): wall, door to the corridor, viewport.
@@ -154,9 +181,25 @@ def render_room(samples: int, scale: int) -> Path:
     roots.append(_place(k.build_star_map_table, (1.3, -0.2, 0)))
     roots.append(_place(k.build_suit, (2.4, 1.3, 0), 200))
     _light("cage_lamp", "POINT", (0.0, 0.0, 2.7), 300, (1.0, 0.72, 0.42))
-    _light("screen_bounce", "AREA", (-1.6, 0.4, 1.6), 40, (0.3, 1.0, 0.85), rotation=(math.radians(90), 0, 0), size=1.0)
+    _light(
+        "screen_bounce",
+        "AREA",
+        (-1.6, 0.4, 1.6),
+        40,
+        (0.3, 1.0, 0.85),
+        rotation=(math.radians(90), 0, 0),
+        size=1.0,
+    )
     _light("corridor_lamp", "POINT", (0.0, 4.0, 2.4), 120, (1.0, 0.72, 0.42))
-    _light("storm", "AREA", (-2, 4, 1.6), 400, (0.55, 0.3, 0.9), rotation=(math.radians(90), 0, math.radians(180)), size=3.0)
+    _light(
+        "storm",
+        "AREA",
+        (-2, 4, 1.6),
+        400,
+        (0.55, 0.3, 0.9),
+        rotation=(math.radians(90), 0, math.radians(180)),
+        size=3.0,
+    )
     cam_data = bpy.data.cameras.new("room_cam")
     cam_data.lens = 18
     cam = bpy.data.objects.new("room_cam", cam_data)
@@ -176,7 +219,9 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Render MVP kit previews")
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--scale", type=int, default=75, help="resolution percentage")
-    parser.add_argument("--only", nargs="*", default=[], help="builder names (e.g. build_wall) or 'room'")
+    parser.add_argument(
+        "--only", nargs="*", default=[], help="builder names (e.g. build_wall) or 'room'"
+    )
     opts = parser.parse_args(args)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     k = make_mvp_kit

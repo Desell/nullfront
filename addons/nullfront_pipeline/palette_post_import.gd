@@ -10,8 +10,13 @@ const PaletteScript := preload("res://systems/art/palette.gd")
 func _post_process(scene: Node) -> void:
 	var stats := {"replaced": 0, "unknown": PackedStringArray()}
 	_apply(scene, stats)
-	for material_name in stats["unknown"]:
-		push_warning("Nullfront import: material '%s' in %s is not a palette material (expected pal_<name>)." % [material_name, scene.name])
+	for material_name: String in stats["unknown"]:
+		push_warning(
+			(
+				"Nullfront import: material '%s' in %s is not a palette material (expected pal_<name>)."
+				% [material_name, scene.name]
+			)
+		)
 
 
 static func apply_palette(root: Node) -> Dictionary:

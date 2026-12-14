@@ -5,6 +5,8 @@ extends GutTest
 const FakePlayer := preload("res://tests/unit/fake_player.gd")
 const HelmScene := preload("res://scenes/props/helm.tscn")
 
+const BREAKER_SCENE := preload("res://scenes/props/breaker.tscn")
+
 var _player: Node3D
 
 
@@ -35,7 +37,10 @@ func test_toggle_flips_on_press_and_tells_listeners() -> void:
 
 
 func test_requests_from_out_of_range_are_ignored() -> void:
-	var toggle := _make("res://systems/interaction/toggle_interactable.gd", Vector3(0, 1.6, -10)) as ToggleInteractable
+	var toggle := (
+		_make("res://systems/interaction/toggle_interactable.gd", Vector3(0, 1.6, -10))
+		as ToggleInteractable
+	)
 	toggle.request(Interactable.Action.PRIMARY_START)
 	assert_false(toggle.is_on(), "the server refuses a player 10 m away")
 
@@ -113,7 +118,7 @@ func test_valve_opens_while_held_and_closes_with_alt() -> void:
 func test_breakers_cut_the_drive_and_the_helm_loses_thrust() -> void:
 	var grid := PowerGrid.new()
 	add_child_autofree(grid)
-	var breaker: Breaker = load("res://scenes/props/breaker.tscn").instantiate()
+	var breaker: Breaker = BREAKER_SCENE.instantiate()
 	breaker.circuit = load("res://data/ship/circuits/drive.tres")
 	breaker.position = Vector3(0.5, 1.0, -1)
 	add_child_autofree(breaker)
@@ -123,8 +128,13 @@ func test_breakers_cut_the_drive_and_the_helm_loses_thrust() -> void:
 	var flight := ShipFlight.new()
 	flight.model = load("res://data/ship/flight_model.tres")
 	flight.helm = helm
-	flight.power_grid = grid
 	add_child_autofree(flight)
+	# Wired the way Ship wires it (flight doesn't depend on the ship module).
+	grid.circuit_changed.connect(
+		func(id: StringName, powered: bool) -> void:
+			if id == &"drive":
+				flight.drive_powered = powered
+	)
 	await wait_process_frames(2)
 	assert_true(grid.is_powered(&"drive"), "breaker starts on")
 
@@ -173,7 +183,7 @@ func test_helm_has_one_pilot_at_a_time() -> void:
 func test_circuit_lights_follow_their_breaker() -> void:
 	var grid := PowerGrid.new()
 	add_child_autofree(grid)
-	var breaker: Breaker = load("res://scenes/props/breaker.tscn").instantiate()
+	var breaker: Breaker = BREAKER_SCENE.instantiate()
 	breaker.circuit = load("res://data/ship/circuits/lights_galley.tres")
 	breaker.position = Vector3(0, 1.0, -1)
 	add_child_autofree(breaker)

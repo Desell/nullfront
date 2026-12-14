@@ -388,11 +388,10 @@ layout = ExtResource("3")
 [node name="PowerGrid" type="Node" parent="."]
 script = ExtResource("4")
 
-[node name="Flight" type="Node" parent="." node_paths=PackedStringArray("helm", "power_grid")]
+[node name="Flight" type="Node" parent="." node_paths=PackedStringArray("helm")]
 script = ExtResource("40_flight")
 model = ExtResource("41_model")
 helm = NodePath("../Bridge/Helm")
-power_grid = NodePath("../PowerGrid")
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -4.5)

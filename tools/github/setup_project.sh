@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# GraphQL queries are single-quoted on purpose ($vars are GraphQL, not shell),
+# and "a && echo ok || manual ..." only reports, so C running after A is fine.
+# shellcheck disable=SC2016,SC2015
 # Creates the "Nullfront" GitHub Project (v2) board described in
 # docs/PROCESS.md §4.4 and adds every issue of the repo to it.
 #

@@ -78,7 +78,9 @@ func sync_camera() -> void:
 	var interior_camera := get_viewport().get_camera_3d()
 	if interior_camera == null or interior_root == null:
 		return
-	var in_ship := interior_root.global_transform.affine_inverse() * interior_camera.global_transform
+	var in_ship := (
+		interior_root.global_transform.affine_inverse() * interior_camera.global_transform
+	)
 	camera.global_transform = ship_transform * in_ship
 	camera.fov = interior_camera.fov
 	camera.keep_aspect = interior_camera.keep_aspect
