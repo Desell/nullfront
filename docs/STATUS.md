@@ -4,7 +4,7 @@
 
 ## Current milestone
 
-**M1 — Ship Interior & First-Person Movement:** done (PR #4). The game boots
+**M1 — Ship Interior & First-Person Movement:** done (PR #6). The game boots
 into the 4-room ship: walk, sprint, crouch, jump and climb; open hatches,
 flip breakers, pull the drive lever, turn the coolant valve, hold for the
 cargo floodlights; stars stream past the viewports while the interior stays
@@ -17,7 +17,7 @@ Plan: `docs/PLAN.md`.
 * GDD and CLAUDE.md (initial commit).
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
-* M1, Ship Interior & First-Person Movement (PR #4): data-driven ship greybox (`data/ship/ship_layout.tres` → `ShipGreybox`) with Bridge, Quarters & Galley, Engineering & Reactor Bay, Airlock/Cargo/Armory, corridors, hatches, crawlway, catwalk and ladder; first-person controller; server-authoritative interactables (press, toggle, hold, valve) with breakers → power circuits → lamps and drive lever; decoupled exterior universe rendered behind viewport glass; Blender props kit (15 props, `art/blender/props/`); HUD (prompt, hold bar, F3 debug, Esc pause); walkthrough test and screenshots (`docs/screenshots/m1-*.png`).
+* M1, Ship Interior & First-Person Movement (PR #6): data-driven ship greybox (`data/ship/ship_layout.tres` → `ShipGreybox`) with Bridge, Quarters & Galley, Engineering & Reactor Bay, Airlock/Cargo/Armory, corridors, hatches, crawlway, catwalk and ladder; first-person controller; server-authoritative interactables (press, toggle, hold, valve) with breakers → power circuits → lamps and drive lever; decoupled exterior universe rendered behind viewport glass; Blender props kit (15 props, `art/blender/props/`); HUD (prompt, hold bar, F3 debug, Esc pause); walkthrough test and screenshots (`docs/screenshots/m1-*.png`).
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
 
 ## Next
