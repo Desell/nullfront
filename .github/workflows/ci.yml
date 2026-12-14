@@ -55,6 +55,9 @@ jobs:
     name: Godot import, tests, export
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write # the test report comment (docs/QA.md §6)
     steps:
       - uses: actions/checkout@v4
       - name: Read pinned Godot version
@@ -80,7 +83,25 @@ jobs:
           godot --headless --path . -s res://tools/godot/generate_palette.gd
           git diff --exit-code --stat -- assets/materials/palette
       - name: Unit tests (GUT)
-        run: godot --headless --path . -s res://addons/gut/gut_cmdln.gd
+        run: |
+          mkdir -p "$RUNNER_TEMP/reports"
+          godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gjunit_xml_file="$RUNNER_TEMP/reports/gut_junit.xml"
+      # Scripted bot scenarios tagged "ci" plus a short seeded monkey run
+      # (docs/QA.md §4). --fixed-fps steps the real 1/60 s physics tick as fast
+      # as the CPU allows. Fails on a failed step, a broken invariant or any
+      # script error.
+      - name: QA bot runs (scenarios + monkey)
+        run: |
+          godot --headless --fixed-fps 60 --path . -s res://tools/qa/play.gd -- \
+            --scenarios res://tests/scenarios --tag ci --monkey 90 --seeds 1 \
+            --report "$RUNNER_TEMP/reports/qa/report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-reports
+          path: ${{ runner.temp }}/reports/
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Performance budgets (models, scenes, textures)
         run: godot --headless --path . -s res://tools/godot/check_budgets.gd
       - name: Install software Vulkan for profiling
@@ -114,3 +135,27 @@ jobs:
           name: nullfront-builds
           path: build/
           retention-days: 14
+      # One Markdown report (GUT, bot runs, profiling) in the job summary and
+      # as a single PR comment that each push updates (docs/QA.md §6). Forks
+      # can't comment with this token; the summary still has the report.
+      - name: Test report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          python3 tools/ci/test_report.py --title "Test report (${GITHUB_SHA::7})" \
+            --junit "$RUNNER_TEMP/reports/gut_junit.xml" --qa "$RUNNER_TEMP/reports/qa/report.json" \
+            --perf perf-reports --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$PR" && "$SAME_REPO" == "true" ]]; then
+            id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+              --jq '[.[] | select(.body | startswith("<!-- nullfront-test-report -->"))][0].id // empty')"
+            if [[ -n "$id" ]]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/report.md" > /dev/null
+            else
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/report.md" > /dev/null
+            fi
+          fi

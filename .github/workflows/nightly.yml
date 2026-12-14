@@ -1,0 +1,146 @@
+name: Nightly QA
+
+# The long checks that are too slow for every PR (docs/QA.md §5): every
+# scenario, long monkey runs with fresh seeds, the GUT suite three times to
+# find flaky tests, longer scene profiling, and booting the exported Linux
+# build. A failure opens (or comments on) one issue labelled "nightly".
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC daily, off the hour to avoid queue spikes
+  workflow_dispatch:
+    inputs:
+      monkey_seconds:
+        description: Game seconds per monkey run
+        default: "600"
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  nightly:
+    name: Nightly QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
+    env:
+      MONKEY_SECONDS: ${{ inputs.monkey_seconds || '600' }}
+      REPORTS: ${{ github.workspace }}/../reports
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read pinned Godot version
+        id: godot
+        run: echo "version=$(cat .godot-version)" >> "$GITHUB_OUTPUT"
+      - name: Cache Godot and export templates
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ steps.godot.outputs.version }}-linux-templates-v1
+      - name: Install Godot ${{ steps.godot.outputs.version }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: tools/ci/install_godot.sh "${{ steps.godot.outputs.version }}"
+      - name: Add Godot to PATH
+        run: |
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          mkdir -p "$REPORTS/qa"
+      - name: Import project
+        run: godot --headless --path . --import
+
+      # Three full runs; a test that fails in some runs but not all is flaky
+      # (docs/QA.md §7: a flaky test is a bug, severity S3, owned by QA).
+      - name: GUT x3 (flake hunt)
+        id: gut
+        continue-on-error: true
+        run: |
+          status=0
+          for i in 1 2 3; do
+            godot --headless --path . -s res://addons/gut/gut_cmdln.gd \
+              -gjunit_xml_file="$REPORTS/gut_junit_$i.xml" > "$REPORTS/gut_$i.log" 2>&1 || status=1
+          done
+          python3 tools/ci/flaky_tests.py "$REPORTS"/gut_junit_*.xml | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      # Every scenario (not only "ci"), then long monkey runs: two fixed seeds
+      # (comparable night to night) and one new seed per night (new paths).
+      - name: QA bot runs (all scenarios + long monkey)
+        id: qa
+        continue-on-error: true
+        run: |
+          godot --headless --fixed-fps 60 --path . -s res://tools/qa/play.gd -- \
+            --scenarios res://tests/scenarios --monkey "$MONKEY_SECONDS" \
+            --seeds "1,2,${{ github.run_number }}" \
+            --report "$REPORTS/qa/report.json"
+
+      - name: Install software Vulkan for profiling
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends mesa-vulkan-drivers xvfb
+      - name: Profile scenes (longer runs)
+        id: perf
+        continue-on-error: true
+        env:
+          PROFILE_FRAMES: "600"
+          PROFILE_WARMUP: "60"
+        run: tools/ci/profile_scenes.sh "$REPORTS/perf"
+
+      # PR CI builds the exports but never runs them. Booting the real
+      # exported binary catches resources that the export filters drop.
+      - name: Export and boot the Linux build
+        id: export
+        continue-on-error: true
+        run: |
+          mkdir -p build/linux
+          godot --headless --path . --export-release "Linux" build/linux/nullfront.x86_64
+          build/linux/nullfront.x86_64 --headless --quit-after 300 2>&1 | tee "$REPORTS/exported_boot.log"
+          grep -q "Nullfront booted" "$REPORTS/exported_boot.log"
+          if grep -E "SCRIPT ERROR|^ERROR" "$REPORTS/exported_boot.log"; then exit 1; fi
+
+      - name: Report
+        if: always()
+        run: |
+          last="$(ls "$REPORTS"/gut_junit_*.xml 2>/dev/null | tail -1 || true)"
+          python3 tools/ci/test_report.py --title "Nightly QA ($(date -u +%F), ${GITHUB_SHA::7})" \
+            --junit "$last" --qa "$REPORTS/qa/report.json" --perf "$REPORTS/perf" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            > "$REPORTS/report.md"
+          {
+            echo "| Check | Outcome |"; echo "|---|---|"
+            echo "| GUT x3 | ${{ steps.gut.outcome }} |"
+            echo "| QA bot runs | ${{ steps.qa.outcome }} |"
+            echo "| Scene profiling | ${{ steps.perf.outcome }} |"
+            echo "| Exported build boots | ${{ steps.export.outcome }} |"
+            echo
+          } >> "$REPORTS/report.md"
+          cat "$REPORTS/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-qa-reports
+          path: ${{ env.REPORTS }}/
+          retention-days: 30
+
+      - name: Open or update the nightly issue on failure
+        if: steps.gut.outcome == 'failure' || steps.qa.outcome == 'failure' || steps.perf.outcome == 'failure' || steps.export.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/labels" -f name=nightly -f color=B60205 \
+            -f description="Nightly QA failure (docs/QA.md)" > /dev/null 2>&1 || true
+          number="$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=nightly&state=open&per_page=1" --jq '.[0].number // empty')"
+          if [[ -n "$number" ]]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$number/comments" -F body=@"$REPORTS/report.md" > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="Nightly QA failing" \
+              -f "labels[]=nightly" -F body=@"$REPORTS/report.md" > /dev/null
+          fi
+      - name: Fail the run if any check failed
+        if: steps.gut.outcome == 'failure' || steps.qa.outcome == 'failure' || steps.perf.outcome == 'failure' || steps.export.outcome == 'failure'
+        run: exit 1
