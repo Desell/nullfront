@@ -164,3 +164,18 @@ func test_use_key_does_not_roll_the_ship_when_taking_the_helm() -> void:
 	Input.action_press(&"flight_roll_right")
 	assert_eq(helm.sample_input().rotate.z, 1.0, "a fresh press rolls")
 	Input.action_release(&"flight_roll_right")
+
+
+func test_dev_reset_key_restores_the_ship() -> void:
+	# Review 2, finding 3: a breached hull needed a restart while play-testing.
+	flight.body.hull = 0.0
+	flight.body.fuel.amount = 0.0
+	flight.body.position = Vector3(500, 0, 0)
+	var reset := InputEventAction.new()
+	reset.action = &"debug_reset_ship"
+	reset.pressed = true
+	main._unhandled_input(reset)
+	assert_eq(flight.body.hull, flight.model.hull_max)
+	assert_eq(flight.body.fuel.amount, flight.model.propellant_start_kg)
+	assert_eq(flight.body.position, Vector3.ZERO)
+	assert_true(flight.body.can_thrust())

@@ -429,3 +429,95 @@ func test_sweep_finds_the_first_rock_on_the_path() -> void:
 	assert_eq(hit["index"], 1, "nearest along the path")
 	assert_almost_eq(float(hit["t"]), 39.0 / 200.0, 1e-5)
 	assert_false(field.sweep(Vector3.ZERO, Vector3(0, 0, 200), 1.0)["hit"], "nothing behind")
+
+
+# --- Second review: contact glue, NaN input ------------------------------------
+
+
+## Deepest any hull sphere sits inside any rock right now (m).
+func _penetration(body: FlightBody, field: ObstacleField) -> float:
+	var deepest := 0.0
+	var basis := Basis(body.orientation)
+	for sphere: Vector4 in model.hull_spheres:
+		var center := body.position + basis * Vector3(sphere.x, sphere.y, sphere.z)
+		for i: int in field.overlapping(center, sphere.w):
+			var depth := sphere.w + field.radii[i] - center.distance_to(field.centers[i])
+			deepest = maxf(deepest, depth)
+	return deepest
+
+
+func test_spinning_ship_scraping_a_rock_keeps_moving_and_stays_out() -> void:
+	# Review 2, finding 1: a hull sphere swinging into a rock froze the ship's
+	# translation and sank ~9 m in before a late, hull-breaching hit.
+	var field := ObstacleField.new(100.0)
+	field.add(Vector3(16, 0, -150), 10.0)  # beside the path: only the spin reaches it
+	var body := FlightBody.new(model)
+	body.assist = false
+	body.velocity = Vector3(0, 0, -60)
+	body.angular_velocity = Vector3(0, 0.8, 0)
+	var deepest := 0.0
+	var frozen := 0
+	for i in 60 * 8:
+		var before := body.position
+		body.step(_in(), DT, field)
+		deepest = maxf(deepest, _penetration(body, field))
+		var moved := body.position.distance_to(before)
+		if body.last_impact.is_empty() and moved < 0.5 * body.velocity.length() * DT:
+			frozen += 1
+	assert_lt(deepest, 0.05, "never inside the rock after a step")
+	assert_eq(frozen, 0, "translation never freezes without an impact")
+	assert_gt(body.position.length(), 200.0, "and the ship flies on")
+
+
+func test_weaving_through_the_real_field_never_glues() -> void:
+	var field_node := AsteroidField.new()
+	var field := field_node.build_field()
+	field_node.free()
+	var deepest := 0.0
+	var frozen := 0
+	for run in 6:
+		var body := FlightBody.new(model)
+		body.assist = run % 2 == 0
+		body.position = Vector3(run * 40.0 - 100.0, 0, -900)
+		for i in 60 * 30:
+			var t := i * DT
+			var input := _in(
+				Vector3(sin(t * 0.5 + run), 0.0, 0.6),
+				Vector3(sin(t * 0.8) * 0.5, cos(t * 0.3 + run), 0.3)
+			)
+			var before := body.position
+			body.step(input, DT, field)
+			body.hull = model.hull_max  # keep flying through everything
+			deepest = maxf(deepest, _penetration(body, field))
+			var moved := body.position.distance_to(before)
+			if (
+				body.last_impact.is_empty()
+				and moved < 0.5 * body.velocity.length() * DT
+				and body.velocity.length() > 5.0
+			):
+				frozen += 1
+	assert_lt(deepest, 0.05, "no hull sphere left inside a rock")
+	assert_eq(frozen, 0, "no glued ticks")
+
+
+func test_nan_input_is_neutral_and_never_poisons_the_state() -> void:
+	# Review 2, finding 2: NaN passes clampf; from a client it corrupted the ship.
+	var packet := FlightInput.from_array([Vector3(NAN, 0, 1), Vector3(0, NAN, 0), 0, false])
+	assert_eq(packet.thrust, Vector3.ZERO, "malformed packet is neutral input")
+	assert_eq(packet.rotate, Vector3.ZERO)
+	assert_eq(
+		FlightInput.from_array([Vector3(INF, 0, 0), Vector3.ZERO, 0, false]).thrust, Vector3.ZERO
+	)
+	var body := FlightBody.new(model)
+	var bad := _in(Vector3(NAN, 0, 1), Vector3(0, INF, NAN))
+	_run(body, bad, 120)
+	assert_true(
+		(
+			body.position.is_finite()
+			and body.velocity.is_finite()
+			and body.angular_velocity.is_finite()
+		),
+		"state stays finite"
+	)
+	_run(body, _in(Vector3(0, 0, 1)), 60)
+	assert_gt(body.forward_speed(), 0.0, "and still flies")

@@ -96,12 +96,14 @@ static func sweep_sphere(
 	var reach := radius + other_radius
 	var offset := from - center
 	var c := offset.length_squared() - reach * reach
+	var b := 2.0 * motion.dot(offset)
 	if c <= 0.0:
-		return 0.0
+		# Already touching: a hit only if moving further in. Sliding out or
+		# along it is not a hit, so it never freezes the motion.
+		return 0.0 if b < 0.0 else INF
 	var a := motion.length_squared()
 	if a <= 0.0:
 		return INF
-	var b := 2.0 * motion.dot(offset)
 	if b >= 0.0:
 		return INF  # moving away
 	var disc := b * b - 4.0 * a * c
@@ -109,6 +111,24 @@ static func sweep_sphere(
 		return INF
 	var t := (-b - sqrt(disc)) / (2.0 * a)
 	return t if t <= 1.0 else INF
+
+
+## Indices of every obstacle a sphere overlaps.
+func overlapping(center: Vector3, radius: float) -> PackedInt32Array:
+	var found := PackedInt32Array()
+	var lo := _cell(center - Vector3.ONE * radius)
+	var hi := _cell(center + Vector3.ONE * radius)
+	for x in range(lo.x, hi.x + 1):
+		for y in range(lo.y, hi.y + 1):
+			for z in range(lo.z, hi.z + 1):
+				var key := Vector3i(x, y, z)
+				if not _cells.has(key):
+					continue
+				for i: int in _cells[key] as PackedInt32Array:
+					var reach := radius + radii[i]
+					if center.distance_squared_to(centers[i]) < reach * reach and not found.has(i):
+						found.append(i)
+	return found
 
 
 ## Distance from a point to the nearest obstacle's surface (INF when empty).

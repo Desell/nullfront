@@ -77,6 +77,7 @@ func can_thrust() -> bool:
 func step(input: FlightInput, dt: float, obstacles: ObstacleField = null) -> void:
 	ticks += 1
 	last_impact = {}
+	input = input.sanitized()  # NaN would poison the state for good
 	if input.toggle_assist:
 		assist = not assist
 	var m := mass()
@@ -126,6 +127,10 @@ func step(input: FlightInput, dt: float, obstacles: ObstacleField = null) -> voi
 	velocity += (orientation * force) / m * dt
 	var motion := velocity * dt
 	if obstacles and obstacles.size() > 0:
+		# Turning can swing a hull sphere into a rock (rotation isn't swept):
+		# push every overlap out first, then sweep this tick's motion.
+		if _resolve_overlaps(obstacles, m):
+			motion = velocity * dt
 		motion = _sweep_and_collide(motion, obstacles, m)
 	position += motion
 
@@ -208,29 +213,69 @@ func _sweep_and_collide(motion: Vector3, obstacles: ObstacleField, m: float) -> 
 	var normal := (hull_center - rock).normalized()
 	if normal == Vector3.ZERO:
 		normal = -velocity.normalized() if velocity != Vector3.ZERO else Vector3.UP
-	# Started inside (t = 0): push out so the next step is clear.
 	var reach := sphere.w + obstacles.radii[best_obstacle]
 	var depth := reach - hull_center.distance_to(rock)
 	if depth > 0.0:
 		at += normal * (depth + 0.01)
-	# Impulse at the contact point, with the hull's mass and inertia.
-	var r := offset - normal * sphere.w
-	var omega := basis * angular_velocity
-	var v_point := velocity + omega.cross(r)
-	var closing := v_point.dot(normal)
-	if closing < 0.0:
-		var inv_inertia := Vector3.ONE / model.inertia_for_mass(m)
-		var rn_world := r.cross(normal)
-		var ang_term := basis * ((basis.inverse() * rn_world) * inv_inertia)
-		var denom := 1.0 / m + normal.dot(ang_term.cross(r))
-		var j := -(1.0 + model.restitution) * closing / denom
-		velocity += normal * (j / m)
-		omega += basis * ((basis.inverse() * r.cross(normal * j)) * inv_inertia)
-		angular_velocity = (basis.inverse() * omega).limit_length(model.max_spin_rate)
-		var impact_speed := -closing
-		var damage := maxf(impact_speed - model.safe_impact_speed_mps, 0.0) * model.damage_per_mps
-		hull = maxf(hull - damage, 0.0)
-		last_impact = {
-			"speed": impact_speed, "damage": damage, "obstacle": best_obstacle, "point": at + r
-		}
+	_impact(offset - normal * sphere.w, normal, m, best_obstacle, at)
 	return at - position
+
+
+## Pushes every hull sphere out of every rock it overlaps, and applies one
+## impulse for the deepest contact that is still closing. Returns true when
+## anything overlapped.
+func _resolve_overlaps(obstacles: ObstacleField, m: float) -> bool:
+	var basis := Basis(orientation)
+	var push := Vector3.ZERO
+	var best_depth := 0.0
+	var best_r := Vector3.ZERO
+	var best_normal := Vector3.ZERO
+	var best_obstacle := -1
+	var omega := basis * angular_velocity
+	for sphere: Vector4 in model.hull_spheres:
+		var offset := basis * Vector3(sphere.x, sphere.y, sphere.z)
+		var center := position + offset
+		for i: int in obstacles.overlapping(center, sphere.w):
+			var to := center + push - obstacles.centers[i]
+			var dist := to.length()
+			var normal := to / dist if dist > 0.0 else Vector3.UP
+			var depth := sphere.w + obstacles.radii[i] - dist
+			if depth <= 0.0:
+				continue
+			push += normal * (depth + 0.01)
+			var r := offset - normal * sphere.w
+			if (velocity + omega.cross(r)).dot(normal) < 0.0 and depth > best_depth:
+				best_depth = depth
+				best_r = r
+				best_normal = normal
+				best_obstacle = i
+	if push == Vector3.ZERO:
+		return false
+	position += push
+	if best_obstacle >= 0:
+		_impact(best_r, best_normal, m, best_obstacle, position)
+	return true
+
+
+## Collision impulse at contact `r` (from the centre of mass, world axes)
+## with outward `normal`, plus placeholder hull damage.
+func _impact(r: Vector3, normal: Vector3, m: float, obstacle: int, at: Vector3) -> void:
+	var basis := Basis(orientation)
+	var omega := basis * angular_velocity
+	var closing := (velocity + omega.cross(r)).dot(normal)
+	if closing >= 0.0:
+		return
+	var inv_inertia := Vector3.ONE / model.inertia_for_mass(m)
+	var ang_term := basis * ((basis.inverse() * r.cross(normal)) * inv_inertia)
+	var denom := 1.0 / m + normal.dot(ang_term.cross(r))
+	var j := -(1.0 + model.restitution) * closing / denom
+	velocity += normal * (j / m)
+	omega += basis * ((basis.inverse() * r.cross(normal * j)) * inv_inertia)
+	angular_velocity = (basis.inverse() * omega).limit_length(model.max_spin_rate)
+	var impact_speed := -closing
+	var damage := maxf(impact_speed - model.safe_impact_speed_mps, 0.0) * model.damage_per_mps
+	hull = maxf(hull - damage, 0.0)
+	if last_impact.is_empty() or damage > float(last_impact["damage"]):
+		last_impact = {
+			"speed": impact_speed, "damage": damage, "obstacle": obstacle, "point": at + r
+		}

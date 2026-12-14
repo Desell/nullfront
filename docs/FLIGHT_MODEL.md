@@ -31,7 +31,7 @@ Grounded, *The Expanse*-like flight for one heavy ship:
 | Rotation | RCS torque per axis (pitch, yaw, roll) | `max_torque_nm` |
 | Propellant | every newton costs `1 / exhaust_velocity` kg/s; RCS torque counts through its lever arm. Empty tank = no thrust, no RCS, no assist | `exhaust_velocity_mps`, `rcs_lever_arm_m` |
 | Assist | rate hold, drift cancel (or off, or full stop), speed governor, response times | `assist_*` |
-| Collisions (placeholder) | hull = a few spheres; rocks = static spheres (`AsteroidField.collision_fit` of the drawn size); the straight-line motion of each tick is swept, so the ship can't pass through a rock at any speed; rotation within a tick is not swept (a hull sphere turning into a rock is pushed out on the next tick); impulse with restitution at the contact point (an off-centre hit spins the ship) | `hull_spheres`, `restitution` |
+| Collisions (placeholder) | hull = a few spheres; rocks = static spheres (`AsteroidField.collision_fit` of the drawn size); each tick first pushes every overlapping hull sphere out (rotation can swing one in) with an impulse for the deepest closing contact, then the straight-line motion of each tick is swept, so the ship can't pass through a rock at any speed; rotation within a tick is not swept (a hull sphere turning into a rock is pushed out on the next tick); impulse with restitution at the contact point (an off-centre hit spins the ship) | `hull_spheres`, `restitution` |
 | Damage (placeholder) | hull points lost per m/s of impact speed above a safe speed; 0 hull = breached, thrust off | `hull_max`, `safe_impact_speed_mps`, `damage_per_mps` |
 | Limits | spin capped at `max_spin_rate` (keeps violent hits stable) | `max_spin_rate` |
 
@@ -81,7 +81,8 @@ Take the helm with **E** at the bridge helm console; leave with **F**.
 | Roll | Q / E | LB / RB |
 | Flight assist on/off | Z | right stick click |
 | Full stop (assist) | X | D-pad down |
-| Leave helm | F | Back |
+| Leave helm | F | B |
+| Reset the ship (dev, tuning only) | F9 | — |
 
 The mouse is a virtual stick: moving it deflects the stick (orange `+` on screen),
 which springs back at `HelmControl.stick_recenter` per second (0 = stays put).
@@ -92,6 +93,15 @@ Pausing lets go of the controls. If the server hears nothing from the pilot for
 
 Placeholder: asteroid field (`AsteroidField`, a seeded MultiMesh of faceted rocks),
 collision and damage numbers, the debug flight panel (top right while flying; F3 shows
-it any time). Not built (later milestones): fast travel, the star map and Time & Fuel
+it any time). The panel shows ship state in the HUD, an exception to docs/UX.md
+("no ship state added to the HUD") for tuning only, until the diegetic helm screens
+exist. Not built (later milestones): fast travel, the star map and Time & Fuel
 Planner, multiplayer replication, The Nothing's steering effect, visuals beyond
-placeholders, a floating origin (positions are single precision; fine for tens of km).
+placeholders, a floating origin. Known limit: positions are single precision, so
+far from the start the ship moves in coarse steps (at 1,000 km a 1 m/s drift no
+longer moves it at all; at the 400 m/s assist cap that is ~40 minutes of flight).
+Fine for the test range; the re-centre is in STATUS Next.
+
+**Dev reset (F9):** puts the ship back at the start with a full tank and hull, for
+tuning sessions. A breached hull otherwise stays breached (what a breach means for
+the run is a design question, still open).

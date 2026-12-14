@@ -48,8 +48,10 @@ Plan: `docs/PLAN.md`.
    from the pilot's input).
 5. **Helm follow-ups:** restyle the helm readout as light CRT text on dark
    glass; add a floating-origin re-centre (the ship's universe position and
-   `FlightBody` are single precision and grow without bound; fine for tens of
-   km).
+   `FlightBody` are single precision and grow without bound; at 1,000 km a
+   1 m/s drift no longer moves the ship). Also replace the debug flight panel
+   (ship state in the corner HUD, a tuning-only exception to docs/UX.md) with
+   the diegetic helm screens.
 6. Ship props in `scenes/ship/ship.tscn` and the walkthrough test's waypoints
    use absolute interior coordinates: only the shell follows
    `ship_layout.tres`. Moving or resizing a room means moving its props too.

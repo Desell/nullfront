@@ -125,7 +125,7 @@ docs/                      GDD, plan, status, workflow, pipeline
 
 At the bridge helm (take it with interact, M2), the `flight_*` actions fly the
 ship: W/S forward/back, A/D strafe, Space/Ctrl up/down, mouse or arrows for
-pitch/yaw, Q/E roll, Z flight assist, X full stop, F leave the helm. Gamepad
+pitch/yaw, Q/E roll, Z flight assist, X full stop, F leave the helm (F9 resets the ship while tuning). Gamepad
 bindings and the flight model: [docs/FLIGHT_MODEL.md](docs/FLIGHT_MODEL.md).
 
 Keys are bound by physical position, so WASD stays put on AZERTY and other layouts.

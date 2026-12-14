@@ -52,5 +52,8 @@ func _on_pilot_changed(pilot: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_quit"):
+	if event.is_action_pressed("debug_reset_ship") and multiplayer.is_server():
+		# Dev: undo a breached hull or an empty tank while tuning flight (M2).
+		ship.flight.reset()
+	elif event.is_action_pressed("debug_quit"):
 		get_tree().quit()
