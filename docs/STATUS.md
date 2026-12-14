@@ -4,9 +4,12 @@
 
 ## Current milestone
 
-**M1 — Ship Interior & First-Person Movement:** not started.
-M0 (Foundations & Pipeline) is done with PR #3: the Blender test cube is
-exported by script, imports flat-shaded in the palette, and CI is green.
+**M1 — Ship Interior & First-Person Movement:** done (PR #4). The game boots
+into the 4-room ship: walk, sprint, crouch, jump and climb; open hatches,
+flip breakers, pull the drive lever, turn the coolant valve, hold for the
+cargo floodlights; stars stream past the viewports while the interior stays
+perfectly still. `tests/unit/test_m1_walkthrough.gd` plays the "done when".
+Next milestone: **M2 — Bridge: Flight, Star Map & Time/Fuel Planner**.
 Plan: `docs/PLAN.md`.
 
 ## Done
@@ -14,17 +17,22 @@ Plan: `docs/PLAN.md`.
 * GDD and CLAUDE.md (initial commit).
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
+* M1, Ship Interior & First-Person Movement (PR #4): data-driven ship greybox (`data/ship/ship_layout.tres` → `ShipGreybox`) with Bridge, Quarters & Galley, Engineering & Reactor Bay, Airlock/Cargo/Armory, corridors, hatches, crawlway, catwalk and ladder; first-person controller; server-authoritative interactables (press, toggle, hold, valve) with breakers → power circuits → lamps and drive lever; decoupled exterior universe rendered behind viewport glass; Blender props kit (15 props, `art/blender/props/`); HUD (prompt, hold bar, F3 debug, Esc pause); walkthrough test and screenshots (`docs/screenshots/m1-*.png`).
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
 
 ## Next
 
-1. **M1:** greybox of the 4 rooms, first-person controller, server-authoritative
-   interactables, decoupled interior/exterior. Prove the moving-ship/no-jitter
-   setup first.
-2. **Set a min-spec target** early in M1 (PLAN risk table asked for it in M0;
-   moved here). Decide renderer (Forward+ now) and whether Steam Deck is a target.
-3. The M0 test bay is temporary: replace `scenes/main.tscn` with the ship in M1.
-   `pause` is unbound in code; `debug_quit` (F10) quits the test bay.
+1. **M2:** helm controls → orbital moves, holo star map, system countdown,
+   Time & Fuel Planner screen, scans, emergency jump lever. The drive lever
+   and `ExteriorView` (ship pose + speed) are the hooks to build on.
+2. **Set a min-spec target** (still open from M0/M1). The exterior is a second
+   full-resolution 3D render; measure it on min-spec and lower its resolution
+   if needed.
+3. Player movement is owned by its peer and interactables by the server; M7
+   adds replication (player transforms, `Interactable.state` on join) and
+   makes the exterior ship pose server-owned.
+4. Visual pass on the greybox when final ship art starts (the greybox is
+   generated from data, so the layout can still change cheaply).
 
 ## Open questions
 
@@ -39,7 +47,9 @@ From `docs/PLAN.md` §6 (still open unless noted):
 7. Who rigs and animates suited crew?
 8. Star Command's role; the expedition's end goal.
 9. Team, budget, timeline.
-10. Cloud sessions can't reach `lfs.github.com` yet, so they can't push new `.blend` files through LFS until that host is allowed in the environment's network settings.
+10. ~~Cloud sessions can't push `.blend` files through LFS~~ resolved: `lfs.github.com` is reachable now; M1 pushed `prop_ship_interior_kit.blend` through LFS.
+11. The ship layout (rooms in a fore-to-aft line, room sizes, hatch placement) is Claude's greybox proposal, not a GDD decision. Review it in play before M5 builds systems into it.
+12. Drop ship docking: M1 only reserves a marked floor area in the cargo bay; how it docks is still open (PLAN Open Question 14).
 
 ## Key decisions
 
@@ -51,4 +61,8 @@ From `docs/PLAN.md` §6 (still open unless noted):
 | 2026-12-14 | All Blender sources are committed to the repo in `art/blender/`, `.blend` via Git LFS | Michael |
 | 2026-12-14 | Required PR flow: developer PR → unbiased reviewer agent (runs game/tests) → developer answers every finding → Michael merges | Michael |
 | 2026-12-14 | Credit-saving workflow: small commits, `/clear` between tasks, STATUS.md updated every task | Michael |
+| 2026-12-14 | Interior/exterior decoupling: interior never moves; universe renders in its own `World3D` from a camera mirroring the player's, shown through viewport glass at screen UVs | Claude (M1), open for review |
+| 2026-12-14 | Interactables are server-authoritative (clients send requests; server validates range and broadcasts state); player movement is owned by its own peer | Claude (M1), open for review |
+| 2026-12-14 | Ship interior layout is data (`ShipLayout` resource); the greybox shell is generated from it at load, never saved in the scene | Claude (M1) |
+| 2026-12-14 | New palette entry `star_white` (group `space`) for stars | Claude (M1) |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |
