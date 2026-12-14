@@ -118,6 +118,20 @@ That check compares bytes, so it only holds for the exact exporter CI uses:
 Blender, bump `BPY_VERSION` in `.github/workflows/ci.yml` and re-export in the
 same commit. Other assets have no byte check, so any Blender 5.x works for them.
 
+## Ship interior props kit (M1)
+
+`tools/blender/make_ship_props.py` builds `art/blender/props/prop_ship_interior_kit.blend`
+(15 props: breaker, drive lever, valve, push button, hatch door, console bank,
+reactor core, Reconstitution Pod, bunk, locker, crate, cage lamp, galley
+counter, floodlight, archive terminal) and exports one `.glb` per prop. Parts
+that move in game are child objects pivoted at their origin (`breaker_handle`,
+`lever_handle`, `valve_handwheel`, `button_cap`, `lamp_bulb`); Godot scenes in
+`scenes/props/` animate them by name.
+
+**Don't end object names in a Godot import hint** (`_wheel`, `_col`,
+`_rigid`, `_navmesh`, `_vehicle`, `_occ`, `_noimp`...): Godot turns them into
+special nodes (`valve_wheel` imported as a VehicleWheel3D).
+`tools/blender/tests/test_ship_props.py` checks this.
 ## MVP ship kit
 
 `tools/blender/make_mvp_kit.py` generates the first game assets by code (so

@@ -1,3 +1,4 @@
+@tool
 class_name Palette
 extends RefCounted
 ## Nullfront art palette (GDD Appendix A).

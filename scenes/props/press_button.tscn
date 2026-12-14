@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/interaction/press_interactable.gd" id="1_button"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_push_button.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="Box_hit"]
+size = Vector3(0.32, 0.42, 0.24)
+
+[node name="PushButton" type="Node3D" node_paths=PackedStringArray("button_node")]
+script = ExtResource("1_button")
+verb = "Press"
+button_node = NodePath("Model/prop_push_button/button_cap")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="HitBox" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="HitBox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.12)
+shape = SubResource("Box_hit")
