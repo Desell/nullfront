@@ -37,8 +37,13 @@
   2. **Engineering & Reactor Bay:** Power routing, physical circuit breakers, fuel/coolant valves, thruster calibration, and Reconstitution/Med-Bay unit.
   3. **Living Quarters & Galley:** Bunks, cooking station for expedition buffs, persistent **Archive Terminal**, and ship logbook.
   4. **Airlock, Cargo & Armory Bay:** Equipment lockers, Merit/Flaw loadout terminal, ramp/elevator to planetary surface, physical cargo grid for strapping down loot & unstable artifacts.
+* **Drop Ship:** A small lander that carries the crew from the main ship in orbit down to a Landing Zone and back. It is a utility craft, not a second home ship. *Details (crew and cargo capacity, how it docks, whether it persists or takes damage) are to be decided.*
+* **Landing Tradeoff (Design Direction):** The crew chooses how to go down for each descent:
+  * **Land the main ship:** carries far more cargo and keeps the whole ship (Reconstitution Pod, cargo grid, Armory) on site, but needs a large, flat landing site and is harder to set down.
+  * **Send the drop ship:** nimble and can land almost anywhere, but carries much less and is more vulnerable to extreme weather and storm turbulence.
+  * *Numbers and rules (cargo limits, landing-site checks, weather penalties, fuel/time costs) are to be decided.*
 * **Ship Architecture:** Decoupled interior/exterior space (ship interior remains stable for smooth multiplayer movement while the exterior universe moves around viewports).
-* **Planetary Scale:** Discrete, large procedural Landing Zones (1.5–2 km² sandbox biomes across extreme climates: ocean, ice, desert, volcanic) accessed via orbital descent transitions.
+* **Planetary Scale:** Discrete, large procedural Landing Zones (1.5–2 km² sandbox biomes across extreme climates: ocean, ice, desert, volcanic) accessed via orbital descent transitions, either by landing the main ship or by sending the drop ship (see Landing Tradeoff).
 * **Player Perspective:** First-person inside the ship and on planetary expeditions; physical cockpit/bridge controls.
 
 ---
@@ -70,7 +75,43 @@
 * **Cut — Seamless Full-Sphere Planets:** Replaced with large, multi-objective procedural Landing Zones (1.5–2 km²).
 * **Cut — Rigid RPG Character Classes:** Replaced with loadout-based gear + Merit/Flaw traits.
 * **Cut — Punitive Hunger/Sleep Death Spirals:** Converted into positive ship-comfort buffs and recovery mechanics.
-* **Cut — Multiple Ship Hull Sizes (Sloop/Brig/Galleon model):** Committed to **one iconic 4-room adaptable ship** with swappable module bays.
+* **Cut — Multiple Ship Hull Sizes (Sloop/Brig/Galleon model):** Committed to **one iconic 4-room adaptable main ship** with swappable module bays, plus a single small **drop ship** as an alternative way down (not a choice of hull sizes).
 * **Cut — Vertical Stat Power Creep:** Meta-progression unlocks lateral capabilities and lore knowledge rather than raw stat inflation.
 * **Cut — Supernatural/Mind-Reading Flaws:** Flaws must affect sensory perception, physical stamina, equipment handling, or environmental vulnerabilities.
 * **Cut — Complex Crafting Trees / 30+ Raw Resource Currencies:** All unique planetary finds refine into **4 Core Ship Currencies** so players enjoy discovery without inventory spreadsheet fatigue.
+
+---
+
+## Appendix A — Art Direction (Low Poly)
+*Unnumbered on purpose so it does not shift existing section numbers. Reference images live in `docs/art/`.*
+
+* **Scope of the References:** The images are concept art for inspiration, not fixed designs. Use them for shape language, palette, lighting and mood. Content in them that the GDD does not define is **not in scope**: vehicles (the rover in 05), enemies or combat (the drone in 11) and specific Merit/Flaw names. In particular, "Void Paranoia" in 12 is not a valid flaw (flaws must follow the limits in the Scope Guardrails), and the four panels in 12 are example gear loadouts, not character classes.
+
+* **Core Style — Faceted Low Poly:** Every surface reads as flat-shaded, hard-edged facets: terrain, rocks, ice, water swells, storm clouds, asteroids, planets and the ship itself. No smooth subdivision surfaces, no photoreal texturing. Detail comes from silhouette, chamfered panels, bolts, greebles, hazard stripes and color blocking, not high-frequency textures. Ship and gear stay chunky, industrial and readable at a glance (*The Expanse* "used tech", not sleek chrome).
+* **Hard-Surface Only:** Consistent with the hard-surface rule in `CLAUDE.md`, all assets are hard-surface: ship, props, terrain, suits (crew always fully suited and helmeted). No organic creature sculpting.
+* **Palette:**
+  * **Hard-surface metal:** muted grey, gunmetal and grey-olive/khaki panels; worn and lived-in.
+  * **Accents:** amber/orange for warning lights, hazard stripes, thruster glow, cables and suit trims; yellow-black hazard bands on hatches and machinery.
+  * **Screens & tech glow:** green and teal CRT-style displays and readouts; cyan/teal for reactor cores, Reconstitution Pod and scanner holograms.
+  * **"The Nothing":** bruise-purple, violet and near-black churning void clouds with magenta-violet silent lightning. This purple is reserved for the storm and its effects (including corrupted/void artifacts) so players learn to read it as danger.
+* **Lighting:**
+  * **Ship interior:** warm, low-key practical lights (cage lamps, string lights in the Galley, panel glow), with cool teal screen bounce. Should feel cozy and safe against the cold purple storm visible through viewports.
+  * **Space:** dark navy/charcoal backdrop, the storm as the dominant light and color source, hot orange-blue engine plumes.
+  * **Planet surfaces:** overcast, desaturated skies that shift toward bruise-purple and black as the extraction window closes; strong local light from lava, lightning, headlamps and ship floodlights.
+* **Per-Room References (Ship):**
+  * Bridge / Helm — `docs/art/01-ship-bridge.png`, `docs/art/02-helm-time-fuel-planner.png` (holo star map, Time & Fuel Planner screen, physical levers and switch banks).
+  * Engineering & Reactor Bay — `docs/art/03-ship-engineering-reactor.png` (breaker walls, gauges, valves, pipes, teal reactor core, Reconstitution Pod).
+  * Living Quarters & Galley — `docs/art/04-ship-quarters-galley.png` (bunks with netting, galley, Archive Terminal, string lights, porthole).
+  * Airlock, Cargo & Armory Bay — `docs/art/05-ship-cargo-airlock-bay.png` (open ramp, lockers, strapped crates, rover, floodlights).
+* **Exterior & Threat References:**
+  * Main ship (the persistent 4-room home ship) — `docs/art/06-ship-in-flight.png` (blocky, modular hull with twin engine nacelles) and the larger multi-pod hull in `docs/art/07-nothing-consuming-planet.png`. Treat both as inspiration for one main ship, not two designs.
+  * Drop ship (smaller lander that ferries crew between the main ship and Landing Zones) — the craft in `docs/art/08-biome-ice-surface.png` to `docs/art/11-wasteland-expedition-hud.png` (compact hull, landing legs, rear ramp, floodlights). See the Drop Ship entry in Section 3.
+  * "The Nothing" consuming a system — `docs/art/07-nothing-consuming-planet.png` (spiral void storm shredding planets into debris).
+* **Per-Biome References (Landing Zones):**
+  * Ice — `docs/art/08-biome-ice-surface.png` (pale blue faceted glaciers, crystals, sulfur-yellow ground breaks).
+  * Volcanic — `docs/art/09-biome-volcanic.png` (charcoal basalt, glowing orange lava seams, smoke plumes).
+  * Ocean — `docs/art/10-biome-ocean.png` (teal faceted swells, rig platforms, cranes, rain).
+  * Desert / wasteland — `docs/art/11-wasteland-expedition-hud.png` (ochre-yellow terrain, purple void crystals, debris lifting into the sky; also shows minimal corner HUD).
+* **Crew & UI References:**
+  * Merit/Flaw loadout sheet — `docs/art/12-crew-merit-flaw-loadouts.png` (suit silhouettes and colors communicate loadout: bulky orange Heavy Lifter, teal Signal Specialist, brown insulated Thermal Explorer, white-yellow Recon Scout).
+  * UI: diegetic in-world screens first (green/teal monospace readouts with red alert bars); on-surface HUD kept to small corner elements (health, O₂, timer).
