@@ -89,6 +89,7 @@ jobs:
       # they are gated here. Frame time from a software renderer means nothing
       # and is not gated: profile on the min-spec PC (docs/PERFORMANCE.md).
       - name: Profile scenes (render budgets)
+        timeout-minutes: 10
         run: tools/ci/profile_scenes.sh perf-reports
       - uses: actions/upload-artifact@v4
         if: always()

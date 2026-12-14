@@ -14,7 +14,7 @@ Plan: `docs/PLAN.md`.
 * GDD and CLAUDE.md (initial commit).
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
-* Performance budgets and checks: `docs/PERFORMANCE.md`, `tools/perf/budgets.json`, budget check on Blender export and in CI, scene profiler (`tools/godot/profile_scene.gd`) gated in CI on render counters, reviewer profiling step, stress tests ST1/ST2 in PLAN.
+* Performance budgets and checks: `docs/PERFORMANCE.md`, `tools/perf/budgets.json`, budget check on Blender export and in CI, scene profiler (`tools/godot/profile_scene.gd`) gated in CI on render counters, reviewer profiling step, stress tests ST1/ST2 in PLAN (PR #7).
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
 
 ## Next
@@ -35,7 +35,7 @@ Plan: `docs/PLAN.md`.
 From `docs/PLAN.md` §6 (still open unless noted):
 
 1. CLAUDE.md cites "Section 5 (AI-First Production Guardrails)" and "Section 6 (Scope Guardrails)"; the GDD has Scope Guardrails as Section 5 and no AI-First section.
-2. ~~Godot version~~ decided (below). Renderer: Forward+ for now; min-spec / Steam Deck target to set in M1.
+2. ~~Godot version~~ decided (below). Renderer: Forward+ for now; PC min-spec proposed in `docs/PERFORMANCE.md` (PR #7), to confirm; Steam Deck open.
 3. Networking backend (ENet vs Steam), host migration.
 4. Target platforms and min-spec: PC first, mobile out, consoles a maybe (decided by Michael); min-spec proposed in `docs/PERFORMANCE.md`, to confirm.
 5. Combat: any, and against what?

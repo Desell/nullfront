@@ -9,19 +9,28 @@
 #
 # Usage: tools/ci/profile_scenes.sh [out_dir]   (default build/perf)
 set -euo pipefail
+cd "$(dirname "$0")/../.."  # repo root
 
 out_dir="${1:-build/perf}"
 frames="${PROFILE_FRAMES:-120}"
 warmup="${PROFILE_WARMUP:-30}"
 mkdir -p "$out_dir"
 out_dir="$(cd "$out_dir" && pwd)"
+# Keep reports out of Godot's import and out of exported builds.
+touch "$out_dir/.gdignore"
 
-mapfile -t scenes < <(python3 -c '
+# A plain assignment, so set -e stops the script if the list can't be read.
+scene_list="$(python3 -c '
 import json
 for key in json.load(open("tools/perf/budgets.json"))["profile_scenes"]:
     if not key.startswith("_"):
         print(key)
-')
+')"
+mapfile -t scenes <<< "$scene_list"
+if [[ -z "$scene_list" || ${#scenes[@]} -eq 0 ]]; then
+  echo "::error::no scenes under profile_scenes in tools/perf/budgets.json"
+  exit 1
+fi
 
 status=0
 for scene in "${scenes[@]}"; do
@@ -33,6 +42,10 @@ for scene in "${scenes[@]}"; do
     "--scene=$scene" "--frames=$frames" "--warmup=$warmup" "--out=$out_dir/$name.json" \
     2>&1 | tee "$out_dir/$name.log" || status=1
   echo "::endgroup::"
-  grep -q "within budget" "$out_dir/$name.log" || { echo "::error::$scene is over its render budget"; status=1; }
+  if grep -q "profile_scene: cannot load" "$out_dir/$name.log"; then
+    echo "::error::$scene could not be loaded"; status=1
+  elif ! grep -q "within budget" "$out_dir/$name.log"; then
+    echo "::error::$scene is over its render budget (or the profiler failed; see the log)"; status=1
+  fi
 done
 exit "$status"

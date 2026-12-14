@@ -88,8 +88,9 @@ static func measure(root: Node) -> Dictionary:
 	return m
 
 
-static func _measure_node(node: Node, m: Dictionary, materials: Dictionary) -> void:
-	var hidden := node is Node3D and not (node as Node3D).visible
+static func _measure_node(node: Node, m: Dictionary, materials: Dictionary, parent_hidden := false) -> void:
+	# Hidden nodes and everything under them are not drawn.
+	var hidden := parent_hidden or (node is Node3D and not (node as Node3D).visible)
 	if not hidden:
 		if node is MeshInstance3D and node.mesh:
 			var mi := node as MeshInstance3D
@@ -104,9 +105,12 @@ static func _measure_node(node: Node, m: Dictionary, materials: Dictionary) -> v
 			m["mesh_instances"] += 1
 			m["triangles"] += mesh_triangles(mm.mesh) * count
 			m["draw_calls"] += mm.mesh.get_surface_count()
-			for s in mm.mesh.get_surface_count():
-				_add_material(materials, mm.mesh.surface_get_material(s))
-			_add_material(materials, (node as GeometryInstance3D).material_override)
+			var override := (node as GeometryInstance3D).material_override
+			if override:
+				_add_material(materials, override)  # replaces every surface material
+			else:
+				for s in mm.mesh.get_surface_count():
+					_add_material(materials, mm.mesh.surface_get_material(s))
 		elif node is Light3D:
 			var light := node as Light3D
 			m["lights"] += 1
@@ -128,7 +132,7 @@ static func _measure_node(node: Node, m: Dictionary, materials: Dictionary) -> v
 		var shape := (node as CollisionShape3D).shape as ConcavePolygonShape3D
 		m["trimesh_faces"] += shape.get_faces().size() / 3
 	for child in node.get_children():
-		_measure_node(child, m, materials)
+		_measure_node(child, m, materials, hidden)
 
 
 static func _add_material(materials: Dictionary, material: Material) -> void:
@@ -170,12 +174,12 @@ func check_path(path: String) -> Dictionary:
 	var ext := path.get_extension().to_lower()
 	if ext in IMAGE_EXTENSIONS:
 		result["kind"] = "texture"
-		var texture := load(path) as Texture2D
-		if texture == null:
-			return result  # not imported as a texture (e.g. a font atlas source)
-		var side := maxi(texture.get_width(), texture.get_height())
-		result["metrics"] = {"max_side": side}
+		var size := image_size(path)
 		result["budget"] = {"max_side": texture_budget(path)}
+		if size == Vector2i.ZERO:
+			result["problems"].append("could not read image size (not imported?)")
+			return result
+		result["metrics"] = {"max_side": maxi(size.x, size.y)}
 	else:
 		var packed := load(path) as PackedScene
 		if packed == null:
@@ -192,6 +196,20 @@ func check_path(path: String) -> Dictionary:
 			result["budget"] = scene_budget(path)
 	result["problems"] = over_budget(result["metrics"], result["budget"])
 	return result
+
+
+## Pixel size of an image, however it is imported (Texture2D, Image, or
+## not imported at all: then read from the source file). ZERO if unreadable.
+static func image_size(path: String) -> Vector2i:
+	var res: Resource = load(path) if ResourceLoader.exists(path) else null
+	if res is Texture2D:
+		return Vector2i((res as Texture2D).get_width(), (res as Texture2D).get_height())
+	if res is Image:
+		return (res as Image).get_size()
+	if not FileAccess.file_exists(path):
+		return Vector2i.ZERO
+	var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+	return image.get_size() if image else Vector2i.ZERO
 
 
 ## Every file under the roots that the checks cover, sorted.

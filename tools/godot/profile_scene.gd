@@ -10,8 +10,13 @@ extends SceneTree
 ##   --frames=<n>              frames to measure (default 600)
 ##   --warmup=<n>              frames to skip first, while shaders compile (default 120)
 ##   --out=<path>              report path (default user://perf/<scene>.json)
-##   --no-sweep                keep the camera still (default: turn it 360° over the run,
-##                             so the worst view direction is included)
+##   --no-sweep                keep the camera still (default: turn the current camera in
+##                             place, 360° over the run, so every view direction from that
+##                             spot is sampled). Use it for scenes whose camera is driven by
+##                             a script or a path: those set their own views.
+##
+## "process" time is Godot's main-loop process time (scripts plus waiting on
+## the renderer), not script time alone.
 ##   --gate-frame-time         also fail on frame time and memory; only meaningful
 ##                             on the min-spec PC (docs/PERFORMANCE.md)
 ##   --no-gate                 report only, never fail
@@ -82,6 +87,8 @@ func _process(_delta: float) -> bool:
 		_camera = root.get_viewport().get_camera_3d()
 		if _camera:
 			_camera_basis = _camera.basis
+		elif _opts["sweep"]:
+			push_warning("profile_scene: no current Camera3D, nothing to sweep; profiling a still view")
 	if _frame > _opts["warmup"] and _last_usec > 0:
 		_sample((now - _last_usec) / 1000.0)
 		var measured: int = _frame - _opts["warmup"]
@@ -178,7 +185,7 @@ func _print_summary(r: Dictionary, out: String) -> void:
 	print("frame ms   avg %.2f  p50 %.2f  p95 %.2f  p99 %.2f  max %.2f  (%.0f fps avg)" % [
 		f["avg"], f["p50"], f["p95"], f["p99"], f["max"], 1000.0 / f["avg"] if f["avg"] > 0 else 0.0
 	])
-	print("render ms  cpu p95 %.2f  gpu p95 %.2f   script p95 %.2f  physics p95 %.2f" % [
+	print("render ms  cpu p95 %.2f  gpu p95 %.2f   process p95 %.2f  physics p95 %.2f" % [
 		r["render_cpu_ms"]["p95"], r["render_gpu_ms"]["p95"], r["process_ms"]["p95"], r["physics_ms"]["p95"]
 	])
 	var p: Dictionary = r["peaks"]

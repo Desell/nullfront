@@ -166,3 +166,36 @@ func test_every_profiled_scene_exists() -> void:
 	for path: String in scenes:
 		if not path.begins_with("_"):
 			assert_true(ResourceLoader.exists(path), "%s listed in profile_scenes" % path)
+
+
+func test_measure_skips_children_of_hidden_nodes() -> void:
+	var root: Node3D = autofree(Node3D.new())
+	var hidden_group := Node3D.new()
+	hidden_group.visible = false
+	hidden_group.add_child(_box())
+	root.add_child(hidden_group)
+	root.add_child(_box())
+	assert_eq(BudgetChecker.measure(root)["triangles"], 12, "box under a hidden parent is not drawn")
+
+
+func test_multimesh_override_replaces_surface_materials() -> void:
+	var mmi: MultiMeshInstance3D = autofree(MultiMeshInstance3D.new())
+	mmi.multimesh = MultiMesh.new()
+	mmi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	var box := BoxMesh.new()
+	box.material = StandardMaterial3D.new()
+	mmi.multimesh.mesh = box
+	mmi.multimesh.instance_count = 2
+	mmi.material_override = StandardMaterial3D.new()
+	assert_eq(BudgetChecker.measure(mmi)["materials"], 1)
+
+
+func test_image_size_reads_any_import() -> void:
+	assert_eq(BudgetChecker.image_size("res://icon.svg"), Vector2i(128, 128))
+	assert_eq(BudgetChecker.image_size("res://does/not/exist.png"), Vector2i.ZERO)
+
+
+func test_unreadable_image_is_a_problem_not_a_skip() -> void:
+	var result := BudgetChecker.new().check_path("res://does/not/exist.png")
+	assert_eq(result["kind"], "texture")
+	assert_eq(result["problems"].size(), 1)

@@ -83,7 +83,7 @@ Unique materials ≤ 48 and mesh instances ≤ 2,000 per scene. The `scenes/ship
 
 ## 5. Per-frame budgets (what one frame draws)
 
-Measured by `tools/godot/profile_scene.gd` while rendering, at the worst view (the camera sweeps 360°).
+Measured by `tools/godot/profile_scene.gd` while rendering. By default it turns the scene's camera 360° in place, so every direction from that spot is sampled; scenes with a scripted camera path use `--no-sweep` and their own path (ST1). These counts include every render pass (depth, shadows) and Godot's automatic instancing, so they are not comparable with the static draw-call estimate in §4, which counts mesh surfaces once.
 
 | Counter | Budget | Gated in CI? |
 |---|---|---|
@@ -104,7 +104,7 @@ Measured by `tools/godot/profile_scene.gd` while rendering, at the worst view (t
 ### Physics (Jolt)
 * At most 150 active bodies at once, 64 rigid bodies loaded per scene. Sleeping bodies are free; keep loot and cargo sleeping when strapped down.
 * Ship and props collide with boxes and convex shapes; trimesh (concave) collision only for static terrain, ≤ 200,000 faces per scene.
-* Storm debris lifted by updrafts (GDD §4) is visual (particles or shader motion), not physics bodies, unless a piece must be touchable.
+* *Proposal, to decide when The Nothing is built (M9):* storm debris lifted by updrafts (GDD §4) is visual (particles or shader motion), not physics bodies, unless a piece must be touchable. Hundreds of physics bodies would not fit the budget above.
 
 ### Landing Zones (1.5–2 km²)
 * Built from streamed chunks generated from a seed; only nearby chunks are loaded, distant ones use visibility ranges and LODs (Godot's automatic mesh LOD plus HLOD chunks).
@@ -185,7 +185,7 @@ The profiler prints a summary and writes a JSON report (default `user://perf/<sc
 PS5, Xbox and Switch are a *maybe*. Nothing here commits to them. This section says what they would cost, and which cheap habits keep the door open.
 
 ### Godot on consoles today
-* Godot has **no official console export** in its public builds: console SDKs are under NDA, so exports come from middleware or porting studios. Today that is W4 Games' middleware (Switch, Xbox Series X|S, PS5) or a porting house (Lone Wolf Technology, Pineapple Works, RAWRLAB and others listed by the Godot Foundation).
+* Godot has **no official console export** in its public builds: console SDKs are under NDA, so exports come from middleware or porting studios. Today that is W4 Games' middleware (Switch, Xbox Series X|S, PS5), other providers' console middleware, or a porting house (Lone Wolf Technology, Pineapple Works, RAWRLAB Games and others listed by the Godot Foundation, which also notes the list is not a quality guarantee).
 * On Dec 4, 2026, W4 Games donated its console porting technology to the Godot Foundation. The Foundation plans to roll it out **free of charge to developers licensed by each console maker, sometime in 2027**: PS5 and Xbox Series X|S first, Switch in progress.
 * Either way, shipping on a console still needs: a developer account approved by Sony, Microsoft or Nintendo; dev kits; passing their certification; their online services for co-op (accounts, invites, voice/chat rules, possibly cross-play); age ratings; and per-platform testing and patching. That is real time and money even when the engine port is free.
 
@@ -204,7 +204,7 @@ These numbers are not in `budgets.json` and nothing checks them. If a console is
 These cost little today and keep Steam Deck and consoles possible without choosing them:
 1. The core look never depends on Forward+-only effects (SDFGI, SSIL, SSR, volumetric fog). Use them only as optional extras on High.
 2. Every system has a quality knob (LOD distance, shadow count, particle count) wired to presets, not hard-coded numbers.
-3. Full gamepad parity (the input map already binds every action to a gamepad).
+3. Full gamepad parity (the input map already binds every gameplay action to a gamepad; only the debug keys are keyboard-only).
 4. Networking not tied to one platform's services (PLAN Open Question 4: ENet vs Steam).
 5. Memory stays within the PC minimum (§2), which is also roughly what Series S allows.
 
