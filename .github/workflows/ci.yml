@@ -113,7 +113,7 @@ jobs:
         run: |
           limit_mb=$(python3 -c 'import json; print(json.load(open("tools/perf/budgets.json"))["build"]["install_mb"])')
           for dir in build/linux build/windows; do
-            size_mb=$(( $(du -sk "$dir" | cut -f1) / 1024 ))
+            size_mb=$(du -s --apparent-size -BM "$dir" | cut -f1 | tr -d M)
             echo "$dir: ${size_mb} MB (budget ${limit_mb} MB)"
             if (( size_mb > limit_mb )); then echo "::error::$dir is ${size_mb} MB, over the ${limit_mb} MB install budget"; exit 1; fi
           done

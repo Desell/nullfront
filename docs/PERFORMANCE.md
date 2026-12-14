@@ -23,7 +23,7 @@ Platforms: **PC first** (Windows, Linux). Mobile is out. PS5, Xbox and Switch ar
 Michael's spec mentions P2P/Steamworks co-op; the networking backend itself is still PLAN Open Question 4, and the network budgets in §5 hold either way.
 
 **How we read "30–60 fps" on the minimum:**
-* **Floor (gated):** p95 frame ≤ 33.3 ms and p99 ≤ 50 ms, i.e. never below 30 fps, on the minimum PC at Low. This is what `--gate-frame-time` fails on.
+* **Floor (gated):** p95 frame ≤ 33.3 ms and p99 ≤ 50 ms on the minimum PC at Low: 95% of frames at 30 fps or better, and no worse than 20 fps at p99. This is what `--gate-frame-time` fails on.
 * **Aim (reported, not gated):** p95 ≤ 16.7 ms (60 fps) at Low on the minimum PC. The per-frame budgets below are sized for this aim, so the 30 fps floor is headroom for late content, not the plan. Missing the aim shows up as a note in the profiler report.
 * **High-only effects** (volumetric fog, SDFGI/VoxelGI, extra storm particles) are recommended-spec features: never on at Low, and the game must read correctly without them (§8 "Cheap now").
 
@@ -39,11 +39,11 @@ The first draft assumed a GTX 1660 / RX 5500 XT. The confirmed minimum GPU is a 
 | Transparent storm layers per pixel (§5) | ~4 | **~3** | Same |
 | Shadowed omni/spot lights in view (§5) | 4 | **3** | Shadow passes are GPU-bound |
 | Frame time gate (§5) | p95 16.7 ms / p99 25 ms | **p95 33.3 ms / p99 50 ms floor**, 16.7 ms aim | Matches the confirmed 30–60 fps |
-| Install size (new, CI) | none | **≤ 4,000 MB** per build | Matches the 4 GB storage promise |
+| Install size (new, CI) | none | **≤ 3,500 MB** per build | Fits the 4 GB storage promise with ~500 MB for shader cache, saves and logs |
 
 Kept on purpose: draw calls (1,500 per frame; CPU-bound, and the CPU did not change), physics and network budgets (CPU/connection-bound), per-asset budgets (the per-frame and per-scene limits are what bound the total), and video memory at 2.5 GB. Both minimum cards have 6–8 GB, so 2.5 GB is now generous, but it leaves room for the High-only effects and keeps Steam Deck and the console tier (§8) possible.
 
-Open, not decided here: **Steam Deck** (PLAN Open Question 5). SteamOS is a supported OS, but the Deck's GPU is below this minimum, so it would need its own 800p/30 fps preset, much like the console tier in §8.
+Open, not decided here: **Steam Deck** (PLAN Open Question 5). SteamOS is a supported OS on desktop-class hardware that meets the minimum, but the Deck's GPU is below this minimum, so it would need its own 800p/30 fps preset, much like the console tier in §8.
 
 **Verifying it:** run the profiler (§6) with `--gate-frame-time` on a GTX 1060 or RX 580 machine (or the closest one available, noted in the report) and record the result in STATUS.md. CI gates only what is the same on every machine (§6).
 
@@ -66,7 +66,7 @@ The GPU headroom grew from 3.7 to 4.2 ms (shadows cut from 3.0 to 2.5 ms) becaus
 
 Memory at minimum spec: **video memory ≤ 2.5 GB** (well inside the 6–8 GB minimum cards), **static memory ≤ 4 GB** (fits 8 GB of RAM).
 
-Loading and size: descent into a Landing Zone ≤ 20 s on an SSD (the GDD's descent transition can hide it; the minimum does not promise an SSD, so a hard drive may take longer). Chunk generation and streaming happen on worker threads, never as main-thread spikes (p99 frame ≤ 50 ms floor, aim ≤ 25 ms). Each exported build stays **≤ 4,000 MB** on disk (checked in CI).
+Loading and size: descent into a Landing Zone ≤ 20 s on an SSD (the GDD's descent transition can hide it; the minimum does not promise an SSD, so a hard drive may take longer). Chunk generation and streaming happen on worker threads, never as main-thread spikes (p99 frame ≤ 50 ms floor, aim ≤ 25 ms). For streaming, the stricter rule wins: a chunk load or generation hitch above 25 ms is a bug even when the p99 floor holds (ST1). Each exported build stays **≤ 3,500 MB** (apparent size, checked in CI), leaving about 500 MB of the 4 GB promise for the shader cache, saves and logs.
 
 ---
 
@@ -226,8 +226,8 @@ PS5, Xbox and Switch are a *maybe*. Nothing here commits to them. This section s
 
 | Tier | Frame rate | Budget vs. PC minimum | Notes |
 |---|---|---|---|
-| PS5 / Xbox Series X | 60 fps | about the same as PC minimum | Fine with the PC budgets. |
-| Xbox Series S | 60 fps at lower resolution | PC minimum, with less memory | Xbox requires Series S support for Series X games; it is the Xbox floor. |
+| PS5 / Xbox Series X | 60 fps | well above the PC minimum (GTX 1060 / RX 580) | Fine with the PC budgets. |
+| Xbox Series S | 60 fps at lower resolution | around the PC minimum, with less memory | Xbox requires Series S support for Series X games; it is the Xbox floor. |
 | Switch 2 | 30–60 fps | roughly half the PC per-frame budgets | Listed by the Godot Foundation; renderer support to confirm with the middleware. |
 | **Switch (original)** | 30 fps, ~720p docked, lower handheld | roughly a quarter: ~400 draw calls, ~300k triangles in view, ~2.5 GB total memory, 512 px textures, no shadowed positional lights | **The tightest floor by far**: a 2017 mobile chip with 4 GB shared memory. Very likely needs a lighter renderer (Mobile/Compatibility class) and its own LODs. 1.5–2 km² Landing Zones and 4-player co-op would be the hardest parts. |
 

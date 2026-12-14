@@ -73,8 +73,8 @@
     "nodes": 20000
   },
   "build": {
-    "_doc": "Checked in CI after the Linux export: the whole build folder (executable + .pck). The minimum spec promises 4 GB of disk.",
-    "install_mb": 4000
+    "_doc": "Checked in CI after the Linux and Windows exports: apparent size of each whole build folder (executable + .pck). The minimum spec promises 4 GB of disk; ~500 MB is left for the shader cache, saves and logs.",
+    "install_mb": 3500
   },
   "profile_scenes": {
     "_doc": "Scenes CI profiles on every PR with tools/ci/profile_scenes.sh (software Vulkan, camera sweep). Add each playable scene here when it is created.",
