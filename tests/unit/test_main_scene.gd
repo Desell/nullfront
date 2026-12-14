@@ -31,3 +31,28 @@ func test_pipeline_test_bay_still_works() -> void:
 	assert_not_null(bay.get_node_or_null("TestCube"), "test cube is in the scene")
 	assert_eq(bay.get_node("Swatches").get_child_count(), Palette.names().size(),
 		"one swatch per palette entry")
+
+
+func test_pause_stops_the_player() -> void:
+	var main: Node3D = add_child_autofree(load(MAIN_SCENE).instantiate())
+	await wait_physics_frames(10)
+	var player: PlayerController = main.local_player
+	var start := player.global_position
+	main.hud.set_paused(true)
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	await wait_physics_frames(60)
+	assert_almost_eq(player.global_position.distance_to(start), 0.0, 0.01, "no walking behind the pause menu")
+	main.hud.set_paused(false)
+	await wait_physics_frames(30)
+	Input.action_release("move_forward")
+	Input.action_release("sprint")
+	assert_gt(player.global_position.distance_to(start), 0.5, "walks again after resume")
+
+
+func test_prompt_shows_keys_from_the_input_map() -> void:
+	var valve: ValveInteractable = add_child_autofree(load("res://scenes/props/valve.tscn").instantiate())
+	valve.label = "Coolant valve"
+	var text := Hud.prompt_for(valve)
+	assert_string_starts_with(text, "[E]  Open  Coolant valve")
+	assert_string_ends_with(text, "[F] Close")

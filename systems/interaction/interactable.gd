@@ -28,6 +28,8 @@ const PLAYERS_GROUP := &"players"
 @export var verb := "Use"
 ## What it is, e.g. "Breaker: Galley lights".
 @export var label := ""
+## Verb for the alt-use key, shown in the HUD when not empty (e.g. "Close").
+@export var alt_verb := ""
 ## How far from the player's eyes it can be used, in metres.
 @export var interact_range := 2.5
 @export var enabled := true
@@ -102,7 +104,9 @@ func find_player(peer_id: int) -> Node3D:
 
 ## Server only: change the state and send it to every peer.
 func set_state(new_state: Dictionary) -> void:
-	assert(multiplayer.is_server(), "only the server changes interactable state")
+	if not multiplayer.is_server():
+		push_error("%s: only the server changes interactable state" % name)
+		return
 	_apply_state(new_state)
 	if multiplayer.has_multiplayer_peer() and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
 		_rpc_state.rpc(new_state)

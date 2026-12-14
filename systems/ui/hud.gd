@@ -32,8 +32,11 @@ func set_paused(paused: bool) -> void:
 	# The ship keeps running (co-op can't pause the world); only input stops.
 	_pause.visible = paused
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
-	if paused and player:
-		player.interactor.release_all()
+	if player:
+		player.input_suspended = paused
+		player.interactor.input_suspended = paused
+		if paused:
+			player.interactor.release_all()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -47,11 +50,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## "[E] Flip  Breaker: Galley lights  [on]", with the keys from the input
+## map; adds the alt key for controls that use it (valves).
+static func prompt_for(target: Interactable) -> String:
+	var text := "[%s]  %s" % [key_name(&"interact"), target.get_prompt()]
+	if target.alt_verb != "":
+		text += "    [%s] %s" % [key_name(&"interact_alt"), target.alt_verb]
+	return text
+
+
+## Display name of the first keyboard key bound to an action ("E").
+static func key_name(action: StringName) -> String:
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			var key := event as InputEventKey
+			if key.physical_keycode == KEY_NONE:
+				return OS.get_keycode_string(key.keycode)
+			if DisplayServer.get_name() == "headless":
+				return OS.get_keycode_string(key.physical_keycode)
+			# Bound by position: show the label on this keyboard layout.
+			return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode))
+	return String(action)
+
+
 func _process(_delta: float) -> void:
 	if player == null:
 		return
 	var target := player.interactor.target
-	_prompt.text = "[E]  %s" % target.get_prompt() if target else ""
+	_prompt.text = prompt_for(target) if target else ""
 	_dot.modulate.a = 1.0 if target else 0.45
 	var progress := target.get_hold_progress() if target else -1.0
 	_hold.visible = progress >= 0.0

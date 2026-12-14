@@ -9,6 +9,8 @@ extends RayCast3D
 signal target_changed(target: Interactable)
 
 var target: Interactable = null
+## Set while a menu has the input: no new presses.
+var input_suspended := false
 var _held_primary: Interactable = null
 var _held_alt: Interactable = null
 
@@ -52,7 +54,7 @@ static func interactable_from(collider: Object) -> Interactable:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_multiplayer_authority() or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not is_multiplayer_authority() or input_suspended or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	if event.is_action_pressed("interact"):
 		press_primary()

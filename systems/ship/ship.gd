@@ -14,6 +14,7 @@ extends Node3D
 @export var spawn_point: Marker3D
 
 var drive_speed := 0.0
+var _flash_left := 0.0
 
 @onready var _string_lights: Node3D = $Galley/StringLights
 @onready var _floodlights: Node3D = $Cargo/Floodlights
@@ -21,8 +22,11 @@ var drive_speed := 0.0
 
 
 func _ready() -> void:
-	($Galley/StringLightsButton as PressInteractable).pressed.connect(
-		func(_peer: int) -> void: _string_lights.visible = not _string_lights.visible)
+	# Derived from the button's replicated press count, so every peer (and a
+	# late joiner) agrees: even = on.
+	var string_button := $Galley/StringLightsButton as PressInteractable
+	string_button.state_changed.connect(
+		func(state: Dictionary) -> void: _string_lights.visible = int(state["presses"]) % 2 == 0)
 	($Cargo/FloodlightSwitch as HoldInteractable).toggled.connect(
 		func(on: bool) -> void: _floodlights.visible = on)
 	_floodlights.visible = ($Cargo/FloodlightSwitch as HoldInteractable).is_on()
@@ -42,8 +46,6 @@ func set_drive_readout(speed: float) -> void:
 	else:
 		drive_screen.text = "DRIVE  %s\n%5.0f m/s" % ["ENGAGED" if drive_lever.is_on() else "IDLE", speed]
 
-
-var _flash_left := 0.0
 
 
 func _flash_screen(text: String) -> void:

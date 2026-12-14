@@ -34,6 +34,9 @@ const PLAYERS_GROUP := &"players"
 var peer_id := 1
 ## When set, used instead of the keyboard/gamepad (tests and bots).
 var input_override: PlayerInput = null
+## True while a menu has the input (pause): the player stands still and
+## ignores move, look and jump, but physics (gravity, landing) keeps running.
+var input_suspended := false
 var is_crouching := false
 ## Ladder the player is touching, set by Ladder areas.
 var ladder: Node3D = null
@@ -85,6 +88,8 @@ func set_look(yaw: float, pitch: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
+	if input_suspended:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
 		set_look(rotation.y - motion.relative.x * mouse_sensitivity,
@@ -92,7 +97,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_multiplayer_authority() or input_override:
+	if not is_multiplayer_authority() or input_override or input_suspended:
 		return
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick != Vector2.ZERO:
@@ -103,7 +108,12 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
 		return
-	var input := input_override if input_override else PlayerInput.from_input_map()
+	var input: PlayerInput
+	if input_suspended:
+		input = PlayerInput.new()
+		input.crouch = is_crouching  # don't pop up out of a crawlway on pause
+	else:
+		input = input_override if input_override else PlayerInput.from_input_map()
 	_update_crouch(input.crouch, delta)
 	if ladder and is_instance_valid(ladder):
 		_move_on_ladder(input)

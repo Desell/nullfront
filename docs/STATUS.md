@@ -26,12 +26,23 @@ Plan: `docs/PLAN.md`.
    Time & Fuel Planner screen, scans, emergency jump lever. The drive lever
    and `ExteriorView` (ship pose + speed) are the hooks to build on.
 2. **Set a min-spec target** (still open from M0/M1). The exterior is a second
-   full-resolution 3D render; measure it on min-spec and lower its resolution
-   if needed.
+   full-resolution 3D render updated every frame; measure it on min-spec and
+   add a resolution scale if needed.
 3. Player movement is owned by its peer and interactables by the server; M7
    adds replication (player transforms, `Interactable.state` on join) and
-   makes the exterior ship pose server-owned.
-4. Visual pass on the greybox when final ship art starts (the greybox is
+   makes the exterior ship pose server-owned. Also for M7: the drive lever's
+   "no power" refusal is a server-only signal; make it replicated feedback.
+4. **M2 helm pass:** replace or rename the M1 placeholder "drive lever" (the
+   GDD has flight controls and an emergency jump lever), restyle the helm
+   readout as light CRT text on dark glass, and add a floating-origin
+   re-centre for `ExteriorView` (the ship's universe position grows without
+   bound and the star dust wraps in single precision).
+5. Ship props in `scenes/ship/ship.tscn` and the walkthrough test's waypoints
+   use absolute interior coordinates: only the shell follows
+   `ship_layout.tres`. Moving or resizing a room means moving its props too.
+6. When PR #5's modular kit replaces greybox parts, keep one hatch door
+   (`ship_door_2m` or `prop_hatch_door`) and delete the other.
+7. Visual pass on the greybox when final ship art starts (the greybox is
    generated from data, so the layout can still change cheaply).
 
 ## Open questions
