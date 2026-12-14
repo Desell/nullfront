@@ -14,6 +14,7 @@ Plan: `docs/PLAN.md`.
 * GDD and CLAUDE.md (initial commit).
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
+* GDD design directions: Combat leaning (slower FPS) and Nothing proximity steering; PLAN updated (PR #4).
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
 
 ## Next
@@ -34,7 +35,7 @@ From `docs/PLAN.md` §6 (still open unless noted):
 2. ~~Godot version~~ decided (below). Renderer: Forward+ for now; min-spec / Steam Deck target to set in M1.
 3. Networking backend (ENet vs Steam), host migration.
 4. Target platforms and min-spec.
-5. Combat: any, and against what?
+5. Combat: leaning slower-paced FPS (GDD §4); whether, against what, weapons and pacing still open.
 6. Vehicles (the rover in `docs/art/05`)?
 7. Who rigs and animates suited crew?
 8. Star Command's role; the expedition's end goal.
@@ -51,4 +52,5 @@ From `docs/PLAN.md` §6 (still open unless noted):
 | 2026-12-14 | All Blender sources are committed to the repo in `art/blender/`, `.blend` via Git LFS | Michael |
 | 2026-12-14 | Required PR flow: developer PR → unbiased reviewer agent (runs game/tests) → developer answers every finding → Michael merges | Michael |
 | 2026-12-14 | Credit-saving workflow: small commits, `/clear` between tasks, STATUS.md updated every task | Michael |
+| 2026-12-14 | Design directions (details TBD): combat leans slower-paced FPS; near The Nothing the ship gets harder to steer until torn apart, a skilled pilot can escape at a cost | Michael |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |

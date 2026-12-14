@@ -1,6 +1,6 @@
 # Space Simulation Game — Master Design Document
 
-*Status: Living Document (Updated Dec 12, 2026)*
+*Status: Living Document (Updated Dec 14, 2026)*
 *Engine: Godot | Tooling: Blender + Claude Code*
 
 ---
@@ -45,6 +45,7 @@
 * **Ship Architecture:** Decoupled interior/exterior space (ship interior remains stable for smooth multiplayer movement while the exterior universe moves around viewports).
 * **Planetary Scale:** Discrete, large procedural Landing Zones (1.5–2 km² sandbox biomes across extreme climates: ocean, ice, desert, volcanic) accessed via orbital descent transitions, either by landing the main ship or by sending the drop ship (see Landing Tradeoff).
 * **Player Perspective:** First-person inside the ship and on planetary expeditions; physical cockpit/bridge controls.
+* **Nothing Proximity Steering (Design Direction):** When "The Nothing" is near the ship, the ship becomes gradually harder to steer, until the storm tears it to pieces. A skilled pilot can still get the ship away, but escaping comes at a cost (for example ship damage and lost resources). *How control degrades, what counts as "near", what the escape costs and how this ties into the system countdown are to be decided.*
 
 ---
 
@@ -54,6 +55,7 @@
   * **Visual & Mechanical Manifestation:**
     * *In Orbit:* Star systems behind you disappear from the map; on the horizon of the current system, a massive swirling tempest of void-clouds and colliding asteroid belts consumes outer planets first.
     * *On Planets (Late Window):* Skies turn bruise-purple and pitch-black with towering storm fronts, unnatural gravity updrafts rip loose rocks/debris skyward, and lightning strikes sever comms before erasure hits.
+    * *Near the Ship:* The ship gets harder to steer the closer the storm is (see Nothing Proximity Steering in Section 3).
 * **4-Bucket Resource Refinery System (Rich Flavors, Zero Spreadsheet Burnout):**
   * Players discover dozens of unique, biome-specific named items (e.g., *Glacier Moss*, *Abyssal Kelp*, *Cryo-Quartz*, *Magma Slag*), each with lore flavor and purity yield, which refine cleanly into **4 Core Ship Currencies**:
     1. **Jump Fuel / Propellant:** Powers orbital maneuvers, planetary descents, and system-to-system jumps.
@@ -63,6 +65,7 @@
 * **Crew Specialization (Gear + "Merits & Flaws" Point-Buy System):**
   * **Equipment-Driven Roles:** Any player can pilot, mine, scan, heal, or fight depending on gear equipped from the Armory.
   * **Merits & Flaws (Vampire: The Masquerade style):** Balanced point budget—strong positive traits (**Merits**) require matching sensory, physical, or environmental **Flaws**.
+* **Combat (Design Direction — Leaning, Not Decided):** Combat is not decided yet. The current leaning is a **slower-paced first-person shooter**. *Whether there is combat at all, what the crew would fight, weapons and pacing are to be decided; any enemies must stay hard-surface (Section 5 and Appendix A).*
 * **Death & Recovery Mechanics (Tactile Extraction + Reconstitution):**
   * **Downed State:** Critical stasis state allowing on-site teammate stabilization.
   * **Full Death & Bio-Core Extraction:** Dead players drop a heavy **Bio-Core** that surviving teammates must haul back to the ship's Reconstitution Pod (costing Organic Biomass + a chunk of system time). Solo players get one Emergency Recall Drone per run.
