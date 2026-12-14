@@ -14,8 +14,8 @@ Plan: `docs/PLAN.md`.
 * GDD and CLAUDE.md (initial commit).
 * Art direction, GDD Appendix A + `docs/art/` references (PR #1).
 * Project plan, `docs/PLAN.md` (PR #2).
-* GDD design directions: Combat leaning (slower FPS) and Nothing proximity steering; PLAN updated (PR #4).
 * M0, Foundations & Pipeline (PR #3): Godot 4.8 project and layout, palette JSON + flat-shaded materials, Blender export script with validation and test cube, palette import plugin, input map, test bay scene, GUT + Blender tests, CI (LFS pointer check, Blender export, import, tests, boot, Linux/Windows export), Blender sources in `art/blender/`, credit-saving workflow docs.
+* GDD design directions: Combat leaning (slower FPS) and Nothing proximity steering; PLAN updated (PR #4).
 
 ## Next
 
@@ -41,6 +41,7 @@ From `docs/PLAN.md` §6 (still open unless noted):
 8. Star Command's role; the expedition's end goal.
 9. Team, budget, timeline.
 10. Cloud sessions can't reach `lfs.github.com` yet, so they can't push new `.blend` files through LFS until that host is allowed in the environment's network settings.
+11. Caught by The Nothing / proximity steering (PLAN Q12): whether escape is real-time flying vs the chunked orbital model, how control degrades, what "near" means, escape costs, what losing the ship means for the run.
 
 ## Key decisions
 
