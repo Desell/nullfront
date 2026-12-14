@@ -440,7 +440,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -20.57)
 pixel_size = 0.0024
 modulate = Color(0.02, 0.16, 0.07, 1)
 outline_size = 0
-font_size = 40
+font_size = 26
 text = "HELM  FREE"
 double_sided = false
 

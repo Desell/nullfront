@@ -21,6 +21,7 @@ assist_max_rate = Vector3(0.6, 0.6, 1)
 assist_rotation_response_s = 0.25
 assist_linear_response_s = 0.5
 assist_max_speed_mps = 400.0
+max_spin_rate = 4.0
 hull_spheres = PackedVector4Array(0, 0, -20, 6.5, 0, 0, -8, 7, 0, 0, 5, 7.5, 0, 0, 18, 7.5)
 hull_max = 100.0
 restitution = 0.3

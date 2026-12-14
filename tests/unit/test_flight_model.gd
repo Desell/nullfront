@@ -324,6 +324,24 @@ func test_glancing_hit_spins_the_ship() -> void:
 	assert_gt(body.angular_velocity.length(), 0.001, "an off-centre hit makes the hull turn")
 
 
+func test_violent_off_centre_hits_stay_finite_and_spin_is_capped() -> void:
+	# Found by tools/godot/bench_flight.gd: a 3 km/s glancing hit used to spin
+	# the hull so fast the explicit gyroscopic term blew up to NaN.
+	var field := ObstacleField.new(100.0)
+	for i in 40:
+		field.add(Vector3((i % 5) * 9.0 - 18.0, (i % 3) * 7.0 - 7.0, -300.0 - i * 120.0), 6.0)
+	var body := FlightBody.new(model)
+	body.assist = false
+	body.velocity = Vector3(1.0, 0.5, -3000.0)
+	var peak := 0.0
+	for i in 600:
+		body.step(_in(), DT, field)
+		body.hull = model.hull_max  # keep going through every rock
+		peak = maxf(peak, body.angular_velocity.length())
+	assert_true(body.position.is_finite() and body.velocity.is_finite() and body.angular_velocity.is_finite(), "no NaN / inf")
+	assert_lte(peak, model.max_spin_rate + 1e-4, "spin capped at the model's limit")
+
+
 func test_sweep_finds_the_first_rock_on_the_path() -> void:
 	var field := ObstacleField.new(50.0)
 	field.add(Vector3(0, 0, -100), 10.0)

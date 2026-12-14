@@ -105,6 +105,7 @@ Measured by `tools/godot/profile_scene.gd` while rendering. By default it turns 
 ### Physics (Jolt)
 * At most **200 rigid bodies saved in a scene** (48 in the ship, 32 in the space view) and at most **150 active (awake) bodies at once**, counting bodies spawned at run time. Sleeping bodies are nearly free; keep loot and cargo sleeping when strapped down.
 * Ship and props collide with boxes and convex shapes; trimesh (concave) collision only for static terrain, ≤ 200,000 faces per scene.
+* The main ship's flight (M2, docs/FLIGHT_MODEL.md) is its own fixed-step integrator, not a Jolt body: one step with a 260-rock field costs ~0.04 ms p99 (≈2% of the physics budget) and adds no physics bodies. Asteroids are sphere obstacles in a grid plus one MultiMesh, never physics bodies.
 * *Proposal, to decide when The Nothing is built (M9):* storm debris lifted by updrafts (GDD §4) is visual (particles or shader motion), not physics bodies, unless a piece must be touchable. Hundreds of physics bodies would not fit the 150-active budget above.
 
 ### Space view and The Nothing (exterior)
@@ -161,6 +162,10 @@ godot --path . -s res://tools/godot/profile_scene.gd -- --scene=res://scenes/mai
 
 # What CI runs for the profiled scenes (needs Xvfb and Vulkan on Linux)
 tools/ci/profile_scenes.sh perf-reports
+
+# CPU cost of the ship's flight model per physics tick, against the 2.0 ms physics budget
+godot --headless --path . -s res://tools/godot/bench_flight.gd
+godot --headless --path . -s res://tools/godot/bench_flight.gd -- --rocks=3000   # denser field
 ```
 
 The profiler prints a summary and writes a JSON report (default `user://perf/<scene>.json`; CI uploads them as the `perf-reports` artifact): frame time avg/p50/p95/p99/max, render CPU and GPU time, script and physics time, peak draw calls, primitives, objects, video and static memory, active physics bodies, nodes, and network kbps.

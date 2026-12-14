@@ -107,10 +107,13 @@ func step(input: FlightInput, dt: float, obstacles: ObstacleField = null) -> voi
 	var spin := angular_velocity
 	var gyro := spin.cross(inertia_body * spin)
 	angular_velocity += (torque - gyro) / inertia_body * dt
+	angular_velocity = angular_velocity.limit_length(model.max_spin_rate)
 	var turn := angular_velocity * dt
 	var angle := turn.length()
 	if angle > 0.0:
-		orientation = (orientation * Quaternion(turn / angle, angle)).normalized()
+		# Rotation-vector quaternion, built by hand (no axis normalization check).
+		var s := sin(angle * 0.5) / angle
+		orientation = (orientation * Quaternion(turn.x * s, turn.y * s, turn.z * s, cos(angle * 0.5))).normalized()
 
 	# Translation: semi-implicit Euler, swept against obstacles.
 	velocity += (orientation * force) / m * dt
@@ -212,7 +215,7 @@ func _sweep_and_collide(motion: Vector3, obstacles: ObstacleField, m: float) -> 
 		var j := -(1.0 + model.restitution) * closing / denom
 		velocity += normal * (j / m)
 		omega += basis * ((basis.inverse() * r.cross(normal * j)) * inv_inertia)
-		angular_velocity = basis.inverse() * omega
+		angular_velocity = (basis.inverse() * omega).limit_length(model.max_spin_rate)
 		var impact_speed := -closing
 		var damage := maxf(impact_speed - model.safe_impact_speed_mps, 0.0) * model.damage_per_mps
 		hull = maxf(hull - damage, 0.0)

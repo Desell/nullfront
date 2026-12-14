@@ -47,7 +47,7 @@ func _on_pilot_changed(pilot: int) -> void:
 		if flying and not player.at_helm:
 			player.global_transform = ship.helm.global_transform * ship.helm.pilot_stand
 			player.velocity = Vector3.ZERO
-			player.set_look(player.rotation.y, deg_to_rad(-8.0))
+			player.set_look(player.rotation.y, deg_to_rad(-2.0))
 		player.set_at_helm(flying)
 
 

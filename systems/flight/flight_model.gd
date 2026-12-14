@@ -63,6 +63,11 @@ enum AssistLinear {
 ## With assist off there is never a cap.
 @export var assist_max_speed_mps := 400.0
 
+@export_group("Limits")
+## Hard cap on spin (rad/s), whatever hits the ship. Keeps the integrator
+## stable after violent collisions; far above anything the RCS can reach.
+@export var max_spin_rate := 4.0
+
 @export_group("Hull & collisions (placeholder)")
 ## Collision spheres of the hull in body space: xyz centre, w radius (m).
 @export var hull_spheres := PackedVector4Array([
