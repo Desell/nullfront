@@ -176,7 +176,7 @@ class MeshBuilder:
             )
             self.oriented_box(matrix, (chord, width, height), entry, bevel=0.0)
 
-    def hazard_band(self, lo, hi, axis: int, stripes: int, bevel: float = 0.006) -> None:
+    def hazard_band(self, lo, hi, axis: int, stripes: int, bevel: float = 0.0) -> None:
         """Alternating yellow/black blocks from lo to hi, split along axis."""
         step = (hi[axis] - lo[axis]) / stripes
         for i in range(stripes):
@@ -465,7 +465,7 @@ def build_helm_console() -> bpy.types.Object:
     for i in range(6):  # hazard frame around the jump lever
         x0 = 0.62 + i * 0.04
         entry = "hazard_yellow" if i % 2 == 0 else "hazard_black"
-        mb.box((x0, -0.27, 0.03), (x0 + 0.04, 0.2, 0.05), entry, bevel=0.004, trim=entry)
+        mb.box((x0, -0.27, 0.03), (x0 + 0.04, 0.2, 0.05), entry, bevel=0.004, trim=entry, frame=desk)
     mb.box((0.67, -0.2, 0.05), (0.81, 0.12, 0.07), "gunmetal", bevel=0.008, frame=desk)
 
     # Rear tower with the main CRT (Time & Fuel Planner) and side readouts.

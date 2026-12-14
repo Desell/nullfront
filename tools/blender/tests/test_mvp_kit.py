@@ -88,8 +88,37 @@ class MvpKitTest(unittest.TestCase):
     def test_floors_have_their_walking_surface_at_zero(self) -> None:
         for name in ("ship_floor_2m", "ship_floor_grate_2m", "ship_corridor_2m"):
             with self.subTest(name):
-                lo, _ = _bounds(self.roots[name])
+                root = self.roots[name]
+                lo, hi = _bounds(root)
                 self.assertAlmostEqual(lo[2], -0.1, places=3)
+                if name != "ship_corridor_2m":  # the corridor's top is its ceiling
+                    self.assertLessEqual(hi[2], 0.0081, "only bolt heads may stand above z = 0")
+                # The walkable top faces (normal up) are at z = 0.
+                walk_area = sum(
+                    p.area
+                    for p in root.data.polygons
+                    if p.normal.z > 0.999 and abs(p.center.z) < 1e-4 and abs(p.center.x) < 0.9
+                )
+                self.assertGreater(walk_area, 1.0)
+                for p in root.data.polygons:
+                    if p.normal.z > 0.999 and 0.0081 < p.center.z < 0.5:
+                        self.fail(f"{name}: an upward face at z = {p.center.z:.3f} would trip the player")
+
+    def test_corridor_walking_clearance(self) -> None:
+        """Nothing inside the documented 1.58 x 2.5 m walking clearance."""
+        for v in self.roots["ship_corridor_2m"].data.vertices:
+            inside = abs(v.co.x) < 0.79 - 1e-4 and 1e-4 < v.co.z < 2.5 - 1e-4
+            self.assertFalse(inside, tuple(v.co))
+
+    def test_console_details_sit_on_or_above_the_desk(self) -> None:
+        """Every hazard stripe and control is up on the console, none at its feet
+        (the kick plate is the only hazard_black part below the desk)."""
+        console = self.roots["prop_helm_console"]
+        names = [m.name for m in console.data.materials]
+        for p in console.data.polygons:
+            entry = names[p.material_index]
+            if entry == "pal_hazard_yellow" or (entry == "pal_hazard_black" and p.center.z > 0.11):
+                self.assertGreater(p.center.z, 0.7, f"{entry} face at {tuple(p.center)}")
 
     def test_doorway_is_clear(self) -> None:
         """The closed leaf may fill the doorway; the frame must not."""
