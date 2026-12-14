@@ -80,8 +80,10 @@
 ## Appendix A — Art Direction (Low Poly)
 *Unnumbered on purpose so it does not shift existing section numbers. Reference images live in `docs/art/`.*
 
+* **Scope of the References:** The images are style references only (shape language, palette, lighting, mood). Content in them that the GDD does not define is **not in scope**: vehicles (the rover in 05), enemies or combat (the drone in 11), specific Merit/Flaw names, and the differing ship hulls across 06–11. In particular, "Void Paranoia" in 12 is not a valid flaw (flaws must follow the limits in the Scope Guardrails), and the four panels in 12 are example gear loadouts, not character classes.
+
 * **Core Style — Faceted Low Poly:** Every surface reads as flat-shaded, hard-edged facets: terrain, rocks, ice, water swells, storm clouds, asteroids, planets and the ship itself. No smooth subdivision surfaces, no photoreal texturing. Detail comes from silhouette, chamfered panels, bolts, greebles, hazard stripes and color blocking, not high-frequency textures. Ship and gear stay chunky, industrial and readable at a glance (*The Expanse* "used tech", not sleek chrome).
-* **Hard-Surface Only:** Consistent with the production guardrails, all assets are hard-surface: ship, props, terrain, suits (crew always fully suited and helmeted). No organic creature sculpting.
+* **Hard-Surface Only:** Consistent with the hard-surface rule in `CLAUDE.md`, all assets are hard-surface: ship, props, terrain, suits (crew always fully suited and helmeted). No organic creature sculpting.
 * **Palette:**
   * **Hard-surface metal:** muted grey, gunmetal and grey-olive/khaki panels; worn and lived-in.
   * **Accents:** amber/orange for warning lights, hazard stripes, thruster glow, cables and suit trims; yellow-black hazard bands on hatches and machinery.
