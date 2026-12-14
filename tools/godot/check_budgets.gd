@@ -33,8 +33,10 @@ func _initialize() -> void:
 			continue
 		checked += 1
 		var ok: bool = result["problems"].is_empty()
-		print("  %s  %-6s %s  %s" % ["ok  " if ok else "FAIL", result["kind"], path, _summary(result)])
-		for problem in result["problems"]:
+		print(
+			"  %s  %-6s %s  %s" % ["ok  " if ok else "FAIL", result["kind"], path, _summary(result)]
+		)
+		for problem: String in result["problems"]:
 			print("        %s" % problem)
 			push_error("%s over budget: %s" % [path, problem])
 		failures += 0 if ok else 1
@@ -50,5 +52,7 @@ func _summary(result: Dictionary) -> String:
 			continue
 		var used := float(result["metrics"][key])
 		var limit := float(result["budget"][key])
-		parts.append("%s %d/%d (%d%%)" % [key, used, limit, roundi(100.0 * used / limit) if limit > 0 else 0])
+		parts.append(
+			"%s %d/%d (%d%%)" % [key, used, limit, roundi(100.0 * used / limit) if limit > 0 else 0]
+		)
 	return ", ".join(parts)

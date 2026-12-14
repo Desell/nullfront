@@ -6,6 +6,8 @@ extends Interactable
 
 signal opening_changed(opening: float)
 
+const SEND_INTERVAL := 0.1
+
 @export var start_opening := 0.0
 ## Fraction of full travel per second.
 @export var turn_rate := 0.35
@@ -14,11 +16,9 @@ signal opening_changed(opening: float)
 @export var full_turns := 2.0
 @export var spin_axis := Vector3.FORWARD
 
-const SEND_INTERVAL := 0.1
-
-var _turning := 0      # server: +1 opening, -1 closing, 0 idle
-var _turner := 0       # server: peer turning it
-var _opening := 0.0    # server: exact value
+var _turning := 0  # server: +1 opening, -1 closing, 0 idle
+var _turner := 0  # server: peer turning it
+var _opening := 0.0  # server: exact value
 var _since_send := 0.0
 var _wheel_rest := Basis.IDENTITY
 

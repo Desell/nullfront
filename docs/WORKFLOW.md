@@ -22,6 +22,15 @@ session can pick up where the last one stopped.
   pull request early.
 * **Run only the tests that matter** while iterating; the full suite once at
   the end (CI runs it on every PR anyway).
+* **Follow the engineering standards.** Run `tools/setup_dev.sh` once per
+  clone or session; it installs the pinned linters and a pre-commit hook.
+
+### Developer checklist (before opening or updating a PR)
+
+- [ ] `tools/lint.sh` passes (formatting, lint, repository rules); `tools/lint.sh --fix` fixes formatting.
+- [ ] The change follows `docs/CODING_STANDARDS.md` (§13 is the short list) and `docs/ARCHITECTURE.md`; a new module, dependency or rule change has an ADR in `docs/adr/`.
+- [ ] New scripts, shaders and imported assets have their `.uid` / `.import` committed.
+- [ ] Tests for the new behaviour pass locally; every commit is pushed and CI ran on the head commit.
 
 ## Pull request flow (required)
 
@@ -53,6 +62,8 @@ Every change goes through this flow. No step is skipped, including for docs-only
 
 - [ ] Read the PR description and the linked milestone in `docs/PLAN.md`; does the PR do what it says, and meet the milestone's "done when" if it claims to?
 - [ ] Read the whole non-vendored diff.
+- [ ] Standards: the Standards CI job is green, and the change follows `docs/CODING_STANDARDS.md` and `docs/ARCHITECTURE.md`. Run the lead developer review list (`docs/CODING_STANDARDS.md` §12) and cite the section a finding breaks.
+- [ ] A finding that is a new *kind* of problem suggests a rule or check for the standards (ADR 0001), so it isn't raised again in the next PR.
 - [ ] CI is green on the head commit; read the logs, not just the badge.
 - [ ] Run the tests locally (`README.md` → Tests).
 - [ ] If behaviour changed: run the game or the scene, exercise the feature, and attach a screenshot or log as evidence.
@@ -125,6 +136,7 @@ to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
 | Milestones and build order | `docs/PLAN.md` |
 | Where we are now | `docs/STATUS.md` |
 | This workflow | `docs/WORKFLOW.md` |
+| Engineering standards: architecture, ADRs, code rules | `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/CODING_STANDARDS.md` |
 | Roles, review routing, board, Ready/Done | `docs/PROCESS.md` |
 | Blender → Godot pipeline | `docs/BLENDER_PIPELINE.md` |
 | Performance budgets, profiling | `docs/PERFORMANCE.md` |

@@ -45,8 +45,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("debug_overlay"):
 		_debug.visible = not _debug.visible
-	elif event is InputEventMouseButton and event.pressed and not _pause.visible \
-			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	elif (
+		event is InputEventMouseButton
+		and event.pressed
+		and not _pause.visible
+		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -69,7 +73,9 @@ static func key_name(action: StringName) -> String:
 			if DisplayServer.get_name() == "headless":
 				return OS.get_keycode_string(key.physical_keycode)
 			# Bound by position: show the label on this keyboard layout.
-			return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode))
+			return OS.get_keycode_string(
+				DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
+			)
 	return String(action)
 
 
@@ -84,7 +90,15 @@ func _process(_delta: float) -> void:
 	_hold.value = maxf(progress, 0.0)
 	if _debug.visible:
 		var space := player.current_space.display_name if player.current_space else "-"
-		_debug.text = "FPS %d\nPOS %.1f %.1f %.1f\nROOM %s\nSHIP %.0f m/s\nROOMS VISITED %s" % [
-			Engine.get_frames_per_second(), player.global_position.x, player.global_position.y,
-			player.global_position.z, space, exterior.speed if exterior else 0.0,
-			", ".join(player.visited_spaces)]
+		_debug.text = (
+			"FPS %d\nPOS %.1f %.1f %.1f\nROOM %s\nSHIP %.0f m/s\nROOMS VISITED %s"
+			% [
+				Engine.get_frames_per_second(),
+				player.global_position.x,
+				player.global_position.y,
+				player.global_position.z,
+				space,
+				exterior.speed if exterior else 0.0,
+				", ".join(player.visited_spaces)
+			]
+		)

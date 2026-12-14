@@ -16,9 +16,10 @@ const SWATCH_HEIGHT := 1.4  # floats above the test cube so nothing hides it
 func _ready() -> void:
 	_build_swatches()
 	var info := Engine.get_version_info()
-	_status.text = "NULLFRONT // M0 PIPELINE TEST BAY\nGodot %s  |  %d palette entries  |  F10 to quit" % [
-		info["string"], Palette.names().size()
-	]
+	_status.text = (
+		"NULLFRONT // M0 PIPELINE TEST BAY\nGodot %s  |  %d palette entries  |  F10 to quit"
+		% [info["string"], Palette.names().size()]
+	)
 
 
 func _unhandled_input(event: InputEvent) -> void:

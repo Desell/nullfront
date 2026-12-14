@@ -47,10 +47,10 @@ var visited_spaces: Array[StringName] = []
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _height := 1.8
 
-@onready var _shape: CollisionShape3D = $Shape
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera
 @onready var interactor: Interactor = $Head/Camera/Interactor
+@onready var _shape: CollisionShape3D = $Shape
 
 
 func _enter_tree() -> void:
@@ -92,8 +92,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
-		set_look(rotation.y - motion.relative.x * mouse_sensitivity,
-			head.rotation.x - motion.relative.y * mouse_sensitivity)
+		set_look(
+			rotation.y - motion.relative.x * mouse_sensitivity,
+			head.rotation.x - motion.relative.y * mouse_sensitivity
+		)
 
 
 func _process(delta: float) -> void:
@@ -101,8 +103,10 @@ func _process(delta: float) -> void:
 		return
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick != Vector2.ZERO:
-		set_look(rotation.y - stick.x * pad_look_speed * delta,
-			head.rotation.x - stick.y * pad_look_speed * delta)
+		set_look(
+			rotation.y - stick.x * pad_look_speed * delta,
+			head.rotation.x - stick.y * pad_look_speed * delta
+		)
 
 
 func _physics_process(delta: float) -> void:
@@ -136,7 +140,9 @@ func _move_on_foot(input: PlayerInput, delta: float) -> void:
 		speed = sprint_speed
 	var wish := _wish_direction(input.move) * speed
 	var accel := ground_accel if is_on_floor() else air_accel
-	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(wish, accel * delta * maxf(speed, 1.0))
+	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(
+		wish, accel * delta * maxf(speed, 1.0)
+	)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 
@@ -159,9 +165,13 @@ func _move_on_ladder(input: PlayerInput) -> void:
 
 
 func _wish_direction(move: Vector2) -> Vector3:
-	var dir := (global_transform.basis * Vector3(move.x, 0, -move.y))
+	var dir := global_transform.basis * Vector3(move.x, 0, -move.y)
 	dir.y = 0
-	return dir.normalized() * minf(move.length(), 1.0) if dir.length_squared() > 0.0001 else Vector3.ZERO
+	return (
+		dir.normalized() * minf(move.length(), 1.0)
+		if dir.length_squared() > 0.0001
+		else Vector3.ZERO
+	)
 
 
 func _update_crouch(want: bool, delta: float) -> void:
@@ -171,7 +181,9 @@ func _update_crouch(want: bool, delta: float) -> void:
 		is_crouching = false
 	var target := crouch_height if is_crouching else stand_height
 	if not is_equal_approx(_height, target):
-		_height = move_toward(_height, target, crouch_blend_speed * delta * (stand_height - crouch_height))
+		_height = move_toward(
+			_height, target, crouch_blend_speed * delta * (stand_height - crouch_height)
+		)
 		_apply_height(_height)
 
 

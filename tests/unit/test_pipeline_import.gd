@@ -22,7 +22,9 @@ func test_test_cube_uses_palette_materials() -> void:
 	for mi in meshes:
 		for surface in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(surface)
-			assert_true(mat is ShaderMaterial, "surface %d should be a palette ShaderMaterial" % surface)
+			assert_true(
+				mat is ShaderMaterial, "surface %d should be a palette ShaderMaterial" % surface
+			)
 			assert_string_starts_with(mat.resource_path, Palette.MATERIAL_DIR)
 			used.append(mat.resource_path.get_file().get_basename())
 	used.sort()
@@ -33,7 +35,9 @@ func test_test_cube_is_one_metre_and_sits_on_the_ground() -> void:
 	var cube: Node = autofree(load(TEST_CUBE).instantiate())
 	var aabb := _mesh_instances(cube)[0].get_aabb()
 	assert_almost_eq(aabb.size, Vector3.ONE, Vector3.ONE * 0.001, "1 Blender unit should be 1 m")
-	assert_almost_eq(aabb.position.y, 0.0, 0.001, "origin at the base (Blender Z-up became Godot Y-up)")
+	assert_almost_eq(
+		aabb.position.y, 0.0, 0.001, "origin at the base (Blender Z-up became Godot Y-up)"
+	)
 
 
 func test_post_import_swaps_named_materials() -> void:
@@ -58,4 +62,6 @@ func test_post_import_swaps_named_materials() -> void:
 	assert_eq(stats["replaced"], 1)
 	assert_eq(stats["unknown"], PackedStringArray(["Material.001"]))
 	assert_eq(array_mesh.surface_get_material(0), Palette.material("amber"))
-	assert_eq(array_mesh.surface_get_material(1), foreign, "unknown materials are left alone and reported")
+	assert_eq(
+		array_mesh.surface_get_material(1), foreign, "unknown materials are left alone and reported"
+	)

@@ -3,13 +3,16 @@ extends GutTest
 ## budgets themselves (tools/perf/budgets.json, docs/PERFORMANCE.md).
 
 const BudgetChecker := preload("res://tools/godot/perf/budget_checker.gd")
+const PROFILER := preload("res://tools/godot/profile_scene.gd")
 
 const BUDGETS := {
-	"assets": {
+	"assets":
+	{
 		"default": {"triangles": 100, "surfaces": 2},
 		"prop_": {"triangles": 500, "surfaces": 4},
 	},
-	"scenes": {
+	"scenes":
+	{
 		"default": {"triangles": 1000, "lights": 4, "shadow_lights": 1},
 		"res://scenes/ship/": {"triangles": 2000},
 		"res://scenes/ship/bridge/": {"lights": 8},
@@ -29,19 +32,21 @@ func _box(size := Vector3.ONE) -> MeshInstance3D:
 
 func test_budgets_json_has_every_section() -> void:
 	var budgets := BudgetChecker.load_budgets()
-	for section in ["assets", "scenes", "textures", "frame", "exempt"]:
+	for section: String in ["assets", "scenes", "textures", "frame", "exempt"]:
 		assert_has(budgets, section, "budgets.json needs a %s section" % section)
 	assert_has(budgets["assets"], "default")
 	assert_has(budgets["scenes"], "default")
-	for key in ["draw_calls", "primitives", "frame_ms_p95", "video_mem_mb"]:
+	for key: String in ["draw_calls", "primitives", "frame_ms_p95", "video_mem_mb"]:
 		assert_has(budgets["frame"], key)
 
 
 func test_every_category_prefix_has_an_asset_budget() -> void:
 	var assets: Dictionary = BudgetChecker.load_budgets()["assets"]
-	for prefix in ["ship_", "prop_", "crew_", "equip_", "terrain_", "world_", "fx_", "test_"]:
+	for prefix: String in [
+		"ship_", "prop_", "crew_", "equip_", "terrain_", "world_", "fx_", "test_"
+	]:
 		assert_has(assets, prefix, "docs/BLENDER_PIPELINE.md category %s" % prefix)
-		for key in ["triangles", "surfaces", "materials"]:
+		for key: String in ["triangles", "surfaces", "materials"]:
 			assert_has(assets[prefix], key)
 
 
@@ -53,11 +58,16 @@ func test_asset_budget_picks_category_prefix() -> void:
 
 func test_scene_budget_merges_longest_folder_prefix() -> void:
 	var checker := BudgetChecker.new(BUDGETS)
-	assert_eq(checker.scene_budget("res://scenes/main.tscn"), {"triangles": 1000, "lights": 4, "shadow_lights": 1})
+	assert_eq(
+		checker.scene_budget("res://scenes/main.tscn"),
+		{"triangles": 1000, "lights": 4, "shadow_lights": 1}
+	)
 	assert_eq(checker.scene_budget("res://scenes/ship/hull.tscn")["triangles"], 2000)
 	var bridge := checker.scene_budget("res://scenes/ship/bridge/helm.tscn")
 	assert_eq(bridge["lights"], 8, "longest prefix wins")
-	assert_eq(bridge["triangles"], 1000, "keys it doesn't set come from default, not a shorter prefix")
+	assert_eq(
+		bridge["triangles"], 1000, "keys it doesn't set come from default, not a shorter prefix"
+	)
 
 
 func test_texture_budget_by_folder_and_exempt() -> void:
@@ -147,17 +157,16 @@ func test_committed_content_is_within_budget() -> void:
 
 
 func test_profiler_percentiles() -> void:
-	var Profiler := load("res://tools/godot/profile_scene.gd")
 	var values := PackedFloat64Array()
 	for i in range(1, 101):
 		values.append(float(i))
-	var stats: Dictionary = Profiler._stats(values)
+	var stats: Dictionary = PROFILER._stats(values)
 	assert_almost_eq(stats["avg"], 50.5, 0.001)
 	assert_eq(stats["p50"], 50.0)
 	assert_eq(stats["p95"], 95.0)
 	assert_eq(stats["p99"], 99.0)
 	assert_eq(stats["max"], 100.0)
-	assert_eq(Profiler._stats(PackedFloat64Array())["p95"], 0.0)
+	assert_eq(PROFILER._stats(PackedFloat64Array())["p95"], 0.0)
 
 
 func test_every_profiled_scene_exists() -> void:
@@ -175,7 +184,9 @@ func test_measure_skips_children_of_hidden_nodes() -> void:
 	hidden_group.add_child(_box())
 	root.add_child(hidden_group)
 	root.add_child(_box())
-	assert_eq(BudgetChecker.measure(root)["triangles"], 12, "box under a hidden parent is not drawn")
+	assert_eq(
+		BudgetChecker.measure(root)["triangles"], 12, "box under a hidden parent is not drawn"
+	)
 
 
 func test_multimesh_override_replaces_surface_materials() -> void:
@@ -204,21 +215,25 @@ func test_unreadable_image_is_a_problem_not_a_skip() -> void:
 func test_confirmed_spec_budget_keys() -> void:
 	var budgets := BudgetChecker.load_budgets()
 	assert_has(budgets["frame"], "target_frame_ms_p95")
-	assert_lt(float(budgets["frame"]["target_frame_ms_p95"]), float(budgets["frame"]["frame_ms_p95"]),
-		"the 60 fps aim is stricter than the 30 fps floor")
+	assert_lt(
+		float(budgets["frame"]["target_frame_ms_p95"]),
+		float(budgets["frame"]["frame_ms_p95"]),
+		"the 60 fps aim is stricter than the 30 fps floor"
+	)
 	assert_has(budgets, "build")
-	assert_lt(int(budgets["build"]["install_mb"]), 4096, "leaves room inside the 4 GB storage promise")
+	assert_lt(
+		int(budgets["build"]["install_mb"]), 4096, "leaves room inside the 4 GB storage promise"
+	)
 
 
 func test_frame_time_aim_is_never_gated() -> void:
-	var Profiler := load("res://tools/godot/profile_scene.gd")
 	var frame: Dictionary = BudgetChecker.load_budgets()["frame"]
-	var strict: Dictionary = Profiler.gated_budgets(frame, false, true)
+	var strict: Dictionary = PROFILER.gated_budgets(frame, false, true)
 	assert_has(strict, "frame_ms_p95")
 	assert_has(strict, "draw_calls")
 	assert_does_not_have(strict, "target_frame_ms_p95", "aim is never gated, even on min spec")
-	var ci: Dictionary = Profiler.gated_budgets(frame, false, false)
+	var ci: Dictionary = PROFILER.gated_budgets(frame, false, false)
 	assert_does_not_have(ci, "frame_ms_p95")
 	assert_has(ci, "primitives")
-	var headless: Dictionary = Profiler.gated_budgets(frame, true, false)
+	var headless: Dictionary = PROFILER.gated_budgets(frame, true, false)
 	assert_does_not_have(headless, "draw_calls")

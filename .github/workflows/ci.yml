@@ -51,6 +51,27 @@ jobs:
       - name: LFS-tracked files are pointers, not raw blobs
         run: tools/ci/check_lfs_pointers.sh
 
+  lint:
+    name: Standards (format, lint, repository rules)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/requirements-dev.txt
+      - name: Install pinned linters
+        run: python -m pip install -r tools/requirements-dev.txt
+      # gdformat, gdlint, ruff, shellcheck, tools/ci/check_repo.py and its
+      # tests. Rules: docs/CODING_STANDARDS.md. Fix formatting locally with
+      # tools/lint.sh --fix.
+      - name: tools/lint.sh
+        run: tools/lint.sh
+
   godot:
     name: Godot import, tests, export
     runs-on: ubuntu-latest
@@ -75,6 +96,11 @@ jobs:
         run: echo "$HOME/godot" >> "$GITHUB_PATH"
       - name: Import project
         run: godot --headless --path . --import
+      # project.godot turns untyped declarations and other warnings into
+      # errors (docs/CODING_STANDARDS.md §3); this compiles every script,
+      # including tools no test loads.
+      - name: Every GDScript compiles (static typing)
+        run: godot --headless --path . -s res://tools/godot/check_scripts.gd
       - name: Palette materials match palette.json
         run: |
           godot --headless --path . -s res://tools/godot/generate_palette.gd

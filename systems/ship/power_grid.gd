@@ -43,7 +43,7 @@ func refresh() -> void:
 	for breaker in get_breakers():
 		var id := breaker.circuit.id
 		now[id] = bool(now.get(id, true)) and breaker.is_on()
-	for id in now:
+	for id: StringName in now:
 		if not _powered.has(id) or _powered[id] != now[id]:
 			_powered[id] = now[id]
 			circuit_changed.emit(id, now[id])
