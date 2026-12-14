@@ -47,7 +47,7 @@ func _run() -> void:
 	)
 
 	var worst_p99 := 0.0
-	for run in ["cruise", "weave", "fast_manual"]:
+	for run: String in ["cruise", "weave", "fast_manual"]:
 		var stats := _bench_body(
 			run, model, field, field_node.field_center, field_node.field_radius
 		)

@@ -196,9 +196,9 @@ func _sweep_and_collide(motion: Vector3, obstacles: ObstacleField, m: float) -> 
 	var best_sphere := -1
 	var best_obstacle := -1
 	for s in model.hull_spheres.size():
-		var sphere := model.hull_spheres[s]
-		var center := position + basis * Vector3(sphere.x, sphere.y, sphere.z)
-		var hit := obstacles.sweep(center, motion, sphere.w)
+		var candidate := model.hull_spheres[s]
+		var center := position + basis * Vector3(candidate.x, candidate.y, candidate.z)
+		var hit := obstacles.sweep(center, motion, candidate.w)
 		if hit["hit"] and float(hit["t"]) < best_t:
 			best_t = hit["t"]
 			best_sphere = s

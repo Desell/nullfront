@@ -78,6 +78,6 @@ func _build_multimesh(source: ObstacleField) -> MultiMesh:
 		var squash := Vector3(
 			rng.randf_range(0.9, 1.0), rng.randf_range(0.88, 1.0), rng.randf_range(0.92, 1.0)
 		)
-		var basis := spin * Basis.from_scale(squash * source.radii[i] / collision_fit)
-		mm.set_instance_transform(i, Transform3D(basis, source.centers[i]))
+		var rock_basis := spin * Basis.from_scale(squash * source.radii[i] / collision_fit)
+		mm.set_instance_transform(i, Transform3D(rock_basis, source.centers[i]))
 	return mm
