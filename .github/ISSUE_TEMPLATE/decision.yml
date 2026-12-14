@@ -1,0 +1,25 @@
+name: Decision
+description: An open question only Michael can decide (PLAN §6, STATUS Open questions).
+labels: ["type:decision", "status:needs-decision"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What the GDD / PLAN already say, and what is blocked until it's decided.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options (optional)
+      description: Options and a recommendation, if any. Agents propose; Michael decides.
+  - type: markdown
+    attributes:
+      value: "When decided: add a row to STATUS.md Key decisions (and the GDD/PLAN or an ADR), then close this issue with a link."

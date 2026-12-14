@@ -1,0 +1,47 @@
+name: Bug
+description: Something doesn't work as the GDD, PLAN or tests say it should.
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+      description: Link the GDD / PLAN line, test or doc that says so.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: "1. "
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Log, screenshot, profiler output, commit or PR where it appeared.
+  - type: input
+    id: build
+    attributes:
+      label: Commit / build and machine
+      placeholder: "main @ abc1234, Linux, software renderer"
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: ["high (blocks play or a milestone)", "medium", "low"]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options: [engine, art, ux, design, tooling, process]

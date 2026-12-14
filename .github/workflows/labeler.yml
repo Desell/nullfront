@@ -1,0 +1,22 @@
+name: PR labels
+
+# Adds area:* and review:* labels from the changed paths (.github/labeler.yml),
+# so each PR shows which review lenses it needs (docs/PROCESS.md §2).
+# pull_request_target runs the workflow from the base branch and never checks
+# out or runs the PR's code, which is what actions/labeler recommends.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/labeler@v5
+        with:
+          sync-labels: false
