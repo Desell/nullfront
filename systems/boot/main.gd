@@ -1,47 +1,44 @@
 extends Node3D
-## M0 boot scene: the pipeline test bay.
+## Boot scene: the ship interior with one local crew member (M1).
 ##
-## Shows the Blender test cube next to one swatch per palette entry so the
-## flat-shaded look and palette can be checked by eye. M1 replaces this with
-## the ship interior.
+## Solo play runs as the server (offline multiplayer peer, id 1), so every
+## interaction already goes through the server-authoritative path that
+## co-op (M7) will use.
 
 const BOOT_MESSAGE := "Nullfront booted"
-const SWATCH_SIZE := 0.5
-const SWATCH_GAP := 0.25
-const SWATCH_Z := -2.0
-const SWATCH_HEIGHT := 1.4  # floats above the test cube so nothing hides it
+const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 
-@onready var _swatches: Node3D = $Swatches
-@onready var _status: Label = %Status
+var local_player: PlayerController
+
+@onready var ship: Ship = $Ship
+@onready var exterior: ExteriorView = $Exterior
+@onready var hud: Hud = $Hud
+@onready var players: Node3D = $Players
 
 
 func _ready() -> void:
-	_build_swatches()
-	var info := Engine.get_version_info()
-	_status.text = "NULLFRONT // M0 PIPELINE TEST BAY\nGodot %s  |  %d palette entries  |  F10 to quit" % [
-		info["string"], Palette.names().size()
-	]
-	print("%s (Godot %s)" % [BOOT_MESSAGE, info["string"]])
+	ship.drive_lever.toggled.connect(exterior.set_cruise)
+	exterior.set_cruise(ship.drive_lever.is_on())
+	local_player = spawn_player(multiplayer.get_unique_id())
+	hud.bind(local_player, exterior)
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	print("%s (Godot %s)" % [BOOT_MESSAGE, Engine.get_version_info()["string"]])
+
+
+func spawn_player(peer_id: int) -> PlayerController:
+	var player := PLAYER_SCENE.instantiate() as PlayerController
+	player.peer_id = peer_id
+	player.name = "Player_%d" % peer_id
+	player.transform = ship.spawn_point.global_transform
+	players.add_child(player)
+	return player
+
+
+func _process(_delta: float) -> void:
+	ship.set_drive_readout(exterior.speed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Test bay only. "pause" is kept free for the real pause menu (M1+).
 	if event.is_action_pressed("debug_quit"):
 		get_tree().quit()
-
-
-## One faceted crate per palette entry, in a row behind the test cube.
-func _build_swatches() -> void:
-	var entry_names := Palette.names()
-	var step := SWATCH_SIZE + SWATCH_GAP
-	var start_x := -step * (entry_names.size() - 1) / 2.0
-	for i in entry_names.size():
-		var swatch := MeshInstance3D.new()
-		swatch.name = "swatch_%s" % entry_names[i]
-		var box := BoxMesh.new()
-		box.size = Vector3.ONE * SWATCH_SIZE
-		box.material = Palette.material(entry_names[i])
-		swatch.mesh = box
-		swatch.position = Vector3(start_x + step * i, SWATCH_HEIGHT, SWATCH_Z)
-		swatch.rotation.y = deg_to_rad(20.0)
-		_swatches.add_child(swatch)
