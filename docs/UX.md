@@ -689,7 +689,7 @@ Time & Fuel Planner (screen):
 │  SYSTEM TIME REMAINING                                       32:14:00    │
 │  ░░░░░░░░░░░░░░░░░░░░░░│░░░░░░░░────────────────────────────────────    │
 │  now                   after plan ▲                          storm       │
-│  ▌THE NOTHING APPROACHING · COLLAPSE IN 32:14:00 ▐  ← alert bar,       │
+│  ▌THE NOTHING APPROACHING · COLLAPSE IN 32:14:00 ▐  ← alert bar,         │
 │                                                         word + icon      │
 │  PLAN                              TIME        FUEL                      │
 │   1  Fast travel → Ocean Planet     4h          15u                      │
