@@ -32,6 +32,7 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 * **Deliverables:** Greybox of Bridge, Engineering & Reactor Bay, Quarters & Galley, Airlock/Cargo/Armory connected by corridors; first-person controller (walk, crouch, ladders/hatches); generic **interactable** system (press, hold, pull lever, turn valve, flip breaker) built server-authoritative; interior scene that stays stable while an exterior "universe" scene moves around viewports.
 * **Depends on:** M0
 * **Done when:** A player walks all 4 rooms, flips a breaker and pulls a lever, and the stars visibly move past the viewports while the interior never jitters.
+* **Note — main ship + drop ship (proposed, pending GDD update in #1):** Keep the docking/launch point for a drop ship in mind when laying out the Airlock/Cargo bay greybox. Not built in M1.
 
 ### M2 — Bridge: Flight, Star Map & Time/Fuel Planner
 * **Scope:** Orbital phase (GDD Phase 1 & 3) with chunked time costs.
@@ -44,6 +45,7 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 * **Deliverables:** Descent commitment UI (choose 10/15/20 min window); orbital descent transition (loading-friendly); procedural Landing Zone at target size 1.5–2 km² with chunked streaming; ship landed with ramp; real-time extraction timer; minimal corner HUD (health, O₂, timer); 3–5 named biome items with pickup and carry; lethal extraction failure when the timer expires.
 * **Depends on:** M2 (commit uses system time/fuel), M1 (ramp/airlock)
 * **Done when:** Player commits a window, descends, explores a ~1.5 km² zone at target frame rate, picks up items, and either makes it back up the ramp before zero or dies at zero.
+* **Note — main ship + drop ship (proposed, pending GDD update in #1):** Two ways down. The **main ship** needs a large, flat site but can haul more cargo; the **drop ship** lands almost anywhere but carries less and is more exposed to extreme weather. If adopted, M3 should prototype landing-site validation (slope/space checks) for both, and the commit UI should show the tradeoff. Rules and numbers are open (Open Question 14).
 
 ### M4 — Refinery, Cargo & the 4 Currencies
 * **Scope:** Turn finds into **Jump Fuel, Alloys/Scrap, Organic Biomass, Archive Data/Relics**. Nothing else.
@@ -122,7 +124,7 @@ Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
 All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, Appendix A palette.
 
 ### Blender (hard-surface low poly, scripted where possible)
-* **Ship:** modular hull kit (blocky hull, twin engine nacelles), 4 room kits, corridors, hatches with hazard bands, viewports, battle-scar damage variants, sidegrade module bays.
+* **Ship:** modular hull kit (blocky hull, twin engine nacelles), drop ship (if adopted), 4 room kits, corridors, hatches with hazard bands, viewports, battle-scar damage variants, sidegrade module bays.
 * **Ship props:** breaker walls, gauges, valves, pipes, levers, switch banks, holo-table base, teal reactor core, Reconstitution Pod, bunks with netting, galley, Archive Terminal, lockers, cargo grid and strap points, crates, floodlights, cage lamps.
 * **Crew:** fully suited, helmeted hard-surface suits in the four loadout silhouettes (no faces, no organic bodies).
 * **Equipment:** mining tool, scanner, cutter, med tool, Bio-Core, Recall Drone.
@@ -174,3 +176,4 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 11. **Team, budget and timeline.** Needed to turn milestone order into dates.
 12. **Caught by The Nothing.** What happens if the system countdown hits zero with the ship still in system? The GDD says runs end "without full resets" but doesn't say what failure costs.
 13. **Solo death limits.** Solo players get one Emergency Recall Drone per run. What happens on a second solo death: run over, ship-side penalty, or something else?
+14. **Main ship + drop ship landing tradeoff.** Proposed direction: main ship needs more space and flat ground but carries more; drop ship lands almost anywhere but carries less and is more weather-prone. Open: landing-site rules (max slope, footprint, how sites are shown), cargo capacity of each, how weather affects the drop ship, whether the drop ship counts against the GDD §5 cut "Multiple Ship Hull Sizes" (it's a second vehicle, not a second hull for the home ship), and whether it replaces the rover in `docs/art/05` (Question 7).
