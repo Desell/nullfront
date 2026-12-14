@@ -1,0 +1,173 @@
+# Project Nullfront — Project Plan
+
+*Status: Draft v1 (Dec 14, 2026) · Source of truth for design: [`docs/GDD.md`](GDD.md) · Art: GDD Appendix A + `docs/art/`*
+
+Low poly, first-person, 1–4 player co-op space sim in Godot. Solo-viable from day one. This plan orders the build, defines a vertical slice, and lists risks and open questions. It does not change the design; where the GDD is silent, the gap is listed under [Open Questions](#6-open-questions).
+
+---
+
+## 1. Ground Rules (apply to every milestone)
+
+* **Respect the cuts (GDD §5).** No full-sphere planets, no character classes, no hunger/sleep death spirals, no extra hull sizes, no vertical stat creep, no supernatural flaws, no crafting trees or extra currencies.
+* **Hard-surface only.** Ship, props, terrain, suits. No organic creature sculpting.
+* **Faceted low poly, flat-shaded** per Appendix A. Purple/violet is reserved for The Nothing and void effects.
+* **Network-aware from M1.** Even before co-op lands (M7), every interactable and every piece of game state has one clear owner (server-authoritative), so multiplayer is wiring, not a rewrite.
+* **Solo-viable at every milestone.** Each milestone is playable by one person before it is called done.
+* **Data-driven content.** Items, biomes, planets, merits/flaws and modules are Godot `Resource` files, not hard-coded, so content can be added without code changes.
+
+---
+
+## 2. Milestones (build order)
+
+Legend: **Scope** · **Deliverables** · **Depends on** · **Done when**
+
+### M0 — Foundations & Pipeline
+* **Scope:** Godot project, repo layout, Blender → Godot asset pipeline, flat-shaded material standard, CI.
+* **Deliverables:** Godot 4.x project (version pinned); folder conventions (`scenes/`, `systems/`, `assets/`, `data/`); flat-shading shader + palette materials from Appendix A; Blender export script (glTF) with naming/scale conventions; unit test framework (e.g. GUT) and a headless CI job that imports, runs tests and exports a build.
+* **Depends on:** —
+* **Done when:** A test cube modeled in Blender is exported by script, appears flat-shaded in Godot in the correct palette, and CI is green on a PR.
+
+### M1 — Ship Interior & First-Person Movement
+* **Scope:** The one iconic 4-room ship as a greybox, player controller, interaction framework, decoupled interior/exterior.
+* **Deliverables:** Greybox of Bridge, Engineering & Reactor Bay, Quarters & Galley, Airlock/Cargo/Armory connected by corridors; first-person controller (walk, crouch, ladders/hatches); generic **interactable** system (press, hold, pull lever, turn valve, flip breaker) built server-authoritative; interior scene that stays stable while an exterior "universe" scene moves around viewports.
+* **Depends on:** M0
+* **Done when:** A player walks all 4 rooms, flips a breaker and pulls a lever, and the stars visibly move past the viewports while the interior never jitters.
+
+### M2 — Bridge: Flight, Star Map & Time/Fuel Planner
+* **Scope:** Orbital phase (GDD Phase 1 & 3) with chunked time costs.
+* **Deliverables:** Helm controls (physical levers/switch banks → orbital moves between planets); holo star map; **system countdown** to The Nothing; Time & Fuel Planner screen (diegetic, green/teal CRT) showing chunk costs for travel, scan, repair; long-range scan of planets/anomalies; emergency jump lever; jump to next system (one-directional, prior system removed from map).
+* **Depends on:** M1
+* **Done when:** Solo player arrives in a generated system, scans 2+ planets, travels between them, watches time and fuel drop by fixed chunks, and jumps out before the countdown hits zero (or loses the run if it doesn't).
+
+### M3 — Planetary Landing Zone Prototype
+* **Scope:** Phase 2 for **one** biome (recommend Ice or Volcanic first).
+* **Deliverables:** Descent commitment UI (choose 10/15/20 min window); orbital descent transition (loading-friendly); procedural Landing Zone at target size 1.5–2 km² with chunked streaming; ship landed with ramp; real-time extraction timer; minimal corner HUD (health, O₂, timer); 3–5 named biome items with pickup and carry; lethal extraction failure when the timer expires.
+* **Depends on:** M2 (commit uses system time/fuel), M1 (ramp/airlock)
+* **Done when:** Player commits a window, descends, explores a ~1.5 km² zone at target frame rate, picks up items, and either makes it back up the ramp before zero or dies at zero.
+
+### M4 — Refinery, Cargo & the 4 Currencies
+* **Scope:** Turn finds into **Jump Fuel, Alloys/Scrap, Organic Biomass, Archive Data/Relics**. Nothing else.
+* **Deliverables:** Item `Resource` schema (name, lore flavor, biome, purity, target currency); physical cargo grid with strap-down of loot and unstable artifacts; refinery machine; currency HUD on ship screens; currency sinks wired: fuel → travel/descent/jump, alloys → repairs, biomass → galley/pod (stubbed until M5/M6), data → archive (stub until M10).
+* **Depends on:** M3
+* **Done when:** Items hauled from the surface are strapped in, refined, and the resulting fuel actually pays for the next jump.
+
+### M5 — Ship Systems & Home
+* **Scope:** "The Ship is Home" pillar: tactile mastery and comfort buffs.
+* **Deliverables:** Power routing with physical breakers; fuel/coolant valves; thruster calibration; failures triggered by events/damage with audio/visual diagnostic cues (no spreadsheet UI); repair with Alloys; Galley cooking for expedition buffs (positive only, per cut); bunks for recovery buffs; Archive Terminal and ship logbook (shell).
+* **Depends on:** M1, M4
+* **Done when:** A breaker trips mid-transit, the player diagnoses it by sound/lights, fixes it in Engineering, and a cooked meal gives a measurable buff on the next landing.
+
+### M6 — Death, Downed State & Bio-Core Recovery
+* **Scope:** Downed → stabilize → death → Bio-Core haul → Reconstitution Pod.
+* **Deliverables:** Downed state with teammate stabilization; full death drops a heavy carryable **Bio-Core**; Reconstitution Pod in Engineering (costs Biomass + a system-time chunk); solo **Emergency Recall Drone** (one per run).
+* **Depends on:** M3, M4, M5
+* **Done when:** Solo: player dies on the surface, uses the Recall Drone once, and is reconstituted; second death in the run is final. Logic paths for teammate haul pass unit tests (fully proven in M7).
+
+### M7 — Multiplayer Co-op (1–4)
+* **Scope:** Host-based co-op over Godot's high-level multiplayer.
+* **Deliverables:** Lobby/join flow; replicated player controllers, interactables, cargo, carried objects (Bio-Core); shared system clock and landing timer; host migration or clear "host leaves = session ends" rule; streamlined solo bridge controls retained.
+* **Depends on:** M1–M6 (built network-aware since M1)
+* **Done when:** 4 players complete a full system loop (plan → land → haul → refine → fix a breaker → revive one player via Bio-Core → jump) over the internet with no desync of the clock, cargo or Bio-Core.
+
+### M8 — Merits & Flaws + Equipment Loadouts
+* **Scope:** Point-buy traits and gear-driven roles. No classes.
+* **Deliverables:** Merit/Flaw `Resource` set (flaws limited to sensory, physical stamina, equipment handling, environmental vulnerability); balanced point budget; loadout terminal in Armory; equipment lockers (mining tool, scanner, med tool, cutter, etc.); suit silhouettes/colors reflect loadout (per `docs/art/12`).
+* **Depends on:** M7 (replication), M5 (armory)
+* **Done when:** Two players pick different merits/flaws and gear, the effects are visible in play (e.g. bad hearing muffles audio cues, heavy lifter carries Bio-Core faster), and the point budget can't be exceeded.
+
+### M9 — The Nothing: Visuals & Pressure
+* **Scope:** The storm as a force of nature, in orbit and on surfaces.
+* **Deliverables:** Orbit: spiral void-cloud tempest on the system horizon, outer planets consumed first, asteroid collisions, silent magenta-violet lightning, previous systems erased from the star map. Surface (late window): sky shifts to bruise-purple/black, gravity updrafts lift debris, lightning severs comms. Performance-budgeted low poly shaders and particles.
+* **Depends on:** M2, M3
+* **Done when:** Watching the last 25% of a system timer or a landing window is unmistakably dangerous with no UI, and it holds target frame rate on min-spec.
+
+### M10 — Expedition Structure & Meta-Progression
+* **Scope:** 6–8 sector runs, persistent ship, lateral unlocks, lore.
+* **Deliverables:** Run structure toward a narrative goal; save/persistence of the ship between expeditions; permanent battle scars (visual hull/interior damage that persists); lateral **sidegrade modules** in swappable bays (hazard hulls, scanners, utility rigs; no raw stat boosts); Archive/Lore knowledge that persists and changes what players understand, not their stats; Star Command transmissions as Archive Data sinks.
+* **Depends on:** M4, M5, M9
+* **Done when:** A crew finishes an expedition, starts the next one with the same scarred ship, swaps in a sidegrade that opens a new option (not a bigger number), and finds Archive entries from the last run still there.
+
+### M11 — Content Build-out & Polish
+* **Scope:** Fill out what the slice proved.
+* **Deliverables:** All four biomes (ice, volcanic, ocean, desert/wasteland); full named-item roster; anomaly and remnant set; sector/system variety; audio pass; onboarding; performance and accessibility pass.
+* **Depends on:** M3–M10
+* **Done when:** A full expedition can be played start to finish across all biomes without placeholder assets.
+
+---
+
+## 3. Vertical Slice Target
+
+**Goal:** Prove the core loop and the tone in one system, solo and 2-player.
+
+| In the slice | Out of the slice |
+|---|---|
+| Final-quality low poly ship, all 4 rooms | Meta-progression (M10) |
+| One star system with countdown, 3 planets, star map + Time/Fuel Planner | More than one biome |
+| One Landing Zone biome (Ice or Volcanic), 10/15/20 min windows | Full Merits & Flaws (2 merits + 2 flaws as a taste) |
+| 5–8 named items refining into all 4 currencies | 3–4 player co-op hardening |
+| One breaker/valve failure + galley buff | Sidegrade modules |
+| Downed, Bio-Core haul, Reconstitution Pod, Recall Drone | Full Star Command / lore arc |
+| The Nothing on the horizon and in the late-window sky (first pass) | |
+| 2-player online co-op | |
+
+**Reached after:** M0–M6 complete, M7 at 2 players, a thin cut of M8 and a first pass of M9.
+
+**Slice is done when:** A first-time pair of players, given no explanation, completes a system (plan, land, haul, refine, fix, revive, jump) in 30–45 minutes and says the storm made them nervous.
+
+---
+
+## 4. Assets: Who Makes What
+
+All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, Appendix A palette.
+
+### Blender (hard-surface low poly, scripted where possible)
+* **Ship:** modular hull kit (blocky hull, twin engine nacelles), 4 room kits, corridors, hatches with hazard bands, viewports, battle-scar damage variants, sidegrade module bays.
+* **Ship props:** breaker walls, gauges, valves, pipes, levers, switch banks, holo-table base, teal reactor core, Reconstitution Pod, bunks with netting, galley, Archive Terminal, lockers, cargo grid and strap points, crates, floodlights, cage lamps.
+* **Crew:** fully suited, helmeted hard-surface suits in the four loadout silhouettes (no faces, no organic bodies).
+* **Equipment:** mining tool, scanner, cutter, med tool, Bio-Core, Recall Drone.
+* **World kits:** faceted terrain chunks, rocks, glaciers and ice crystals, basalt and lava seams, ocean rig platforms and cranes, wasteland debris, purple void crystals (void-only), planets, asteroids, storm debris.
+
+### Claude Code
+* **All game code (GDScript):** controllers, interactables, time/fuel model, procedural Landing Zones, refinery, death/recovery, networking, save system, merits/flaws, meta-progression.
+* **Shaders & VFX:** flat-shading material, low poly water swells, faceted storm clouds, lightning, debris updrafts, sky shift.
+* **Diegetic UI:** green/teal CRT screens (star map, planner, diagnostics, loadout sheet), minimal corner HUD.
+* **Data:** item, biome, planet, merit/flaw and module `Resource` files.
+* **Blender Python scripts:** procedural greeble/panel generators, modular kit builders, batch export to glTF, naming and scale validation.
+* **Tooling:** tests, CI, build export, debug tools (time skip, spawn item, force failure).
+
+### Not produced by either (needs a person or other tools)
+* Organic creatures or sculpted characters (also cut by guardrail).
+* Sound effects, music and voice.
+* Final concept art beyond the existing `docs/art/` set.
+* Playtesting, feel tuning and balance sign-off.
+
+---
+
+## 5. Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Multiplayer retrofitted late | Rewrite of every system | Server-authoritative interactables from M1; 2-player smoke test from M3 onward |
+| Decoupled interior/exterior + physics on a moving ship | Jitter, desync, motion sickness | Prove in M1 before building rooms in detail |
+| 1.5–2 km² procedural zones on min-spec | Frame rate, load times | Chunk streaming and LOD in M3; set a min-spec target in M0 |
+| Solo on a 4-room ship | Too much running between rooms | Streamlined solo bridge controls; test solo at every milestone |
+| The Nothing VFX cost | Frame drops at the most important moment | Low poly mesh-based clouds over volumetrics; budget in M9 |
+| Time-budget balance | Too generous = no tension; too tight = frustrating | Tunable data; debug time-skip; playtest from M2 |
+| AI-assisted asset consistency | Mismatched style | Shared palette materials, kit scripts and Appendix A as checklist in review |
+| Scope (11 milestones, many systems) | Slip | Vertical slice first; anything not in the slice can be deferred |
+
+---
+
+## 6. Open Questions
+
+1. **GDD section numbering mismatch.** `CLAUDE.md` cites "Section 5 (AI-First Production Guardrails)" and "Section 6 (Scope Guardrails)", but `GDD.md` has no AI-First Production Guardrails section, and Scope Guardrails is Section 5. Which is intended? *(Not decided in this plan.)*
+2. **Appendix A status.** Art Direction is in PR #1, not yet merged. This plan assumes it lands.
+3. **Godot version and renderer.** Which 4.x release to pin, and Forward+ vs Mobile vs Compatibility renderer (affects min-spec)?
+4. **Networking backend.** Godot ENet with direct/relay connections, or Steam networking? Host migration needed?
+5. **Target platforms and min-spec.** PC only? Steam Deck?
+6. **Combat.** GDD mentions gear to "fight", but no enemies are described and creatures can't be organic. Is there any combat, and against what (drones, hazards, machines)?
+7. **Vehicles.** `docs/art/05` shows a rover in the cargo bay; the GDD doesn't mention vehicles. In scope?
+8. **Character animation.** Suited crew need rigs and animations for co-op visibility. Who produces these, and how far does "hard-surface only" stretch for suits?
+9. **Star Command.** Mentioned only as an Archive Data sink. Is it a narrative layer, a quest giver, or both?
+10. **Expedition goal.** What is the "climactic narrative goal" at the end of 6–8 sectors?
+11. **Team, budget and timeline.** Needed to turn milestone order into dates.
