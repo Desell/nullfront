@@ -30,6 +30,8 @@ Conventions (see docs/BLENDER_PIPELINE.md):
   * Object scale is applied (1, 1, 1) before export.
   * No Subdivision Surface modifiers: faceted low poly only.
   * Objects whose names start with ``_`` are helpers and are never exported.
+  * Triangles, surfaces (draw calls) and materials stay within the asset's
+    performance budget in tools/perf/budgets.json (docs/PERFORMANCE.md).
 """
 
 from __future__ import annotations
@@ -47,6 +49,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PALETTE_JSON = REPO_ROOT / "assets" / "materials" / "palette" / "palette.json"
 BLENDER_SOURCE_ROOT = REPO_ROOT / "art" / "blender"
 MODEL_EXPORT_ROOT = REPO_ROOT / "assets" / "models"
+BUDGETS_JSON = REPO_ROOT / "tools" / "perf" / "budgets.json"
 
 PALETTE_PREFIX = "pal_"
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -55,7 +58,6 @@ CATEGORY_PREFIXES = ("ship_", "prop_", "crew_", "equip_", "terrain_", "world_", 
 # was almost certainly modelled at the wrong scale (cm/mm or km).
 MIN_SIZE_M = 0.01
 MAX_SIZE_M = 2000.0
-TRIANGLE_WARNING = 20000
 
 
 @dataclass
@@ -71,6 +73,21 @@ class Report:
 def load_palette(path: Path = PALETTE_JSON) -> dict:
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)["colors"]
+
+
+def load_asset_budgets(path: Path = BUDGETS_JSON) -> dict:
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)["assets"]
+
+
+def asset_budget(name: str, budgets: dict | None = None) -> dict:
+    """The budget for a root object, by its category prefix (same rule as
+    tools/godot/perf/budget_checker.gd)."""
+    budgets = budgets if budgets is not None else load_asset_budgets()
+    for key, budget in budgets.items():
+        if key.endswith("_") and name.startswith(key):
+            return budget
+    return budgets["default"]
 
 
 def _srgb_to_linear(channel: float) -> float:
@@ -123,7 +140,7 @@ def _with_children(obj: bpy.types.Object) -> list[bpy.types.Object]:
     return [obj, *obj.children_recursive]
 
 
-def validate(obj: bpy.types.Object, palette: dict) -> Report:
+def validate(obj: bpy.types.Object, palette: dict, budgets: dict | None = None) -> Report:
     report = Report()
     if not NAME_PATTERN.match(obj.name):
         report.errors.append(f"'{obj.name}': name must be lowercase snake_case")
@@ -134,6 +151,8 @@ def validate(obj: bpy.types.Object, palette: dict) -> Report:
 
     max_size = 0.0
     triangles = 0
+    surfaces = 0
+    materials: set[str] = set()
     depsgraph = bpy.context.evaluated_depsgraph_get()
     for part in _with_children(obj):
         if any(abs(s - 1.0) > 1e-4 for s in part.scale):
@@ -161,14 +180,25 @@ def validate(obj: bpy.types.Object, palette: dict) -> Report:
         mesh = evaluated.to_mesh()
         mesh.calc_loop_triangles()
         triangles += len(mesh.loop_triangles)
+        # Each material used by a mesh becomes one surface (one draw call).
+        used = {tri.material_index for tri in mesh.loop_triangles}
+        surfaces += len(used)
+        for index in used:
+            if index < len(part.material_slots) and part.material_slots[index].material:
+                materials.add(part.material_slots[index].material.name.split(".")[0])
         evaluated.to_mesh_clear()
 
     if max_size and not (MIN_SIZE_M <= max_size <= MAX_SIZE_M):
         report.errors.append(
             f"'{obj.name}': largest dimension is {max_size:.4f} m; model in metres (1 unit = 1 m)"
         )
-    if triangles > TRIANGLE_WARNING:
-        report.warnings.append(f"'{obj.name}': {triangles} triangles, above the {TRIANGLE_WARNING} low poly budget")
+    budget = asset_budget(obj.name, budgets)
+    for key, used in (("triangles", triangles), ("surfaces", surfaces), ("materials", len(materials))):
+        if key in budget and used > budget[key]:
+            report.errors.append(
+                f"'{obj.name}': {used} {key}, over the budget of {budget[key]} "
+                "(tools/perf/budgets.json, docs/PERFORMANCE.md)"
+            )
     return report
 
 
@@ -202,13 +232,14 @@ def export_scene(out_dir: Path, scene: bpy.types.Scene | None = None) -> list[Pa
     without exporting anything if any object fails validation."""
     scene = scene or bpy.context.scene
     palette = load_palette()
+    budgets = load_asset_budgets()
     roots = root_objects(scene)
     if not roots:
         raise SystemExit("nullfront_export: nothing to export (no root objects)")
 
     failed = False
     for obj in roots:
-        report = validate(obj, palette)
+        report = validate(obj, palette, budgets)
         for warning in report.warnings:
             print(f"WARNING: {warning}")
         for error in report.errors:

@@ -74,6 +74,28 @@ class ExportPipelineTest(unittest.TestCase):
         self.assertEqual(report.errors, [])
         self.assertTrue(any("reserved" in w for w in report.warnings))
 
+    def test_test_cube_is_within_its_budget(self) -> None:
+        budget = nullfront_export.asset_budget("test_cube")
+        self.assertEqual(budget, nullfront_export.load_asset_budgets()["test_"])
+        report = nullfront_export.validate(self.cube, self.palette)
+        self.assertFalse(any("budget" in e for e in report.errors))
+
+    def test_budget_falls_back_to_default(self) -> None:
+        budgets = {"default": {"triangles": 1}, "prop_": {"triangles": 2}}
+        self.assertEqual(nullfront_export.asset_budget("prop_valve", budgets), {"triangles": 2})
+        self.assertEqual(nullfront_export.asset_budget("unknown_thing", budgets), {"triangles": 1})
+
+    def test_rejects_over_triangle_budget(self) -> None:
+        budgets = {"default": {"triangles": 10}}
+        errors = nullfront_export.validate(self.cube, self.palette, budgets).errors
+        self.assertTrue(any("triangles, over the budget of 10" in e for e in errors), errors)
+
+    def test_rejects_over_surface_and_material_budget(self) -> None:
+        budgets = {"default": {"surfaces": 2, "materials": 2}}
+        errors = nullfront_export.validate(self.cube, self.palette, budgets).errors
+        self.assertTrue(any("3 surfaces, over the budget of 2" in e for e in errors), errors)
+        self.assertTrue(any("3 materials, over the budget of 2" in e for e in errors), errors)
+
     def test_export_fails_without_writing_when_invalid(self) -> None:
         self.cube.scale = (2.0, 2.0, 2.0)
         with tempfile.TemporaryDirectory() as tmp:

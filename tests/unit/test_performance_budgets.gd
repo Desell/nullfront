@@ -1,0 +1,146 @@
+extends GutTest
+## Performance budget checker (tools/godot/perf/budget_checker.gd) and the
+## budgets themselves (tools/perf/budgets.json, docs/PERFORMANCE.md).
+
+const BudgetChecker := preload("res://tools/godot/perf/budget_checker.gd")
+
+const BUDGETS := {
+	"assets": {
+		"default": {"triangles": 100, "surfaces": 2},
+		"prop_": {"triangles": 500, "surfaces": 4},
+	},
+	"scenes": {
+		"default": {"triangles": 1000, "lights": 4, "shadow_lights": 1},
+		"res://scenes/ship/": {"triangles": 2000},
+		"res://scenes/ship/bridge/": {"lights": 8},
+	},
+	"textures": {"default": 1024, "res://assets/ui/": 2048},
+	"exempt": {"res://scenes/old.tscn": "reason"},
+}
+
+
+func _box(size := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mi.mesh = box
+	return mi
+
+
+func test_budgets_json_has_every_section() -> void:
+	var budgets := BudgetChecker.load_budgets()
+	for section in ["assets", "scenes", "textures", "frame", "exempt"]:
+		assert_has(budgets, section, "budgets.json needs a %s section" % section)
+	assert_has(budgets["assets"], "default")
+	assert_has(budgets["scenes"], "default")
+	for key in ["draw_calls", "primitives", "frame_ms_p95", "video_mem_mb"]:
+		assert_has(budgets["frame"], key)
+
+
+func test_every_category_prefix_has_an_asset_budget() -> void:
+	var assets: Dictionary = BudgetChecker.load_budgets()["assets"]
+	for prefix in ["ship_", "prop_", "crew_", "equip_", "terrain_", "world_", "fx_", "test_"]:
+		assert_has(assets, prefix, "docs/BLENDER_PIPELINE.md category %s" % prefix)
+		for key in ["triangles", "surfaces", "materials"]:
+			assert_has(assets[prefix], key)
+
+
+func test_asset_budget_picks_category_prefix() -> void:
+	var checker := BudgetChecker.new(BUDGETS)
+	assert_eq(checker.asset_budget("res://assets/models/props/prop_valve.glb")["triangles"], 500)
+	assert_eq(checker.asset_budget("res://assets/models/x/odd_thing.glb")["triangles"], 100)
+
+
+func test_scene_budget_merges_longest_folder_prefix() -> void:
+	var checker := BudgetChecker.new(BUDGETS)
+	assert_eq(checker.scene_budget("res://scenes/main.tscn"), {"triangles": 1000, "lights": 4, "shadow_lights": 1})
+	assert_eq(checker.scene_budget("res://scenes/ship/hull.tscn")["triangles"], 2000)
+	var bridge := checker.scene_budget("res://scenes/ship/bridge/helm.tscn")
+	assert_eq(bridge["lights"], 8, "longest prefix wins")
+	assert_eq(bridge["triangles"], 1000, "keys it doesn't set come from default, not a shorter prefix")
+
+
+func test_texture_budget_by_folder_and_exempt() -> void:
+	var checker := BudgetChecker.new(BUDGETS)
+	assert_eq(checker.texture_budget("res://assets/textures/decal.png"), 1024)
+	assert_eq(checker.texture_budget("res://assets/ui/atlas.png"), 2048)
+	assert_true(checker.is_exempt("res://scenes/old.tscn"))
+	assert_false(checker.is_exempt("res://scenes/main.tscn"))
+
+
+func test_measure_counts_meshes_lights_and_physics() -> void:
+	var root: Node3D = autofree(Node3D.new())
+	root.add_child(_box())  # 12 triangles, 1 surface
+	var hidden := _box()
+	hidden.visible = false
+	root.add_child(hidden)
+	var omni := OmniLight3D.new()
+	omni.shadow_enabled = true
+	root.add_child(omni)
+	root.add_child(SpotLight3D.new())
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	root.add_child(sun)
+	var body := RigidBody3D.new()
+	body.add_child(_box())
+	root.add_child(body)
+	root.add_child(StaticBody3D.new())
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = MultiMesh.new()
+	mmi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	mmi.multimesh.mesh = BoxMesh.new()
+	mmi.multimesh.instance_count = 10
+	root.add_child(mmi)
+
+	var m := BudgetChecker.measure(root)
+	assert_eq(m["triangles"], 12 + 12 + 120, "two visible boxes and 10 multimesh boxes")
+	assert_eq(m["draw_calls"], 3, "hidden mesh skipped, multimesh is one draw")
+	assert_eq(m["mesh_instances"], 3)
+	assert_eq(m["lights"], 3)
+	assert_eq(m["shadow_lights"], 1)
+	assert_eq(m["directional_shadow_lights"], 1)
+	assert_eq(m["rigid_bodies"], 1)
+	assert_eq(m["physics_bodies"], 2)
+
+
+func test_measure_counts_trimesh_collision_faces() -> void:
+	var body: StaticBody3D = autofree(StaticBody3D.new())
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxMesh.new().create_trimesh_shape()
+	body.add_child(shape)
+	assert_eq(BudgetChecker.measure(body)["trimesh_faces"], 12)
+
+
+func test_over_budget_lists_only_exceeded_keys() -> void:
+	var problems := BudgetChecker.over_budget(
+		{"triangles": 150, "surfaces": 2, "lights": 9},
+		{"triangles": 100, "surfaces": 2, "_doc": "ignored", "missing_metric": 1}
+	)
+	assert_eq(problems, PackedStringArray(["triangles 150 > budget 100"]))
+
+
+func test_check_path_on_the_test_cube() -> void:
+	var result := BudgetChecker.new().check_path("res://assets/models/test/test_cube.glb")
+	assert_eq(result["kind"], "asset")
+	assert_eq(result["metrics"]["triangles"], 44)
+	assert_eq(result["metrics"]["surfaces"], 3)
+	assert_eq(result["problems"].size(), 0)
+
+
+func test_check_path_flags_an_asset_over_budget() -> void:
+	var tight := BudgetChecker.load_budgets()
+	tight["assets"]["test_"] = {"triangles": 10}
+	var result := BudgetChecker.new(tight).check_path("res://assets/models/test/test_cube.glb")
+	assert_eq(result["problems"], PackedStringArray(["triangles 44 > budget 10"]))
+
+
+func test_committed_content_is_within_budget() -> void:
+	var checker := BudgetChecker.new()
+	var paths := BudgetChecker.collect(["res://assets", "res://scenes"])
+	assert_has(paths, "res://scenes/main.tscn")
+	assert_has(paths, "res://assets/models/test/test_cube.glb")
+	for path in paths:
+		if checker.is_exempt(path):
+			continue
+		var result := checker.check_path(path)
+		assert_eq(result["problems"].size(), 0, "%s: %s" % [path, ", ".join(result["problems"])])
