@@ -13,6 +13,9 @@ extends Node3D
 ## The ray from the player's camera hits any CollisionObject3D on the
 ## interact physics layer below this node; the player walks up the tree to
 ## find the Interactable.
+##
+## Owner: the server owns `state`; every peer holds a replicated copy.
+## Implements the tactile ship controls of GDD §3 and §4 (Ship Mastery).
 
 signal state_changed(state: Dictionary)
 
@@ -22,6 +25,7 @@ enum Action { PRIMARY_START, PRIMARY_END, ALT_START, ALT_END }
 const INTERACT_LAYER_BIT := 1 << 2
 ## Extra metres the server allows beyond interact_range, to absorb lag.
 const RANGE_TOLERANCE := 1.0
+## Group every player node joins; PlayerController uses this one.
 const PLAYERS_GROUP := &"players"
 
 ## Verb shown in the HUD prompt, e.g. "Flip".
@@ -68,23 +72,9 @@ func request(action: Action) -> void:
 		_rpc_request.rpc_id(1, action)
 
 
-@rpc("any_peer", "call_remote", "reliable")
-func _rpc_request(action: int) -> void:
-	if multiplayer.is_server():
-		_server_receive(action as Action, multiplayer.get_remote_sender_id())
-
-
-func _server_receive(action: Action, peer_id: int) -> void:
-	if not enabled:
-		return
-	# Releases always go through, so a hold never sticks on.
-	var is_release := action == Action.PRIMARY_END or action == Action.ALT_END
-	if not is_release and not peer_in_range(peer_id):
-		return
-	_server_handle(action, peer_id)
-
-
 ## Server: is that peer's player close enough to use this?
+## Duck-types the player (CODING_STANDARDS §1 exception): `interaction` may
+## not use `player` (ARCHITECTURE §4), so it asks for `get_eye_position()`.
 func peer_in_range(peer_id: int) -> bool:
 	var player := find_player(peer_id)
 	if player == null:
@@ -97,10 +87,12 @@ func peer_in_range(peer_id: int) -> bool:
 	return eyes.distance_to(global_position) <= interact_range + RANGE_TOLERANCE
 
 
+## The player node of a peer, found through PLAYERS_GROUP by its `peer_id`
+## property (duck-typed for the same layering reason as peer_in_range).
 func find_player(peer_id: int) -> Node3D:
 	if not is_inside_tree():
 		return null
-	for node in get_tree().get_nodes_in_group(PLAYERS_GROUP):
+	for node: Node in get_tree().get_nodes_in_group(PLAYERS_GROUP):
 		if node is Node3D and node.get("peer_id") == peer_id:
 			return node
 	return null
@@ -117,6 +109,22 @@ func set_state(new_state: Dictionary) -> void:
 		and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer)
 	):
 		_rpc_state.rpc(new_state)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_request(action: int) -> void:
+	if multiplayer.is_server():
+		_server_receive(action as Action, multiplayer.get_remote_sender_id())
+
+
+func _server_receive(action: Action, peer_id: int) -> void:
+	if not enabled:
+		return
+	# Releases always go through, so a hold never sticks on.
+	var is_release := action == Action.PRIMARY_END or action == Action.ALT_END
+	if not is_release and not peer_in_range(peer_id):
+		return
+	_server_handle(action, peer_id)
 
 
 @rpc("authority", "call_remote", "reliable")

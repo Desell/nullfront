@@ -4,6 +4,8 @@ extends Interactable
 ##
 ## Press to flip. The moving part (moving_node) eases between its rest pose
 ## and the "on" pose (on_rotation_degrees / on_offset relative to rest).
+##
+## Owner: the server (state `on`); subclasses may refuse a switch.
 
 signal toggled(on: bool)
 
@@ -15,8 +17,10 @@ signal toggled(on: bool)
 ## True when the part is modelled in its "on" pose (e.g. a breaker handle
 ## modelled up); the rotation/offset below then give the "off" pose.
 @export var rest_is_on := false
+## Rotation (degrees) and offset (metres) of the "on" pose from rest.
 @export var on_rotation_degrees := Vector3.ZERO
 @export var on_offset := Vector3.ZERO
+## Seconds the part takes to move between the poses.
 @export var move_time := 0.18
 
 var _rest_transform := Transform3D.IDENTITY
@@ -37,15 +41,6 @@ func get_status_text() -> String:
 	return on_word if is_on() else off_word
 
 
-func _initial_state() -> Dictionary:
-	return {"on": start_on}
-
-
-func _server_handle(action: Action, _peer_id: int) -> void:
-	if action == Action.PRIMARY_START:
-		server_set_on(not is_on())
-
-
 ## Server only: switch to a position if allowed by _server_can_switch.
 func server_set_on(on: bool) -> bool:
 	if on == is_on() or not _server_can_switch(on):
@@ -54,6 +49,15 @@ func server_set_on(on: bool) -> bool:
 	new_state["on"] = on
 	set_state(new_state)
 	return true
+
+
+func _initial_state() -> Dictionary:
+	return {"on": start_on}
+
+
+func _server_handle(action: Action, _peer_id: int) -> void:
+	if action == Action.PRIMARY_START:
+		server_set_on(not is_on())
 
 
 ## Override to refuse a switch (e.g. a lever with no power).
