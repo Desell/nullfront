@@ -83,7 +83,7 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 11. The ship layout (rooms in a fore-to-aft line, room sizes, hatch placement) is Claude's greybox proposal, not a GDD decision. Review it in play before M5 builds systems into it.
 12. Drop ship docking: M1 only reserves a marked floor area in the cargo bay; how it docks is still open (PLAN Open Question 14).
 13. Caught by The Nothing / proximity steering (PLAN Q12): escape is real-time flying (decided below); still open: how control degrades, what "near" means, escape costs, what losing the ship means for the run.
-14. Architecture questions the GDD doesn't settle (network backend, floating origin, session autoload, save format, Landing Zone loading, event bus, game clock): `docs/ARCHITECTURE.md` §9, A1–A8 (A2, where M2 flight code lives: ADR 0009, `systems/flight/`). ADRs 0001–0008 are Proposed until Michael confirms them.
+14. Architecture questions the GDD doesn't settle (network backend, floating origin, session autoload, save format, Landing Zone loading, event bus, game clock): `docs/ARCHITECTURE.md` §9, A1–A8 (A2, where M2 flight code lives: ADR 0009, `systems/flight/`).
 15. Flight feel (docs/FLIGHT_MODEL.md): Newtonian with flight assist and every number in data is Claude's proposal; Michael to fly it and tune or redirect (default assist on with drift cancel, 400 m/s assist cap, mouse as a spring-back virtual stick).
 
 ## Key decisions
@@ -99,8 +99,8 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 | 2026-12-14 | Platforms: mainly PC; mobile out; PS5/Xbox/Switch only a maybe, not targeted | Michael |
 | 2026-12-14 | Performance budgets in `tools/perf/budgets.json`, enforced on Blender export and in CI | Claude (PR #7) |
 | 2026-12-14 | PC system requirements: minimum GTX 1060 6 GB / RX 580 8 GB, i5-8400 / Ryzen 5 2600, 8 GB RAM, 4 GB disk, 1080p 30–60 fps Low/Medium; recommended RTX 3060 / RX 6600 XT, i5-11400F / Ryzen 5 5600, 16 GB, 1080p/1440p 60+ fps High. GPU-bound budgets tightened ~20% to match | Michael (spec), Claude (budgets) |
-| 2026-12-14 | Interior/exterior decoupling: interior never moves; universe renders in its own `World3D` from a camera mirroring the player's, shown through viewport glass at screen UVs | Claude (M1), open for review |
-| 2026-12-14 | Interactables are server-authoritative (clients send requests; server validates range and broadcasts state); player movement is owned by its own peer | Claude (M1), open for review |
+| 2026-12-14 | Interior/exterior decoupling: interior never moves; universe renders in its own `World3D` from a camera mirroring the player's, shown through viewport glass at screen UVs | Claude (M1); accepted by Michael as ADR 0003 |
+| 2026-12-14 | Interactables are server-authoritative (clients send requests; server validates range and broadcasts state); player movement is owned by its own peer | Claude (M1); accepted by Michael as ADR 0002 |
 | 2026-12-14 | Ship interior layout is data (`ShipLayout` resource); the greybox shell is generated from it at load, never saved in the scene | Claude (M1) |
 | 2026-12-14 | New palette entry `star_white` (group `space`) for stars | Claude (M1) |
 | 2026-12-14 | Ship interior kit on a 2 m grid: walls 3 m tall and 0.2 m thick, doorways 1.2 × 2.2 m, corridors 1.8 m clear width (docs/BLENDER_PIPELINE.md) | Claude (MVP kit), open for review |
@@ -115,5 +115,6 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 | 2026-12-14 | Ship flight is a custom deterministic fixed-step rigid body (not a Jolt body), Newtonian with a flight-assist computer that uses the same thrusters and fuel; numbers are data (`FlightModel`); server runs it from the pilot's input | Claude (M2), proposal for Michael |
 | 2026-12-14 | Keep GUT for all Godot tests (no gdUnit4); a scripted bot + seeded monkey drive the real game on every PR and nightly; every fixed bug gets a regression test; severity high/medium/low as in reviews | Claude (QA), open for review |
 | 2026-12-14 | Unit tests with GUT 9.7.1 (vendored in `addons/gut/`); Blender tests use the `bpy` 5.3.1 module | Claude (M0) |
-| 2026-12-14 | Engineering standards and ADR process: architecture/code rules in `docs/ARCHITECTURE.md` and `docs/CODING_STANDARDS.md`, decisions as ADRs, rules enforced in CI and a pre-commit hook; architect and lead developer roles review standards changes, Michael merges | Michael (asked), Claude (rules), open for review |
-| 2026-12-14 | Static typing required, typing warnings are errors; gdtoolkit 4.8.0 (line length 100), ruff, shellcheck; module layers art → interaction → ship/player/exterior → ui → boot/dev (ADRs 0005–0007) | Claude, open for review |
+| 2026-12-14 | Engineering standards and ADR process: architecture/code rules in `docs/ARCHITECTURE.md` and `docs/CODING_STANDARDS.md`, decisions as ADRs, rules enforced in CI and a pre-commit hook; architect and lead developer roles review standards changes, Michael merges | Michael (asked; accepted ADRs 0001–0008 as proposed), Claude (rules) |
+| 2026-12-14 | Static typing required, typing warnings are errors; gdtoolkit 4.8.0 (line length 100), ruff, shellcheck; module layers art → interaction → ship/player/exterior → ui → boot/dev (ADRs 0005–0007) | Claude; accepted by Michael |
+| 2026-12-14 | In-system flight is its own `flight` module (domain layer): ship, exterior and ui may use it; it uses only art and interaction (ADR 0009) | Claude (M2); accepted by Michael with the merge of PR #11 |

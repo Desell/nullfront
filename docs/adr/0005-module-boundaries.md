@@ -1,8 +1,8 @@
 # ADR 0005: Modules in layers, dependencies checked by CI
 
-* **Status:** Proposed (2026-12-14)
+* **Status:** Accepted (2026-12-14)
 * **Owner:** architect
-* **Decided by:** Michael (pending: set to Accepted once he confirms, PR #42)
+* **Decided by:** Michael (accepted as proposed, 2026-12-14)
 
 ## Context
 

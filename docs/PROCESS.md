@@ -20,8 +20,8 @@ never holds two roles on the same PR (a developer never reviews its own PR).
 | **Art lead** | Blender sources, exports, the asset pipeline (`docs/BLENDER_PIPELINE.md`) and GDD Appendix A; briefs the asset reviewer | Invent designs the GDD does not define |
 | **UX lead** | Player-facing UI, HUD, diegetic screens, input and accessibility (`docs/UX.md`, `docs/BRANDING.md`); briefs the UX reviewer | Add UI for systems that aren't designed |
 | **QA lead** | Tests, the milestone "done when" checks, playtest scripts and the bug backlog; decides when a milestone is verified | Fix the bugs they file in the same PR they review |
-| **Architect** | `docs/ARCHITECTURE.md` † (§2): module boundaries, dependencies, network authority. Approves standards changes through ADRs (`docs/adr/README.md` † says how) | Review code style |
-| **Lead developer** | `docs/CODING_STANDARDS.md` †, CI, tooling, lint, test harness; the "Lead developer review" in that file | Approve their own standards changes alone (ADR, see `docs/adr/README.md` †) |
+| **Architect** | `docs/ARCHITECTURE.md` (§2): module boundaries, dependencies, network authority. Approves standards changes through ADRs (`docs/adr/README.md` says how) | Review code style |
+| **Lead developer** | `docs/CODING_STANDARDS.md`, CI, tooling, lint, test harness; the "Lead developer review" in that file | Approve their own standards changes alone (ADR, see `docs/adr/README.md`) |
 | **Developer** | One backlog item per PR, end to end: branch, code, tests, STATUS.md, answers to every finding | Review or merge their own PR |
 | **Independent reviewer** | One review lens on one PR (§2), with no access to the developer's reasoning | Approve, merge, push or edit the branch |
 
@@ -52,18 +52,13 @@ label; a label still on the PR means the lens is required.
 
 | The PR touches | Area label | Review lenses (labels) | Checklist |
 |---|---|---|---|
-| GDScript, scenes, data resources, tests, shaders, project settings (`systems/`, `scenes/`, `data/`, `tests/`, `*.gd`, `*.tscn`, `*.gdshader`, `project.godot`) | `area:engine` | `review:code`; plus `review:performance` for scenes and shaders | WORKFLOW Reviewer checklist, `docs/CODING_STANDARDS.md` "Lead developer review" †; `docs/PERFORMANCE.md` §6 |
-| Architecture and standards (`docs/ARCHITECTURE.md` †, `docs/adr/` †, `docs/CODING_STANDARDS.md` †) | `area:engine` / `area:process` | `review:architecture` | `docs/ARCHITECTURE.md` †, `docs/adr/README.md` † |
+| GDScript, scenes, data resources, tests, shaders, project settings (`systems/`, `scenes/`, `data/`, `tests/`, `*.gd`, `*.tscn`, `*.gdshader`, `project.godot`) | `area:engine` | `review:code`; plus `review:performance` for scenes and shaders | WORKFLOW Reviewer checklist, `docs/CODING_STANDARDS.md` "Lead developer review"; `docs/PERFORMANCE.md` §6 |
+| Architecture and standards (`docs/ARCHITECTURE.md`, `docs/adr/`, `docs/CODING_STANDARDS.md`) | `area:engine` / `area:process` | `review:architecture` | `docs/ARCHITECTURE.md`, `docs/adr/README.md` |
 | Blender sources, exports, materials, export tools (`art/`, `assets/models/`, `assets/materials/`, `tools/blender/`) | `area:art` | `review:asset` + `review:performance` | GDD Appendix A, `docs/BLENDER_PIPELINE.md`; `docs/PERFORMANCE.md` §6 |
 | UI, HUD, diegetic screens, branding (`scenes/ui/`, `systems/ui/`, `assets/branding/`, `docs/UX.md`, `docs/BRANDING.md`) | `area:ux` | `review:ux` | `docs/WORKFLOW.md` "UX review checklist", `docs/UX.md` |
 | Design docs (`docs/GDD.md`, `docs/PLAN.md`, `docs/art/`) | `area:design` | `review:design` | §2.1 below |
-| CI, tooling, repo config (`.github/`, `tools/ci/`, `tools/godot/`, `tools/perf/`, `tools/github/`, `tools/*.sh`, `addons/`, `.gutconfig.json`, `export_presets.cfg`, `.gitattributes`, `.gitignore`, `.godot-version`) | `area:tooling` | `review:lead-dev` | WORKFLOW Reviewer checklist, `docs/CODING_STANDARDS.md` "Lead developer review" † |
+| CI, tooling, repo config (`.github/`, `tools/ci/`, `tools/godot/`, `tools/perf/`, `tools/github/`, `tools/*.sh`, `addons/`, `.gutconfig.json`, `export_presets.cfg`, `.gitattributes`, `.gitignore`, `.godot-version`) | `area:tooling` | `review:lead-dev` | WORKFLOW Reviewer checklist, `docs/CODING_STANDARDS.md` "Lead developer review" |
 | Process docs (`CLAUDE.md`, `docs/WORKFLOW.md`, `docs/PROCESS.md`) | `area:process` | `review:lead-dev` | This file |
-
-† From the engineering standards work, **not on `main` yet**. Until it
-merges, code, architecture and lead-dev reviewers use the WORKFLOW Reviewer
-checklist (and `docs/PERFORMANCE.md` §6), and the PR template's standards
-items are ticked N/A. When it merges, it removes these markers.
 
 **Every PR also gets the base review** in `docs/WORKFLOW.md` (Reviewer
 checklist): CI read, tests run, the game run when behaviour changed, GDD
