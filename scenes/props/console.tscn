@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://systems/interaction/console.gd" id="1_console"]
 [ext_resource type="Script" path="res://systems/interaction/console_screen.gd" id="2_screen"]
+[ext_resource type="Material" path="res://assets/materials/palette/gunmetal.tres" id="3_bezel"]
+
+[sub_resource type="BoxMesh" id="Box_bezel"]
+size = Vector3(1.44, 0.44, 0.02)
 
 [sub_resource type="BoxShape3D" id="Box_hit"]
 size = Vector3(0.7, 0.46, 0.12)
@@ -13,6 +17,12 @@ screen = NodePath("Screen")
 [node name="Screen" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.185)
 script = ExtResource("2_screen")
+
+[node name="Bezel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.195)
+cast_shadow = 0
+mesh = SubResource("Box_bezel")
+surface_material_override/0 = ExtResource("3_bezel")
 
 [node name="HitBox" type="StaticBody3D" parent="."]
 collision_layer = 4
