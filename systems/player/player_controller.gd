@@ -21,6 +21,21 @@ const LADDER_STRAFE_SPEED := 1.2
 const ACCEL_MIN_SPEED := 1.0
 ## Squared length below which a wish direction counts as zero.
 const MIN_WISH_LENGTH_SQUARED := 0.0001
+## Walking actions that move screen focus in console focus, and the UI
+## action each one sends (docs/UX.md §1.4: movement navigates the screen).
+const CONSOLE_NAVIGATION := {
+	&"move_forward": &"ui_up",
+	&"move_back": &"ui_down",
+	&"move_left": &"ui_left",
+	&"move_right": &"ui_right",
+}
+## The UI action Interact becomes in console focus (UX.md §1.4).
+const CONSOLE_CONFIRM := &"ui_accept"
+## Actions that keep working in console focus (pause, debug keys): they are
+## passed on, not sent to the screen.
+const CONSOLE_PASS_THROUGH: Array[StringName] = [
+	&"pause", &"debug_overlay", &"debug_reset_ship", &"debug_quit"
+]
 
 @export_group("Speeds (m/s)")
 ## Walking speed, in m/s.
@@ -68,6 +83,9 @@ var input_suspended := false
 ## True while this player flies the ship from the helm: no walking or
 ## looking around, and the use key is free (the helm keys take over).
 var at_helm := false
+## Console this player uses (console focus), null when none: no walking or
+## looking around; the camera faces the screen and input drives it.
+var console: Console = null
 ## True while crouched (or stuck crouched under a low ceiling).
 var is_crouching := false
 ## Ladder the player is touching, set by Ladder areas.
@@ -79,6 +97,9 @@ var visited_spaces: Array[StringName] = []
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _height := 1.8  # current capsule height (m), blends between the two
+var _camera_rest := Transform3D.IDENTITY  # camera pose in the head, on foot
+var _camera_tween: Tween
+var _last_focus_seconds := 0.0  # the camera returns as fast as it went
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera
@@ -95,12 +116,30 @@ func _ready() -> void:
 	_height = stand_height
 	_apply_height(stand_height)
 	camera.current = is_multiplayer_authority()
+	_camera_rest = camera.transform
+
+
+## Console focus input: Leave, the mouse on the glass, Interact as confirm
+## and the screen's own keys. Runs before _unhandled_input, so nothing else
+## acts on them; pause and debug keys pass on.
+func _input(event: InputEvent) -> void:
+	if console == null or input_suspended or not is_multiplayer_authority():
+		return
+	if event.is_action_pressed(Console.LEAVE_ACTION):
+		console.request_leave()
+		get_viewport().set_input_as_handled()
+		return
+	for action: StringName in CONSOLE_PASS_THROUGH:
+		if event.is_action(action):
+			return
+	if route_console_input(event):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
-	if input_suspended or at_helm:
+	if _controls_taken():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
@@ -111,7 +150,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_multiplayer_authority() or input_override or input_suspended or at_helm:
+	if not is_multiplayer_authority():
+		return
+	if console and not input_suspended:
+		_navigate_console()
+	if input_override or _controls_taken():
 		return
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick != Vector2.ZERO:
@@ -125,7 +168,7 @@ func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
 		return
 	var input: PlayerInput
-	if input_suspended or at_helm:
+	if _controls_taken():
 		input = PlayerInput.new()
 		input.crouch = is_crouching  # don't pop up out of a crawlway on pause
 	else:
@@ -167,9 +210,101 @@ func set_look(yaw: float, pitch: float) -> void:
 ## Puts the player at the helm (no walking, use key freed) or back on foot.
 func set_at_helm(flying: bool) -> void:
 	at_helm = flying
-	interactor.input_suspended = flying or input_suspended
+	interactor.input_suspended = flying or input_suspended or console != null
 	if flying:
 		interactor.release_all()
+
+
+## Puts the player in console focus at a console (null: back on foot). The
+## camera moves to face its screen and back; on this peer only.
+func set_console(target: Console) -> void:
+	if target == console:
+		return
+	if console and console.screen:
+		console.screen.focus_exited()
+	console = target
+	interactor.input_suspended = console != null or at_helm or input_suspended
+	if console:
+		interactor.release_all()
+	if not is_multiplayer_authority():
+		return
+	var seconds := console.focus_seconds if console else _last_focus_seconds
+	_last_focus_seconds = seconds
+	if console and console.screen:
+		var view := get_viewport().get_visible_rect().size
+		_move_camera(
+			console.screen.focus_transform(camera.fov, view.x / maxf(view.y, 1.0)), true, seconds
+		)
+		console.screen.focus_entered()
+	else:
+		_move_camera(_camera_rest, false, seconds)
+	if DisplayServer.get_name() != "headless" and not input_suspended:
+		Input.mouse_mode = (Input.MOUSE_MODE_VISIBLE if console else Input.MOUSE_MODE_CAPTURED)
+
+
+## Sends one input event to the console's screen. Returns true when the
+## screen took it. Mouse events hit the glass under the cursor; Interact
+## (key or pad) confirms; other keys and pad buttons go as they are (arrow
+## keys, D-pad, Tab, Enter, A). Stick motion is left to _navigate_console.
+func route_console_input(event: InputEvent) -> bool:
+	if console == null or console.screen == null:
+		return false
+	var screen := console.screen
+	if event is InputEventMouse:
+		var mouse := event as InputEventMouse
+		return screen.push_pointer(
+			mouse,
+			camera.project_ray_origin(mouse.position),
+			camera.project_ray_normal(mouse.position)
+		)
+	var button := event is InputEventKey or event is InputEventJoypadButton
+	if button and event.is_action(&"interact"):
+		if not event.is_echo():
+			screen.push_input(_ui_action(CONSOLE_CONFIRM, event.is_pressed()))
+	elif button or event is InputEventAction:
+		screen.push_input(event)
+	else:
+		return false  # stick motion: _navigate_console
+	return true
+
+
+## True while something else has the controls: a menu, the helm or a console.
+func _controls_taken() -> bool:
+	return input_suspended or at_helm or console != null
+
+
+## Walking keys and the left stick move screen focus, one step per press.
+func _navigate_console() -> void:
+	if console.screen == null:
+		return
+	for action: StringName in CONSOLE_NAVIGATION:
+		if Input.is_action_just_pressed(action):
+			console.screen.push_input(_ui_action(CONSOLE_NAVIGATION[action], true))
+			console.screen.push_input(_ui_action(CONSOLE_NAVIGATION[action], false))
+
+
+## Moves the camera to a pose: global when `world`, else in the head.
+func _move_camera(pose: Transform3D, world: bool, seconds: float) -> void:
+	if _camera_tween:
+		_camera_tween.kill()
+	var property := "global_transform" if world else "transform"
+	if seconds <= 0.0:
+		camera.set(property, pose)
+		return
+	_camera_tween = create_tween()
+	(
+		_camera_tween
+		. tween_property(camera, property, pose, seconds)
+		. set_trans(Tween.TRANS_SINE)
+		. set_ease(Tween.EASE_OUT)
+	)
+
+
+static func _ui_action(action: StringName, pressed: bool) -> InputEventAction:
+	var ui := InputEventAction.new()
+	ui.action = action
+	ui.pressed = pressed
+	return ui
 
 
 func _move_on_foot(input: PlayerInput, delta: float) -> void:

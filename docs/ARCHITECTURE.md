@@ -69,7 +69,7 @@ or a `res://systems/<other>/` path counts as a dependency.
 | Layer | Module | What it is | May use |
 |---|---|---|---|
 | foundation | `art` | Palette and material lookup | nothing |
-| framework | `interaction` | `Interactable` base and kinds (press, toggle, hold, valve), `Interactor` | `art` |
+| framework | `interaction` | `Interactable` base and kinds (press, toggle, hold, valve), `Interactor`; consoles with diegetic screens (`Console`, `ConsoleScreen`, the `CrtScreen` base), `InputGlyphs` | `art` |
 | domain | `flight` | Flight model (`FlightBody`, `FlightModel`), `ShipFlight`, helm, propellant, obstacles (ADR 0009) | `art`, `interaction` |
 | domain | `ship` | Ship layout data, greybox builder, power grid, breakers, hatches, helm screen | `art`, `interaction`, `flight` |
 | domain | `player` | First-person controller, input snapshot, ladders | `art`, `interaction`, `ship` (for `ShipSpace` data) |

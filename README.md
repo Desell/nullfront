@@ -154,4 +154,10 @@ ship: W/S forward/back, A/D strafe, Space/Ctrl up/down, mouse or arrows for
 pitch/yaw, Q/E roll, Z flight assist, X full stop, F leave the helm (F9 resets the ship while tuning). Gamepad
 bindings and the flight model: [docs/FLIGHT_MODEL.md](docs/FLIGHT_MODEL.md).
 
+At a console (the star map and Time & Fuel Planner on the bridge, M2), interact
+enters console focus: the camera faces the screen, W/S/A/D, arrows, Tab or the
+D-pad and left stick move the screen's focus, E, Enter or A confirms, the mouse
+clicks what it points at, and `console_leave` (F, gamepad B) leaves. Esc stays
+pause ([docs/UX.md](docs/UX.md) §1.4).
+
 Keys are bound by physical position, so WASD stays put on AZERTY and other layouts.

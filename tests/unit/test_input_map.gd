@@ -13,6 +13,7 @@ const REQUIRED_ACTIONS := [
 	"interact_alt",
 	"flashlight",
 	"pause",
+	"console_leave",
 ]
 
 

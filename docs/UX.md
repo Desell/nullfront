@@ -111,18 +111,22 @@ the prompt reads `[E] Flip  Breaker: Galley lights  [on]`
 ### 1.4 Using diegetic screens (console focus)
 
 The Time & Fuel Planner, star map, loadout terminal and logbook are screens
-in the world, but they hold more than one button. Proposed model (to confirm
-in M2):
+in the world, but they hold more than one button. Built in M2 (#71;
+`Console`, `ConsoleScreen` and `CrtScreen` in `systems/interaction/`):
 
 1. Look at the screen: prompt `[E] Use  Time & Fuel Planner`.
 2. Use it: the camera eases to face the screen (≤ 0.3 s, instant with
    reduced motion), movement stops, and a cursor or gamepad focus appears
    **on the screen itself**. The screen stays in the world, so crewmates see
    what you see.
-3. Leave with **Back** (Esc / B) at any time. Movement input (left stick,
-   arrow keys) navigates the screen while in console focus, so it never
-   leaves the console by accident. Nothing on a console traps the player.
-   Inside console focus, Interact acts as Confirm.
+3. Leave with **Leave** (F / B, the same keys as leaving the helm) or the
+   screen's Leave button, at any time; Esc stays pause, as at the helm.
+   Movement input (W A S D, left stick, arrow keys, D-pad) navigates the
+   screen while in console focus, so it never leaves the console by
+   accident. Nothing on a console traps the player: leaving is never refused,
+   even out of range. Inside console focus, Interact acts as Confirm. With
+   the mouse, the cursor is free and clicks the control it points at on the
+   glass.
 
 Rules:
 
@@ -242,7 +246,8 @@ next milestones are marked; final defaults are set when each feature lands.
 | Flashlight | L | D-pad up | M1 |
 | Pause | Esc | Start / Options | M1 |
 | UI confirm | Enter, Space, left click | A / Cross | proposed |
-| UI back / leave console | Esc, right click | B / Circle | proposed |
+| UI back (menus) | Esc, right click | B / Circle | proposed |
+| Leave console | F | B / Circle | M2 (Esc stays pause, like the helm) |
 | UI previous / next tab | Q / R or mouse | LB / RB | proposed |
 | Show controls overlay | F1 (hold) | View / Share (hold) | proposed |
 | Take the helm | Interact at the helm | Interact | M2 |

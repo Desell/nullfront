@@ -1,0 +1,11 @@
+[gd_resource type="Theme" format=3]
+
+[resource]
+Tokens/colors/ui_ink = Color(0.0588235, 0.0745098, 0.0901961, 1)
+Tokens/colors/ui_text = Color(1, 1, 1, 1)
+Tokens/colors/ui_cyan = Color(0.235294, 0.890196, 0.917647, 1)
+Tokens/colors/ui_cyan_dim = Color(0.14902, 0.482353, 0.501961, 1)
+Tokens/colors/ui_accent = Color(0.941176, 0.364706, 0.0980392, 1)
+Tokens/colors/ui_critical = Color(0.839216, 0.227451, 0.184314, 1)
+Tokens/colors/ui_void_line = Color(0.756863, 0.235294, 1, 1)
+Tokens/colors/ui_void_fill = Color(0.290196, 0.141176, 0.439216, 1)

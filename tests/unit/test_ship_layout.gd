@@ -107,8 +107,8 @@ func test_props_use_palette_materials_only() -> void:
 	var bad := []
 	for mesh_instance: MeshInstance3D in ship.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = mesh_instance.mesh
-		if mesh == null:
-			continue
+		if mesh == null or mesh_instance.get_parent() is ConsoleScreen:
+			continue  # a console's glass shows its screen's viewport, not a palette colour
 		for i in mesh.get_surface_count():
 			var mat: Material = mesh_instance.get_active_material(i)
 			var path: String = mat.resource_path if mat else ""
