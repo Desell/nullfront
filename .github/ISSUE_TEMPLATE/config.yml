@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How we plan and review (docs/PROCESS.md)
+    url: https://github.com/desell/nullfront/blob/main/docs/PROCESS.md
+    about: Roles, review routing, Definition of Ready and Done.

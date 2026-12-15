@@ -89,7 +89,11 @@ func peer_in_range(peer_id: int) -> bool:
 	var player := find_player(peer_id)
 	if player == null:
 		return false
-	var eyes: Vector3 = player.get_eye_position() if player.has_method("get_eye_position") else player.global_position
+	var eyes: Vector3 = (
+		player.get_eye_position()
+		if player.has_method("get_eye_position")
+		else player.global_position
+	)
 	return eyes.distance_to(global_position) <= interact_range + RANGE_TOLERANCE
 
 
@@ -108,7 +112,10 @@ func set_state(new_state: Dictionary) -> void:
 		push_error("%s: only the server changes interactable state" % name)
 		return
 	_apply_state(new_state)
-	if multiplayer.has_multiplayer_peer() and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
+	if (
+		multiplayer.has_multiplayer_peer()
+		and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer)
+	):
 		_rpc_state.rpc(new_state)
 
 
@@ -124,6 +131,7 @@ func _apply_state(new_state: Dictionary) -> void:
 
 
 # --- Overrides ---------------------------------------------------------------
+
 
 func _initial_state() -> Dictionary:
 	return {}

@@ -5,12 +5,10 @@
     "ci",
     "smoke"
   ],
-  "why": "M2 helm, written before M2 merged (skipped on builds without a helm): walk to the bridge, take the helm, burn, turn, leave, walk away. The interior must not move (QaWatch).",
+  "why": "M2 helm: walk to the bridge, take the helm, burn, turn, leave, walk away. The interior must not move (QaWatch).",
   "requires": [
     "helm"
   ],
-  "may_skip": true,
-  "may_skip_why": "Written before M2 merged. The PR that merges the helm (PR #11) must delete may_skip, so a renamed hook fails CI instead of skipping (docs/QA.md §4).",
   "steps": [
     {
       "do": "walk_to",

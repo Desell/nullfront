@@ -1,6 +1,6 @@
 """Tests for the M1 ship interior props kit. Needs Blender's Python (bpy).
 
-    python -m unittest discover -s tools/blender/tests
+python -m unittest discover -s tools/blender/tests
 """
 
 from __future__ import annotations
@@ -17,7 +17,9 @@ import make_ship_props  # noqa: E402
 import nullfront_export  # noqa: E402
 
 # Godot's glTF importer turns names ending in these into special nodes.
-GODOT_IMPORT_HINTS = re.compile(r"[-_](col|colonly|convcolonly|navmesh|rigid|vehicle|wheel|occ|occonly|noimp)$")
+GODOT_IMPORT_HINTS = re.compile(
+    r"[-_](col|colonly|convcolonly|navmesh|rigid|vehicle|wheel|occ|occonly|noimp)$"
+)
 MOVING_PARTS = {
     "prop_breaker": "breaker_handle",
     "prop_drive_lever": "lever_handle",
@@ -51,7 +53,9 @@ class ShipPropsKitTest(unittest.TestCase):
             root = bpy.data.objects[root_name]
             self.assertIn(child_name, [c.name for c in root.children], root_name)
         for obj in bpy.context.scene.objects:
-            self.assertIsNone(GODOT_IMPORT_HINTS.search(obj.name), f"{obj.name} ends in a Godot import hint")
+            self.assertIsNone(
+                GODOT_IMPORT_HINTS.search(obj.name), f"{obj.name} ends in a Godot import hint"
+            )
 
     def test_every_export_is_committed(self) -> None:
         out = nullfront_export.default_out_dir(make_ship_props.KIT_BLEND)

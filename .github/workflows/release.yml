@@ -71,7 +71,7 @@ jobs:
           test -s build/linux/nullfront.pck && test -s build/windows/nullfront.pck
           (cd build/linux && tar -czf "../../dist/nullfront-${TAG}-linux-x86_64.tar.gz" .)
           (cd build/windows && zip -qr "../../dist/nullfront-${TAG}-windows-x86_64.zip" .)
-          (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          (cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}

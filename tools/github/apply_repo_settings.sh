@@ -75,10 +75,10 @@ upsert_ruleset() { # json-file [jq-filter]
 
 echo "== Rulesets"
 if (( checks )); then
-  upsert_ruleset ruleset-main.json
+  upsert_ruleset ruleset_main.json
 else
   echo "(--no-checks: main ruleset without required status checks)"
-  upsert_ruleset ruleset-main.json 'del(.rules[] | select(.type == "required_status_checks"))'
+  upsert_ruleset ruleset_main.json 'del(.rules[] | select(.type == "required_status_checks"))'
 fi
-upsert_ruleset ruleset-tags.json
+upsert_ruleset ruleset_tags.json
 if (( dry )); then echo "Dry run: nothing was changed."; else echo "Done. Check: https://github.com/$REPO/settings/rules"; fi

@@ -1,7 +1,8 @@
 extends GutTest
 ## M1 "done when" (docs/PLAN.md): a player walks all 4 rooms, flips a
-## breaker and pulls a lever, and the stars visibly move past the viewports
-## while the interior never jitters.
+## breaker and uses a control (since M2: takes the helm and burns the main
+## engine), and the stars visibly move past the viewports while the interior
+## never jitters.
 ##
 ## A bot drives the real player controller and interactor through the real
 ## main scene: it walks waypoints, opens hatches it bumps into, and uses
@@ -68,7 +69,7 @@ func use(target: Interactable, look_at_offset := Vector3.ZERO) -> bool:
 	return true
 
 
-func test_done_when_walk_all_rooms_flip_breaker_pull_lever_stars_move() -> void:
+func test_done_when_walk_all_rooms_flip_breaker_fly_stars_move() -> void:
 	var ship: Ship = main.ship
 	var exterior: ExteriorView = main.exterior
 	var ship_pose := ship.global_transform
@@ -77,13 +78,21 @@ func test_done_when_walk_all_rooms_flip_breaker_pull_lever_stars_move() -> void:
 	# Galley (spawn) -> Bridge
 	assert_true(await walk_to(0, -8), "cross the galley")
 	assert_true(await walk_to(0, -16), "through the fore hatch to the bridge")
-	# Pull the drive lever
-	assert_true(await walk_to(1.35, -18.4), "step up to the drive lever")
-	var lever := ship.drive_lever
-	assert_true(await use(lever, Vector3(0, 1.2, 0)), "crosshair on the drive lever")
-	assert_true(lever.is_on(), "drive engaged")
-	await wait_seconds(6.0)
-	assert_almost_eq(exterior.speed, exterior.cruise_speed, 1.0, "ship at cruise")
+	# Take the helm and burn the main engine for 2 s
+	assert_true(await walk_to(0, -18.6), "step up to the helm")
+	var helm := ship.helm
+	assert_true(await use(helm, Vector3(0, 1.0, 0)), "crosshair on the helm")
+	assert_eq(helm.get_pilot(), player.peer_id, "took the helm")
+	assert_true(player.at_helm, "the pilot stands at the helm")
+	var burn := FlightInput.new()
+	burn.thrust = Vector3(0, 0, 1)
+	helm.input_override = burn
+	await wait_seconds(2.0)
+	helm.input_override = null
+	assert_gt(ship.flight.body.forward_speed(), 25.0, "the ship picked up speed")
+	helm.request(Interactable.Action.PRIMARY_START)
+	assert_eq(helm.get_pilot(), 0, "left the helm")
+	assert_false(player.at_helm, "walking again")
 
 	# Back through the galley to Engineering
 	assert_true(await walk_to(0, -12), "back through the fore corridor")
@@ -95,7 +104,9 @@ func test_done_when_walk_all_rooms_flip_breaker_pull_lever_stars_move() -> void:
 	assert_true(await use(breaker, Vector3(0, 0.33, 0)), "crosshair on the breaker")
 	assert_false(breaker.is_on(), "breaker flipped off")
 	assert_false(ship.power_grid.is_powered(&"lights_galley"), "galley circuit is dead")
-	assert_false((ship.get_node("Galley/LampPort/Light") as Light3D).visible, "galley lamps went out")
+	assert_false(
+		(ship.get_node("Galley/LampPort/Light") as Light3D).visible, "galley lamps went out"
+	)
 
 	# Round the reactor to the aft corridor and the cargo bay
 	assert_true(await walk_to(-3.0, 10.5), "round the reactor")
@@ -107,16 +118,21 @@ func test_done_when_walk_all_rooms_flip_breaker_pull_lever_stars_move() -> void:
 
 	# Stars moved past the viewports...
 	var travelled := exterior.ship_transform.origin.distance_to(start_origin)
-	assert_gt(travelled, 1000.0, "the ship flew through the universe")
+	assert_gt(travelled, 300.0, "the ship flew through the universe")
 	var dust: ShaderMaterial = exterior.universe.get_node("Dust").material_override
-	assert_gt((dust.get_shader_parameter("velocity") as Vector3).length(), 100.0, "star dust streams past")
+	assert_gt(
+		(dust.get_shader_parameter("velocity") as Vector3).length(), 25.0, "star dust streams past"
+	)
 	# ...while the interior never moved.
 	assert_eq(ship.global_transform, ship_pose, "the interior stayed exactly where it was")
 
 
 func test_interior_is_still_while_cruising() -> void:
-	main.exterior.set_cruise(true)
-	main.exterior.speed = main.exterior.cruise_speed
+	# Flying fast and tumbling about every axis, with assist off so it keeps on.
+	var body: FlightBody = main.ship.flight.body
+	body.assist = false
+	body.velocity = Vector3(20, -10, -160)
+	body.angular_velocity = Vector3(0.3, 0.5, 0.8)
 	await wait_physics_frames(20)
 	var heights := []
 	var positions := []
@@ -124,13 +140,23 @@ func test_interior_is_still_while_cruising() -> void:
 		await wait_physics_frames(1)
 		heights.append(player.global_position.y)
 		positions.append(player.global_position)
-	assert_almost_eq(heights.max() - heights.min(), 0.0, 0.0005, "standing still means standing still")
-	assert_almost_eq(positions[0].distance_to(positions[-1]), 0.0, 0.0005, "no drift while the ship flies")
+	assert_almost_eq(
+		heights.max() - heights.min(), 0.0, 0.0005, "standing still means standing still"
+	)
+	assert_almost_eq(
+		positions[0].distance_to(positions[-1]), 0.0, 0.0005, "no drift while the ship flies"
+	)
 
 
 func test_exterior_camera_follows_the_player_camera() -> void:
 	await wait_process_frames(2)
 	var ext: ExteriorView = main.exterior
-	var expected: Transform3D = ext.ship_transform * (main.ship.global_transform.affine_inverse() * player.camera.global_transform)
-	assert_true(ext.camera.global_transform.is_equal_approx(expected), "exterior camera mirrors the player's view")
+	var expected: Transform3D = (
+		ext.ship_transform
+		* (main.ship.global_transform.affine_inverse() * player.camera.global_transform)
+	)
+	assert_true(
+		ext.camera.global_transform.is_equal_approx(expected),
+		"exterior camera mirrors the player's view"
+	)
 	assert_eq(ext.camera.fov, player.camera.fov)

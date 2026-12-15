@@ -45,20 +45,34 @@ func openings(space: ShipSpace, side: ShipSpace.Side) -> Array[Dictionary]:
 		match side:
 			ShipSpace.Side.NORTH:
 				touching = absf(other.max_z() - space.min_z()) < eps
-				a0 = space.min_x(); a1 = space.max_x(); b0 = other.min_x(); b1 = other.max_x()
+				a0 = space.min_x()
+				a1 = space.max_x()
+				b0 = other.min_x()
+				b1 = other.max_x()
 			ShipSpace.Side.SOUTH:
 				touching = absf(other.min_z() - space.max_z()) < eps
-				a0 = space.min_x(); a1 = space.max_x(); b0 = other.min_x(); b1 = other.max_x()
+				a0 = space.min_x()
+				a1 = space.max_x()
+				b0 = other.min_x()
+				b1 = other.max_x()
 			ShipSpace.Side.WEST:
 				touching = absf(other.max_x() - space.min_x()) < eps
-				a0 = space.min_z(); a1 = space.max_z(); b0 = other.min_z(); b1 = other.max_z()
+				a0 = space.min_z()
+				a1 = space.max_z()
+				b0 = other.min_z()
+				b1 = other.max_z()
 			ShipSpace.Side.EAST:
 				touching = absf(other.min_x() - space.max_x()) < eps
-				a0 = space.min_z(); a1 = space.max_z(); b0 = other.min_z(); b1 = other.max_z()
+				a0 = space.min_z()
+				a1 = space.max_z()
+				b0 = other.min_z()
+				b1 = other.max_z()
 		if not touching:
 			continue
 		var from := maxf(a0, b0)
 		var to := minf(a1, b1)
 		if to - from > eps:
-			result.append({"from": from, "to": to, "height": minf(space.height, other.height), "other": other})
+			result.append(
+				{"from": from, "to": to, "height": minf(space.height, other.height), "other": other}
+			)
 	return result

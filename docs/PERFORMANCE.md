@@ -1,6 +1,6 @@
 # Performance Budgets
 
-*Status: Draft v1 (Dec 14, 2026). The PC target in §1 is a **proposal for Michael to confirm**. The numbers live in [`tools/perf/budgets.json`](../tools/perf/budgets.json); this file explains them. Change both in the same PR.*
+*Status: v2 (Dec 14, 2026). The PC target in §1 is **confirmed by Michael**; budgets re-derived for it. The numbers live in [`tools/perf/budgets.json`](../tools/perf/budgets.json); this file explains them. Change both in the same PR.*
 
 The goal: never have to scale the game down late. Instead of a performance pass at the end (M11), every asset and scene has a budget from day one, CI fails a PR that goes over, and the profiler gives the same numbers to anyone who runs it. A budget can be raised, but only on purpose: in a PR that changes this file and says why.
 
@@ -8,41 +8,65 @@ Platforms: **PC first** (Windows, Linux). Mobile is out. PS5, Xbox and Switch ar
 
 ---
 
-## 1. PC target (proposal, to confirm)
+## 1. PC target (confirmed by Michael, Dec 14, 2026)
 
-| | Minimum spec | Recommended |
+| | Minimum | Recommended |
 |---|---|---|
-| Resolution / rate | 1920×1080, **60 fps** (p95 frame ≤ 16.7 ms), Low/Medium preset | 2560×1440, 60+ fps, High preset |
-| GPU | GeForce GTX 1660 (6 GB) / Radeon RX 5500 XT (4 GB), Vulkan 1.2 | GeForce RTX 3060 / Radeon RX 6600 |
-| CPU | 6 cores, 2018 class: Core i5-8400 / Ryzen 5 2600 | Ryzen 5 5600 / Core i5-12400 |
+| Resolution / rate | 1920×1080 at **30–60 fps**, Low/Medium settings | 1920×1080 or 2560×1440 at **60+ fps**, High settings (adds volumetric fog, SDFGI/VoxelGI in the ship, heavier storm particles) |
+| GPU | NVIDIA GeForce GTX 1060 (6 GB) / AMD Radeon RX 580 (8 GB); Vulkan 1.2+ (Godot 4 Forward+) | NVIDIA GeForce RTX 3060 / AMD Radeon RX 6600 XT |
+| CPU | Intel Core i5-8400 / AMD Ryzen 5 2600 | Intel Core i5-11400F / AMD Ryzen 5 5600 |
 | RAM | 8 GB | 16 GB |
-| Storage | SSD, ~10 GB | SSD |
-| OS | Windows 10/11 64-bit, Linux (Vulkan) | same |
+| Storage | 4 GB available | 6 GB available, SSD recommended (fast orbit-to-surface transitions) |
+| OS | Windows 10 64-bit, or Linux (Ubuntu 22.04+ / SteamOS) | Windows 10/11 64-bit, or Linux |
+| Network | Broadband, for 2–4 player co-op | Broadband |
 
-Why these: Godot's Forward+ renderer (our renderer, see STATUS) needs Vulkan or Direct3D 12 class hardware. A GTX 1660 is a 2019 card, well below what most Steam players have in late 2026 (the survey's top GPU is now an RTX 5070, and 8-core CPUs are the most common config), so this floor keeps the audience wide while leaving room for The Nothing's storm effects, which are the most important frames in the game. A faceted, flat-shaded, texture-light art style is cheap on the GPU; the real risks are draw calls, shadows, physics and the size of Landing Zones, which is what the budgets below control.
+Michael's spec mentions P2P/Steamworks co-op; the networking backend itself is still PLAN Open Question 4, and the network budgets in §5 hold either way.
 
-Open, not decided here: **Steam Deck** (STATUS Next, PLAN Open Question 5). Its GPU is below this minimum, so it would need its own 800p/30–40 fps preset, much like the console tier in §8.
+**How we read "30–60 fps" on the minimum:**
+* **Floor (gated):** p95 frame ≤ 33.3 ms and p99 ≤ 50 ms on the minimum PC at Low: 95% of frames at 30 fps or better, and no worse than 20 fps at p99. This is what `--gate-frame-time` fails on.
+* **Aim (reported, not gated):** p95 ≤ 16.7 ms (60 fps) at Low on the minimum PC. The per-frame budgets below are sized for this aim, so the 30 fps floor is headroom for late content, not the plan. Missing the aim shows up as a note in the profiler report.
+* **High-only effects** (volumetric fog, SDFGI/VoxelGI, extra storm particles) are recommended-spec features: never on at Low, and the game must read correctly without them (§8 "Cheap now").
 
-**How to confirm:** pick a min-spec machine (or the closest one available), run the profiler on it (§6) with `--gate-frame-time`, and record the result in STATUS.md. Until a real min-spec machine exists, CI gates only what is the same on every machine (§6).
+### What changed from the first proposal (GTX 1660 → GTX 1060 / RX 580)
+The first draft assumed a GTX 1660 / RX 5500 XT. The confirmed minimum GPU is a GTX 1060 6 GB (a 2016 Pascal card, roughly 10–15% slower than a 1660 in games) or an RX 580 8 GB (about the same speed as the 1060). The CPU, RAM and target resolution are unchanged, so only GPU-bound limits were re-derived, about 20% tighter:
+
+| Budget | Was | Now | Why |
+|---|---|---|---|
+| Primitives drawn per frame (§5) | 1,500,000 | **1,200,000** | Vertex/raster cost on a slower GPU |
+| Scene triangles, default (§4) | 1,000,000 | **800,000** | Same |
+| Scene triangles, `scenes/ship/` and `scenes/exterior/` | 750,000 | **600,000** | Same |
+| Particles alive, default / `scenes/exterior/` | 20,000 / 30,000 | **15,000 / 24,000** | Fill rate and overdraw are the 1060's weak spot |
+| Transparent storm layers per pixel (§5) | ~4 | **~3** | Same |
+| Shadowed omni/spot lights in view (§5) | 4 | **3** | Shadow passes are GPU-bound |
+| Frame time gate (§5) | p95 16.7 ms / p99 25 ms | **p95 33.3 ms / p99 50 ms floor**, 16.7 ms aim | Matches the confirmed 30–60 fps |
+| Install size (new, CI) | none | **≤ 3,500 MB** per build | Fits the 4 GB storage promise with ~500 MB for shader cache, saves and logs |
+
+Kept on purpose: draw calls (1,500 per frame; CPU-bound, and the CPU did not change), physics and network budgets (CPU/connection-bound), per-asset budgets (the per-frame and per-scene limits are what bound the total), and video memory at 2.5 GB. Both minimum cards have 6–8 GB, so 2.5 GB is now generous, but it leaves room for the High-only effects and keeps Steam Deck and the console tier (§8) possible.
+
+Open, not decided here: **Steam Deck** (PLAN Open Question 5). SteamOS is a supported OS on desktop-class hardware that meets the minimum, but the Deck's GPU is below this minimum, so it would need its own 800p/30 fps preset, much like the console tier in §8.
+
+**Verifying it:** run the profiler (§6) with `--gate-frame-time` on a GTX 1060 or RX 580 machine (or the closest one available, noted in the report) and record the result in STATUS.md. CI gates only what is the same on every machine (§6).
 
 ---
 
-## 2. Frame budget (60 fps on minimum spec)
+## 2. Frame budget (aim: 60 fps at Low on minimum spec)
 
-16.7 ms per frame, split so no one system can eat the rest. These are targets for the profiler's per-system timings, not CI gates.
+16.7 ms per frame, split so no one system can eat the rest. These are targets for the profiler's per-system timings, not CI gates. The 30 fps floor (33.3 ms) is the gate; this split is what we build to.
 
 | CPU (main thread) | ms | GPU | ms |
 |---|---|---|---|
 | Game logic (scripts) | 3.0 | Opaque geometry | 6.0 |
-| Physics (Jolt, 60 Hz) | 2.0 | Shadows | 3.0 |
+| Physics (Jolt, 60 Hz) | 2.0 | Shadows | 2.5 |
 | Networking / replication | 1.0 | The Nothing, particles, transparents | 2.5 |
 | Render submission (culling, draw calls) | 5.0 | Post (tonemap, glow) + UI | 1.5 |
 | Audio, streaming, other | 1.0 | | |
-| **Headroom** | **4.7** | **Headroom** | **3.7** |
+| **Headroom** | **4.7** | **Headroom** | **4.2** |
 
-Memory at minimum spec: **video memory ≤ 2.5 GB** (fits a 4 GB card with the OS and driver), **static memory ≤ 4 GB** (fits 8 GB of RAM).
+The GPU headroom grew from 3.7 to 4.2 ms (shadows cut from 3.0 to 2.5 ms) because a GTX 1060 runs the same work slower; the extra margin goes to the Pascal card, not to new content.
 
-Loading: descent into a Landing Zone ≤ 20 s on an SSD (the GDD's descent transition can hide it). Chunk generation and streaming happen on worker threads, never as main-thread spikes (p99 frame ≤ 25 ms).
+Memory at minimum spec: **video memory ≤ 2.5 GB** (well inside the 6–8 GB minimum cards), **static memory ≤ 4 GB** (fits 8 GB of RAM).
+
+Loading and size: descent into a Landing Zone ≤ 20 s on an SSD (the GDD's descent transition can hide it; the minimum does not promise an SSD, so a hard drive may take longer). Chunk generation and streaming happen on worker threads, never as main-thread spikes (p99 frame ≤ 50 ms floor, aim ≤ 25 ms). For streaming, the stricter rule wins: a chunk load or generation hitch above 25 ms is a bug even when the p99 floor holds (ST1). Each exported build stays **≤ 3,500 MB** (apparent size, checked in CI), leaving about 500 MB of the 4 GB promise for the shader cache, saves and logs.
 
 ---
 
@@ -75,10 +99,10 @@ The MVP kit in PR #5 fits: its largest are `prop_helm_console` (2,060 triangles,
 
 | Scene | Triangles | Draw calls (est.) | Lights (shadowed) | Directional shadow | Rigid bodies | Physics bodies | Trimesh faces | Particles |
 |---|---|---|---|---|---|---|---|---|
-| default | 1,000,000 | 3,000 | 48 (6) | 1 | 200 | 1,500 | 200,000 | 20,000 |
-| `scenes/ship/` (whole 4-room ship) | 750,000 | 2,500 | 40 (6) | 1 | 48 | 1,500 | 200,000 | 20,000 |
-| `scenes/exterior/` (space view, The Nothing) | 750,000 | 2,000 | 16 (2) | 1 | 32 | 1,500 | 200,000 | 30,000 |
-| `scenes/props/` (one interactable) | 20,000 | 40 | 4 (1) | 1 | 4 | 16 | 200,000 | 20,000 |
+| default | 800,000 | 3,000 | 48 (6) | 1 | 200 | 1,500 | 200,000 | 15,000 |
+| `scenes/ship/` (whole 4-room ship) | 600,000 | 2,500 | 40 (6) | 1 | 48 | 1,500 | 200,000 | 15,000 |
+| `scenes/exterior/` (space view, The Nothing) | 600,000 | 2,000 | 16 (2) | 1 | 32 | 1,500 | 200,000 | 24,000 |
+| `scenes/props/` (one interactable) | 20,000 | 40 | 4 (1) | 1 | 4 | 16 | 200,000 | 15,000 |
 
 Unique materials ≤ 48 (32 in `scenes/exterior/`) and mesh instances ≤ 2,000 per scene. The two draw-call numbers measure different things: this static estimate counts every mesh surface once, while the rendered count (§5) adds depth and shadow passes and merges instances of a shared mesh. Trust the rendered count (§5) for what a frame costs; the static one is an early guard against heavy content that needs no renderer. The `scenes/ship/`, `scenes/exterior/` and `scenes/props/` rows apply as soon as M1 creates those folders. Landing Zones are procedural, so their static scene is small; they are held to the per-frame budgets (§5) by the profiler and the ST1 stress test (PLAN).
 
@@ -89,28 +113,30 @@ Measured by `tools/godot/profile_scene.gd` while rendering. By default it turns 
 | Counter | Budget | Gated in CI? |
 |---|---|---|
 | Draw calls (all passes, shadows included) | 1,500 | yes |
-| Primitives (triangles) drawn | 1,500,000 | yes |
+| Primitives (triangles) drawn | 1,200,000 | yes |
 | Objects drawn | 3,000 | yes |
 | Active physics bodies | 150 | yes |
 | Nodes in the tree | 20,000 | yes |
-| Frame time p95 / p99 | 16.7 ms / 25 ms | only with `--gate-frame-time` on min spec |
+| Frame time p95 / p99, 30 fps floor | 33.3 ms / 50 ms | only with `--gate-frame-time` on min spec |
+| Frame time p95, 60 fps aim | 16.7 ms | never; reported as a note |
 | Video memory | 2,500 MB | only with `--gate-frame-time` |
 | Static memory | 4,000 MB | only with `--gate-frame-time` |
 
 ### Shadows
 * One shadowed directional light (sun or storm light), 2 cascades on Low, 4 on High.
-* At most 6 shadowed omni/spot lights per scene and 4 in view. Ship practical lights (cage lamps, string lights, panel glow) cast **no** shadows except a few key lamps per room.
+* At most 6 shadowed omni/spot lights per scene and 3 in view. Ship practical lights (cage lamps, string lights, panel glow) cast **no** shadows except a few key lamps per room.
 * Small props (under ~0.5 m) and particles don't cast shadows. Positional shadow atlas 4096 on Low.
 
 ### Physics (Jolt)
 * At most **200 rigid bodies saved in a scene** (48 in the ship, 32 in the space view) and at most **150 active (awake) bodies at once**, counting bodies spawned at run time. Sleeping bodies are nearly free; keep loot and cargo sleeping when strapped down.
 * Ship and props collide with boxes and convex shapes; trimesh (concave) collision only for static terrain, ≤ 200,000 faces per scene.
+* The main ship's flight (M2, docs/FLIGHT_MODEL.md) is its own fixed-step integrator, not a Jolt body: one step with a 260-rock field costs ~0.04 ms p99 (≈2% of the physics budget) and adds no physics bodies. Asteroids are sphere obstacles in a grid plus one MultiMesh, never physics bodies.
 * *Proposal, to decide when The Nothing is built (M9):* storm debris lifted by updrafts (GDD §4) is visual (particles or shader motion), not physics bodies, unless a piece must be touchable. Hundreds of physics bodies would not fit the 150-active budget above.
 
 ### Space view and The Nothing (exterior)
 The space outside the viewports and the bridge view while flying is where the storm, colliding asteroid belts and debris (GDD §4, "In Orbit") fill the screen, so it is likely the costliest view in the game. It gets its own scene budget (`scenes/exterior/`, §4) and must hold the same per-frame budgets (§5) with The Nothing at full size:
 * The storm and debris are faceted meshes and particles, not volumetrics (PLAN risk table); The Nothing gets 2.5 ms of GPU (§2).
-* Transparent overdraw: at most ~4 full-screen layers of transparent storm cloud at any pixel; particles ≤ 30,000 alive in the scene.
+* Transparent overdraw: at most ~3 full-screen layers of transparent storm cloud at any pixel; particles ≤ 24,000 alive in the scene.
 * Asteroids and debris use MultiMesh with visibility ranges; collisions between them are visual unless the ship can hit them.
 * Proven by the ST3 stress test (PLAN) before M9 builds the real effect.
 
@@ -161,6 +187,10 @@ godot --path . -s res://tools/godot/profile_scene.gd -- --scene=res://scenes/mai
 
 # What CI runs for the profiled scenes (needs Xvfb and Vulkan on Linux)
 tools/ci/profile_scenes.sh perf-reports
+
+# CPU cost of the ship's flight model per physics tick, against the 2.0 ms physics budget
+godot --headless --path . -s res://tools/godot/bench_flight.gd
+godot --headless --path . -s res://tools/godot/bench_flight.gd -- --rocks=3000   # denser field
 ```
 
 The profiler prints a summary and writes a JSON report (default `user://perf/<scene>.json`; CI uploads them as the `perf-reports` artifact): frame time avg/p50/p95/p99/max, render CPU and GPU time, script and physics time, peak draw calls, primitives, objects, video and static memory, active physics bodies, nodes, and network kbps.
@@ -201,8 +231,8 @@ PS5, Xbox and Switch are a *maybe*. Nothing here commits to them. This section s
 
 | Tier | Frame rate | Budget vs. PC minimum | Notes |
 |---|---|---|---|
-| PS5 / Xbox Series X | 60 fps | about the same as PC minimum | Fine with the PC budgets. |
-| Xbox Series S | 60 fps at lower resolution | PC minimum, with less memory | Xbox requires Series S support for Series X games; it is the Xbox floor. |
+| PS5 / Xbox Series X | 60 fps | well above the PC minimum (GTX 1060 / RX 580) | Fine with the PC budgets. |
+| Xbox Series S | 60 fps at lower resolution | around the PC minimum, with less memory | Xbox requires Series S support for Series X games; it is the Xbox floor. |
 | Switch 2 | 30–60 fps | roughly half the PC per-frame budgets | Listed by the Godot Foundation; renderer support to confirm with the middleware. |
 | **Switch (original)** | 30 fps, ~720p docked, lower handheld | roughly a quarter: ~400 draw calls, ~300k triangles in view, ~2.5 GB total memory, 512 px textures, no shadowed positional lights | **The tightest floor by far**: a 2017 mobile chip with 4 GB shared memory. Very likely needs a lighter renderer (Mobile/Compatibility class) and its own LODs. 1.5–2 km² Landing Zones and 4-player co-op would be the hardest parts. |
 

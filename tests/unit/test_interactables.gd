@@ -1,6 +1,11 @@
 extends GutTest
 ## Interactables: server-authoritative requests, range checks and each kind
-## (press, toggle/breaker, hold, valve, drive lever).
+## (press, toggle/breaker, hold, valve, helm).
+
+const FakePlayer := preload("res://tests/unit/fake_player.gd")
+const HelmScene := preload("res://scenes/props/helm.tscn")
+
+const BREAKER_SCENE := preload("res://scenes/props/breaker.tscn")
 
 var _player: Node3D
 
@@ -8,7 +13,7 @@ var _player: Node3D
 ## A stand-in player for peer 1 (solo / host) at the origin.
 func before_each() -> void:
 	_player = Node3D.new()
-	_player.set_script(load("res://tests/unit/fake_player.gd"))
+	_player.set_script(FakePlayer)
 	add_child_autofree(_player)
 
 
@@ -32,7 +37,10 @@ func test_toggle_flips_on_press_and_tells_listeners() -> void:
 
 
 func test_requests_from_out_of_range_are_ignored() -> void:
-	var toggle := _make("res://systems/interaction/toggle_interactable.gd", Vector3(0, 1.6, -10)) as ToggleInteractable
+	var toggle := (
+		_make("res://systems/interaction/toggle_interactable.gd", Vector3(0, 1.6, -10))
+		as ToggleInteractable
+	)
 	toggle.request(Interactable.Action.PRIMARY_START)
 	assert_false(toggle.is_on(), "the server refuses a player 10 m away")
 
@@ -107,37 +115,75 @@ func test_valve_opens_while_held_and_closes_with_alt() -> void:
 	assert_eq(valve.get_opening(), 0.0, "closes fully and clamps at 0")
 
 
-func test_breakers_drive_the_power_grid_and_the_lever() -> void:
+func test_breakers_cut_the_drive_and_the_helm_loses_thrust() -> void:
 	var grid := PowerGrid.new()
 	add_child_autofree(grid)
-	var breaker: Breaker = load("res://scenes/props/breaker.tscn").instantiate()
+	var breaker: Breaker = BREAKER_SCENE.instantiate()
 	breaker.circuit = load("res://data/ship/circuits/drive.tres")
 	breaker.position = Vector3(0.5, 1.0, -1)
 	add_child_autofree(breaker)
-	var lever: DriveLever = load("res://scenes/props/drive_lever.tscn").instantiate()
-	lever.power_grid = grid
-	lever.position = Vector3(-0.5, 0.0, -1)
-	add_child_autofree(lever)
+	var helm: HelmControl = HelmScene.instantiate()
+	helm.position = Vector3(0, 0, -1.2)
+	add_child_autofree(helm)
+	var flight := ShipFlight.new()
+	flight.model = load("res://data/ship/flight_model.tres")
+	flight.helm = helm
+	add_child_autofree(flight)
+	# Wired the way Ship wires it (flight doesn't depend on the ship module).
+	grid.circuit_changed.connect(
+		func(id: StringName, powered: bool) -> void:
+			if id == &"drive":
+				flight.drive_powered = powered
+	)
 	await wait_process_frames(2)
 	assert_true(grid.is_powered(&"drive"), "breaker starts on")
 
-	lever.request(Interactable.Action.PRIMARY_START)
-	assert_true(lever.is_on(), "lever engages with power")
+	helm.request(Interactable.Action.PRIMARY_START)
+	assert_eq(helm.get_pilot(), 1, "solo player takes the helm")
+	var burn := FlightInput.new()
+	burn.thrust = Vector3(0, 0, 1)
+	helm.server_set_input(1, burn)
+	flight.tick(1.0 / 60.0)
+	assert_gt(flight.body.forward_speed(), 0.0, "thrust with power")
 
 	breaker.request(Interactable.Action.PRIMARY_START)
 	assert_false(grid.is_powered(&"drive"), "breaker off cuts the circuit")
-	assert_false(lever.is_on(), "losing power drops the lever out")
+	var speed := flight.body.forward_speed()
+	flight.tick(1.0 / 60.0)
+	assert_eq(flight.body.forward_speed(), speed, "no power, no thrust: the ship coasts")
+	assert_false(flight.body.can_thrust())
 
-	watch_signals(lever)
-	lever.request(Interactable.Action.PRIMARY_START)
-	assert_false(lever.is_on(), "no power, no drive")
-	assert_signal_emitted(lever, "refused")
+
+func test_helm_has_one_pilot_at_a_time() -> void:
+	var helm: HelmControl = HelmScene.instantiate()
+	helm.position = Vector3(0, 0, -1.2)
+	add_child_autofree(helm)
+	var other := Node3D.new()
+	other.set_script(FakePlayer)
+	other.peer_id = 2
+	add_child_autofree(other)
+	await wait_process_frames(1)
+	watch_signals(helm)
+	helm._server_receive(Interactable.Action.PRIMARY_START, 2)
+	assert_eq(helm.get_pilot(), 2, "peer 2 takes the helm")
+	helm.request(Interactable.Action.PRIMARY_START)
+	assert_eq(helm.get_pilot(), 2, "peer 1 can't take it while it is crewed")
+	var steer := FlightInput.new()
+	steer.rotate = Vector3(1, 0, 0)
+	helm.server_set_input(1, steer)
+	assert_eq(helm.take_pilot_input().rotate, Vector3.ZERO, "only the pilot's input counts")
+	helm.server_set_input(2, steer)
+	assert_eq(helm.take_pilot_input().rotate, Vector3(1, 0, 0))
+	helm._server_receive(Interactable.Action.PRIMARY_START, 2)
+	assert_eq(helm.get_pilot(), 0, "pilot lets go")
+	assert_eq(helm.take_pilot_input().rotate, Vector3.ZERO, "nobody flies, no input")
+	assert_signal_emit_count(helm, "pilot_changed", 2)
 
 
 func test_circuit_lights_follow_their_breaker() -> void:
 	var grid := PowerGrid.new()
 	add_child_autofree(grid)
-	var breaker: Breaker = load("res://scenes/props/breaker.tscn").instantiate()
+	var breaker: Breaker = BREAKER_SCENE.instantiate()
 	breaker.circuit = load("res://data/ship/circuits/lights_galley.tres")
 	breaker.position = Vector3(0, 1.0, -1)
 	add_child_autofree(breaker)

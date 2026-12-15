@@ -37,6 +37,18 @@ godot -e --path .                  # open the editor
 godot --headless --path . --import # import assets only (CI does this)
 ```
 
+## Standards and linting
+
+Read [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md) and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before writing code. Once per clone:
+
+```sh
+tools/setup_dev.sh        # pinned linters (gdtoolkit, ruff, shellcheck) + pre-commit hook
+tools/lint.sh             # format check, lint, repository rules (CI runs this)
+tools/lint.sh --fix       # format GDScript and Python in place
+godot --headless --path . -s res://tools/godot/check_scripts.gd   # every script compiles, fully typed
+```
+
 ## Tests
 
 ```sh
@@ -73,7 +85,7 @@ godot --headless --path . -s res://tools/godot/check_budgets.gd                 
 godot --path . -s res://tools/godot/profile_scene.gd -- --scene=res://scenes/main.tscn  # frame time and counters
 ```
 
-Budgets, the proposed min-spec and the full profiler options: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+Budgets, the system requirements and the full profiler options: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Builds
 
@@ -84,8 +96,8 @@ godot --headless --path . --export-release "Linux"   build/linux/nullfront.x86_6
 godot --headless --path . --export-release "Windows" build/windows/nullfront.exe
 ```
 
-CI (`.github/workflows/ci.yml`) runs on every pull request: Blender export
-check, Godot import, palette check, GUT tests, performance budgets and scene
+CI (`.github/workflows/ci.yml`) runs on every pull request: standards
+(format, lint, repository rules), Blender export check, Godot import, palette check, GUT tests, performance budgets and scene
 profiling, a boot smoke test, and Linux +
 Windows exports (downloadable from the run's artifacts).
 
@@ -100,7 +112,8 @@ systems/                   game code (GDScript) by system:
   interaction/               server-authoritative interactables (press/toggle/hold/valve)
   player/                    first-person controller, ladders
   ship/                      layout data types, greybox builder, power grid, hatches
-  exterior/                  decoupled interior/exterior view, universe
+  exterior/                  decoupled interior/exterior view, universe, asteroid field
+  flight/                    flight model (FlightBody), helm, fuel, obstacles (docs/FLIGHT_MODEL.md)
   boot/ ui/ art/ dev/
 assets/materials/          flat_shaded.gdshader, palette/ (palette.json + .tres)
 assets/models/<category>/  exported .glb models (from art/blender/)
@@ -111,11 +124,13 @@ tests/                     GUT tests
 tools/blender/             Blender export + validation scripts
 tools/godot/               headless Godot tools (palette generator, budget check, profiler)
 tools/perf/budgets.json    performance budgets (docs/PERFORMANCE.md)
-tools/ci/                  CI helpers
+tools/ci/                  CI helpers, repository rules (check_repo.py, architecture.json)
+tools/lint.sh              all standards checks; tools/setup_dev.sh installs them + the hook
+.githooks/                 pre-commit hook (runs tools/lint.sh --staged)
 tools/branding/            logo SVG builder + preview renderer
 addons/gut/                GUT 9.7.1 (vendored, MIT)
 addons/nullfront_pipeline/ editor plugin: palette materials on import
-docs/                      GDD, plan, status, workflow, pipeline
+docs/                      GDD, plan, status, workflow, pipeline, standards, adr/
 ```
 
 ## Input map
@@ -133,5 +148,10 @@ docs/                      GDD, plan, status, workflow, pipeline
 | pause | Esc | Start |
 | debug_overlay | F3 | — |
 | debug_quit (dev) | F10 | — |
+
+At the bridge helm (take it with interact, M2), the `flight_*` actions fly the
+ship: W/S forward/back, A/D strafe, Space/Ctrl up/down, mouse or arrows for
+pitch/yaw, Q/E roll, Z flight assist, X full stop, F leave the helm (F9 resets the ship while tuning). Gamepad
+bindings and the flight model: [docs/FLIGHT_MODEL.md](docs/FLIGHT_MODEL.md).
 
 Keys are bound by physical position, so WASD stays put on AZERTY and other layouts.

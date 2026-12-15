@@ -245,13 +245,25 @@ next milestones are marked; final defaults are set when each feature lands.
 | UI back / leave console | Esc, right click | B / Circle | proposed |
 | UI previous / next tab | Q / R or mouse | LB / RB | proposed |
 | Show controls overlay | F1 (hold) | View / Share (hold) | proposed |
+| Take the helm | Interact at the helm | Interact | M2 |
+| Leave the helm | F | B / Circle | M2 (Esc stays pause) |
+| Thrust forward / back | W / S | Left stick up / down | M2 |
+| Strafe | A / D | Left stick left / right | M2 |
+| Thrust up / down | Space / Ctrl | RT / LT | M2 |
+| Pitch / yaw | Mouse (virtual stick) or arrow keys | Right stick | M2 |
+| Roll | Q / E | LB / RB | M2 |
+| Flight assist on / off | Z | Right stick click | M2 |
+| Full stop (assist) | X | D-pad down | M2 |
+| Reset ship (dev only) | F9 | — | M2, dev |
 
 Gamepad B is both "crouch" in play and "back" in menus and console focus;
 the context never overlaps (no crouching while in a menu), so this is the
 platform convention, not a conflict.
 
-Flight controls (M2) and any combat input (undecided, GDD §4) are added
-with their features and follow these rules.
+Flight controls (M2) are in the table above (details in
+`docs/FLIGHT_MODEL.md`). The helm is left with F on keyboard because Esc is
+pause; on gamepad it is B, the same as leaving a console. Any combat input
+(undecided, GDD §4) is added with its feature and follows these rules.
 
 ### 2.3 Rebinding and options
 

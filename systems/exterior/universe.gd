@@ -46,19 +46,25 @@ func _star_mesh() -> Mesh:
 	return mesh
 
 
-func _scatter_box(rng: RandomNumberGenerator, count: int, size: float, min_s: float, max_s: float) -> MultiMesh:
+func _scatter_box(
+	rng: RandomNumberGenerator, count: int, size: float, min_s: float, max_s: float
+) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = _star_mesh()
 	mm.instance_count = count
 	for i in count:
 		var pos := Vector3(rng.randf(), rng.randf(), rng.randf()) * size - Vector3.ONE * size / 2
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(min_s, max_s)), pos))
+		mm.set_instance_transform(
+			i, Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(min_s, max_s)), pos)
+		)
 	mm.custom_aabb = AABB(-Vector3.ONE * 1e6, Vector3.ONE * 2e6)  # wrapped in the shader
 	return mm
 
 
-func _scatter_sphere(rng: RandomNumberGenerator, count: int, radius: float, min_s: float, max_s: float) -> MultiMesh:
+func _scatter_sphere(
+	rng: RandomNumberGenerator, count: int, radius: float, min_s: float, max_s: float
+) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = _star_mesh()
@@ -66,5 +72,19 @@ func _scatter_sphere(rng: RandomNumberGenerator, count: int, radius: float, min_
 	for i in count:
 		var dir := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
 		var s := rng.randf_range(min_s, max_s)
-		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(Vector3.ONE * s), dir * radius))
+		mm.set_instance_transform(
+			i,
+			Transform3D(
+				Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(
+					Vector3.ONE * s
+				),
+				dir * radius
+			)
+		)
 	return mm
+
+
+## What the ship can collide with out here (null when the scene has none).
+func get_obstacles() -> ObstacleField:
+	var rocks := get_node_or_null("Asteroids") as AsteroidField
+	return rocks.field if rocks else null

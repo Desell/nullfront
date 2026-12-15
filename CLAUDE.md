@@ -3,6 +3,11 @@
 Before implementing any feature, scene, shader, or Blender asset, read and follow our Game Design Document:
 @docs/GDD.md
 
+## Read this first: engineering standards (all code, scenes, data, tooling)
+- Run `tools/setup_dev.sh` once per clone/session (pinned linters + pre-commit hook); run `tools/lint.sh` (`--fix` formats) before every push.
+- Code follows docs/CODING_STANDARDS.md: static typing everywhere (untyped code doesn't compile), signals up / calls down, server-owned shared state with visuals from state, `push_error` + `return` (never `assert`) for guards, no hard-coded content or keys, tests for every behaviour.
+- Structure follows docs/ARCHITECTURE.md: modules in `systems/` only use what `tools/ci/architecture.json` allows; new modules or rule changes need an ADR (docs/adr/README.md).
+
 ## Key Architectural Rules
 - Follow Section 5 (AI-First Production Guardrails): hard-surface geometry only, no organic creature sculpting.
 - Follow Section 6 (Scope Guardrails): do not implement cut features.
@@ -20,6 +25,7 @@ Before implementing any feature, scene, shader, or Blender asset, read and follo
 - Developer opens the PR; a separate unbiased reviewer agent (no access to the developer's reasoning) reviews it, running the game/tests when behaviour changed.
 - Reviewer posts findings as PR comments only: never approves, merges or edits the branch.
 - Developer replies to every finding with the fix or the reason it isn't fixed. Only Michael merges.
+- Which reviewers a PR needs (by what it touches), roles, the board and Definition of Ready/Done: docs/PROCESS.md.
 
 ## Project Quick Reference
 - Engine: Godot 4.8-stable (pinned in `.godot-version`). Setup, layout and commands: README.md.

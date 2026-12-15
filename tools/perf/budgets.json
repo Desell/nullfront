@@ -16,7 +16,7 @@
   "scenes": {
     "_doc": "Everything in one .tscn once instanced, counted before culling (the worst case if all of it were on screen). Keys after default are res:// folder prefixes; the longest match wins and its numbers replace the default ones. draw_calls is an estimate: mesh surfaces, one per surface per MultiMesh.",
     "default": {
-      "triangles": 1000000,
+      "triangles": 800000,
       "draw_calls": 3000,
       "materials": 48,
       "mesh_instances": 2000,
@@ -26,23 +26,23 @@
       "rigid_bodies": 200,
       "physics_bodies": 1500,
       "trimesh_faces": 200000,
-      "particles": 20000
+      "particles": 15000
     },
     "res://scenes/ship/": {
-      "triangles": 750000,
+      "triangles": 600000,
       "draw_calls": 2500,
       "lights": 40,
       "shadow_lights": 6,
       "rigid_bodies": 48
     },
     "res://scenes/exterior/": {
-      "triangles": 750000,
+      "triangles": 600000,
       "draw_calls": 2000,
       "materials": 32,
       "lights": 16,
       "shadow_lights": 2,
       "rigid_bodies": 32,
-      "particles": 30000
+      "particles": 24000
     },
     "res://scenes/props/": {
       "triangles": 20000,
@@ -60,20 +60,26 @@
     "res://assets/ui/": 2048
   },
   "frame": {
-    "_doc": "Measured by tools/godot/profile_scene.gd while rendering. Render counters are the same on any machine for the same view, so CI gates them. Frame time and memory only mean something on the min-spec PC (docs/PERFORMANCE.md) and are gated only with --gate-frame-time.",
+    "_doc": "Measured by tools/godot/profile_scene.gd while rendering. Render counters are the same on any machine for the same view, so CI gates them. Frame time and memory only mean something on the min-spec PC (docs/PERFORMANCE.md) and are gated only with --gate-frame-time. frame_ms_p95/p99 are the 30 fps floor (gated); target_frame_ms_p95 is the 60 fps aim on Low (reported, never gated).",
     "draw_calls": 1500,
-    "primitives": 1500000,
+    "primitives": 1200000,
     "objects": 3000,
-    "frame_ms_p95": 16.7,
-    "frame_ms_p99": 25.0,
+    "frame_ms_p95": 33.3,
+    "frame_ms_p99": 50.0,
+    "target_frame_ms_p95": 16.7,
     "video_mem_mb": 2500,
     "static_mem_mb": 4000,
     "physics_active_objects": 150,
     "nodes": 20000
   },
+  "build": {
+    "_doc": "Checked in CI after the Linux and Windows exports: apparent size of each whole build folder (executable + .pck). The minimum spec promises 4 GB of disk; ~500 MB is left for the shader cache, saves and logs.",
+    "install_mb": 3500
+  },
   "profile_scenes": {
     "_doc": "Scenes CI profiles on every PR with tools/ci/profile_scenes.sh (software Vulkan, camera sweep). Add each playable scene here when it is created.",
-    "res://scenes/main.tscn": "M0 test bay (boot scene)"
+    "res://scenes/main.tscn": "M1 ship interior with the moving exterior (boot scene, first-person)",
+    "res://scenes/dev/flight_range.tscn": "M2 flight: ship flown by a scripted autopilot into the asteroid field"
   },
   "exempt": {
     "_doc": "Paths skipped by the checks, each with the reason. Keep this short; prefer raising a budget in docs/PERFORMANCE.md."

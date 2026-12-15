@@ -1,0 +1,61 @@
+name: Backlog item (user story)
+description: A piece of the plan that can be built in one or a few PRs.
+labels: ["type:pbi"]
+body:
+  - type: markdown
+    attributes:
+      value: "Ready when it meets the Definition of Ready in docs/PROCESS.md §4.2. Set the GitHub milestone (M0–M11). No scope beyond docs/GDD.md and docs/PLAN.md."
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: "As a <crew member / solo player / host>, I want <...> so that <...>."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source in the GDD / PLAN
+      placeholder: "GDD §3 Ship Layout; PLAN M2 Deliverables"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable by someone else; from the milestone's "done when" where possible.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options: [engine, art, ux, design, tooling, process]
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options: ["XS (< 2 h)", "S (≤ ½ day)", "M (≤ 2 days)", "L (≤ 1 week)"]
+    validations:
+      required: true
+  - type: textarea
+    id: deps
+    attributes:
+      label: Depends on
+      description: Issues or PRs that must land first, and open decisions it assumes.
+  - type: checkboxes
+    id: reviews
+    attributes:
+      label: Expected review lenses (docs/PROCESS.md §2)
+      options:
+        - label: code
+        - label: architecture
+        - label: performance
+        - label: asset
+        - label: ux
+        - label: design
+        - label: lead-dev

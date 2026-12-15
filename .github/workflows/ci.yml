@@ -65,9 +65,6 @@ jobs:
         run: tools/ci/check_lfs_pointers.sh
       - name: No large files outside LFS
         run: tools/ci/check_large_files.sh
-      # The CI report tools fail on bad input, not only pass on good (docs/QA.md §9).
-      - name: CI tool tests
-        run: python3 -m unittest discover -s tools/ci/tests -v
 
   blender:
     name: Blender export pipeline
@@ -107,6 +104,27 @@ jobs:
           python tools/blender/make_test_cube.py
           git diff --exit-code --stat -- assets/models/test/test_cube.glb
 
+  lint:
+    name: Standards (format, lint, repository rules)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/requirements-dev.txt
+      - name: Install pinned linters
+        run: python -m pip install -r tools/requirements-dev.txt
+      # gdformat, gdlint, ruff, shellcheck, tools/ci/check_repo.py and its
+      # tests. Rules: docs/CODING_STANDARDS.md. Fix formatting locally with
+      # tools/lint.sh --fix.
+      - name: tools/lint.sh
+        run: tools/lint.sh
+
   godot:
     name: Godot import, tests, export
     needs: changes
@@ -144,6 +162,11 @@ jobs:
           restore-keys: godot-import-${{ steps.godot.outputs.version }}-
       - name: Import project
         run: godot --headless --path . --import
+      # project.godot turns untyped declarations and other warnings into
+      # errors (docs/CODING_STANDARDS.md §3); this compiles every script,
+      # including tools no test loads.
+      - name: Every GDScript compiles (static typing)
+        run: godot --headless --path . -s res://tools/godot/check_scripts.gd
       - name: Palette materials match palette.json
         run: |
           godot --headless --path . -s res://tools/godot/generate_palette.gd
@@ -209,6 +232,14 @@ jobs:
           godot --headless --path . --export-release "Linux" build/linux/nullfront.x86_64
           godot --headless --path . --export-release "Windows" build/windows/nullfront.exe
           test -s build/linux/nullfront.pck && test -s build/windows/nullfront.pck
+      - name: Build size within the install budget
+        run: |
+          limit_mb=$(python3 -c 'import json; print(json.load(open("tools/perf/budgets.json"))["build"]["install_mb"])')
+          for dir in build/linux build/windows; do
+            size_mb=$(du -s --apparent-size -BM "$dir" | cut -f1 | tr -d M)
+            echo "$dir: ${size_mb} MB (budget ${limit_mb} MB)"
+            if (( size_mb > limit_mb )); then echo "::error::$dir is ${size_mb} MB, over the ${limit_mb} MB install budget"; exit 1; fi
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nullfront-builds
@@ -280,7 +311,7 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [changes, repo, blender, godot, test-report]
+    needs: [changes, repo, lint, blender, godot, test-report]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

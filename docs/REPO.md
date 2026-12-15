@@ -32,9 +32,9 @@ Applied by `tools/github/apply_repo_settings.sh` (owner runs it, see §2).
 ## 2. Branch rules (rulesets)
 
 Rulesets, not classic branch protection: they are JSON in the repo
-(`tools/github/ruleset-*.json`), versioned and reviewable like code.
+(`tools/github/ruleset_*.json`), versioned and reviewable like code.
 
-**`main`** (`tools/github/ruleset-main.json`, default branch):
+**`main`** (`tools/github/ruleset_main.json`, default branch):
 
 * **Pull request required**: nobody pushes to `main` directly, agents included.
 * **0 approvals required.** Every PR is authored by Michael's account and GitHub
@@ -56,7 +56,7 @@ Rulesets, not classic branch protection: they are JSON in the repo
   real emergency Michael can switch the ruleset to "Disabled" in Settings →
   Rules and back.
 
-**Release tags** (`tools/github/ruleset-tags.json`, `refs/tags/v*`): tags can
+**Release tags** (`tools/github/ruleset_tags.json`, `refs/tags/v*`): tags can
 be created but not moved or deleted, so a published version always points at
 the same commit. Repository admins can bypass this one ruleset, only so a tag
 that `release.yml` rejected (not on `main`, wrong version) can be deleted:
@@ -90,7 +90,7 @@ Labels and milestones are a separate script, `tools/github/setup_repo.sh`
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `ci.yml` | PRs, pushes to `main`, nightly 03:17 UTC, manual | Changed paths → Repo checks (+ CI tool tests), Blender pipeline, Godot import/tests/QA bot runs/budgets/profile/boot/export → Test report comment (PRs) → **`CI result`** |
+| `ci.yml` | PRs, pushes to `main`, nightly 03:17 UTC, manual | Changed paths → Repo checks, Standards lint (`tools/lint.sh`, every PR, incl. CI tool tests), Blender pipeline, Godot import/tests/QA bot runs/budgets/profile/boot/export → Test report comment (PRs) → **`CI result`** |
 | `pr-title.yml` | PR opened, edited, pushed | **`PR title`**: checks the title convention (§5) |
 | `nightly.yml` | nightly 03:41 UTC, manual | History audit (large blobs, repo size); **the slot for QA's nightly jobs**: `qa` (`docs/QA.md` §5) |
 | `release.yml` | tag `vX.Y.Z` | Builds and drafts a GitHub Release (§6) |

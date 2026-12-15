@@ -103,7 +103,7 @@ godot --path . -s res://tools/godot/qa/play.gd -- --record tests/replays/my_bug.
 `--fail-on-skip` (CI and nightly) a skip **fails**, unless the scenario sets
 `"may_skip": true` with a `may_skip_why`. Only a scenario written ahead of
 its milestone may set it, and **the PR that lands the hook deletes the
-flag** (for `m2_helm_flight.json`, PR #11). From then on, renaming the hook
+flag** (done for `m2_helm_flight.json` when M2 merged). From then on, renaming the hook
 fails CI instead of turning the scenario into a silent skip. Allowed skips
 still show as ⚠️ in the test report.
 
@@ -277,7 +277,7 @@ The one checklist for tests. `docs/WORKFLOW.md` links here; don't copy it.
 | **ST1** Landing Zone scale | Same seed → same zone (hash); chunk streaming never blocks the main thread; scripted path within budgets | 3, 9 | ○ |
 | **ST2** 4-player network | Host + 3 bot clients, 150 ms RTT, 2 % loss, 10 min: per-peer kbps within budget, state hashes equal on all peers at checkpoints | 5, 9 | ○ builds the layer-5 harness |
 | **ST3** The Nothing (space) | Scripted path within budgets; overdraw and particle limits recorded | 9 | ○ |
-| **M2** Bridge & flight | Flight model unit tests and bit-identical replay (in PR #11); helm one pilot, server-authoritative; fuel; collisions; `m2_helm_flight.json` (PR #11 deletes its `may_skip`). Still to come: system countdown, fast-travel chunk costs, scans, star map, planner screen, emergency jump, prior system removed from the map; console focus with gamepad; "done when" scenario (arrive, scan 2, travel, jump before zero) | 1, 2, 3, 4, 7 | ◐ (`m2_helm_flight.json` skips until #11 merges) |
+| **M2** Bridge & flight | Flight model unit tests and bit-identical replay (in PR #11); helm one pilot, server-authoritative; fuel; collisions; `m2_helm_flight.json` (runs on every PR). Still to come: system countdown, fast-travel chunk costs, scans, star map, planner screen, emergency jump, prior system removed from the map; console focus with gamepad; "done when" scenario (arrive, scan 2, travel, jump before zero) | 1, 2, 3, 4, 7 | ◐ |
 | **M3** Landing Zone | Descent commit (10/15/20 min) consumes time/fuel; extraction timer; die at zero; pickup/carry; corner HUD values; landing-site checks (rules open, §12); zone generation deterministic; stays in bounds; "done when" scenario | 1, 2, 3, 4, 9 | ○ |
 | **M4** Refinery & currencies | Item schema validation (only the 4 currencies); refine yields from purity; strap-down holds loot during flight; fuel pays for the jump; no 5th currency | 1, 2, 4, 8 | ○ |
 | **M5** Ship systems & home | Breaker trips from events; diagnosis cues fire (sound + light); repair costs Alloys; galley buff is positive-only and measurable; bunks | 1, 2, 4, 7 | ○ |

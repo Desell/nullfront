@@ -1,0 +1,16 @@
+{
+  "_doc": "Module dependency rules checked by tools/ci/check_repo.py. Explained in docs/ARCHITECTURE.md §4. A module is a folder under systems/. 'may_use' lists the other modules whose classes or res:// paths it may reference. Change only with an ADR (docs/adr/README.md).",
+  "modules": {
+    "art":         {"layer": "foundation",   "may_use": []},
+    "interaction": {"layer": "framework",    "may_use": ["art"]},
+    "ship":        {"layer": "domain",       "may_use": ["art", "interaction", "flight"]},
+    "player":      {"layer": "domain",       "may_use": ["art", "interaction", "ship"]},
+    "flight":      {"layer": "domain",       "may_use": ["art", "interaction"]},
+    "exterior":    {"layer": "domain",       "may_use": ["art", "flight"]},
+    "ui":          {"layer": "presentation", "may_use": ["art", "interaction", "player", "ship", "exterior", "flight"]},
+    "boot":        {"layer": "composition",  "may_use": ["*"]},
+    "dev":         {"layer": "composition",  "may_use": ["*"]}
+  },
+  "_doc_forbidden": "Paths game code (systems/, scenes/, data/, assets/) must never reference: they are excluded from exported builds or are test-only.",
+  "forbidden_from_game_code": ["res://tests/", "res://tools/", "res://addons/gut/"]
+}
