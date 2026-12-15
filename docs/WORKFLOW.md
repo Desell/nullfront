@@ -64,8 +64,8 @@ independent reviewer on a cheap model instead of the full review.
    approves, merges, pushes or edits the branch.
 4. **The developer answers every finding.** For each one: fix it and reply with
    the commit and what changed, or reply with the reason it is not fixed (out
-   of scope, disagree, or deferred to a follow-up issue, which the reply links). Inline threads get a reply in the
-   thread, then are resolved once fixed; numbered findings in a review body get
+   of scope, disagree, or deferred to a follow-up issue, which the reply
+   links). Inline threads get a reply in the thread, then are resolved once fixed; numbered findings in a review body get
    one reply comment answering each number. No finding is left unanswered. CI
    must be green again after the fixes.
 5. **The PR is merged.** Michael merges, or the merger agent merges under

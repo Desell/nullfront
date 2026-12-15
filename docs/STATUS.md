@@ -30,7 +30,7 @@ PR #11). One file per merged task in `docs/done/`, named
    are the hooks to build on.
 2. **Verify the confirmed PC min-spec (#28)** on a real min-spec machine
    (`docs/PERFORMANCE.md` §1), including the exterior's second full-resolution
-   render.
+   render; add a resolution scale if it is too slow.
 3. **Stress tests:** ST1 Landing Zone (#24), ST2 4-player network (#25), ST3 The
    Nothing in the space view (#26); all can start now.
 4. **Follow-ups filed as issues:** M7 replication (#87), helm CRT readout
