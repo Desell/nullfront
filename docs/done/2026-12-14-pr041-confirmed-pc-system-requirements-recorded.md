@@ -1,0 +1,1 @@
+Confirmed PC system requirements (GTX 1060 / RX 580 minimum, 1080p 30–60 fps) recorded in `docs/PERFORMANCE.md`; GPU-bound budgets re-derived ~20% tighter, 30 fps frame-time floor with a 60 fps aim, 4 GB install-size check in CI (PR #41).
