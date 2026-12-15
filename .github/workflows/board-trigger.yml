@@ -11,7 +11,7 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review, converted_to_draft, edited, synchronize, closed]
 
-run-name: Board trigger for PR #${{ github.event.pull_request.number }}
+run-name: "Board trigger for PR #${{ github.event.pull_request.number }}" # quoted: a bare " #" starts a YAML comment
 
 permissions: {}
 
