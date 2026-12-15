@@ -19,7 +19,7 @@ Before implementing any feature, scene, shader, or Blender asset, read and follo
 - Start by reading docs/STATUS.md; read only the other files the task needs.
 - Commit small and often, with clear messages.
 - One task per session; when it is done, suggest `/clear` before the next.
-- Before a task's PR is final, update docs/STATUS.md.
+- Before a task's PR is final, add its Done line and decision files (docs/WORKFLOW.md "End of every task").
 
 ## PR Flow (required; details and reviewer checklist in docs/WORKFLOW.md)
 - Developer opens the PR; a separate unbiased reviewer agent (no access to the developer's reasoning) reviews it, running the game/tests when behaviour changed. Trivial doc edits get a shorter check instead (docs/PROCESS.md §6).
