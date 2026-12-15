@@ -41,7 +41,8 @@
       "flight_leave_helm"
     ],
     "console": [
-      "console_leave"
+      "console_leave",
+      "console_confirm"
     ]
   }
 }

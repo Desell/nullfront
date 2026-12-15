@@ -205,6 +205,10 @@ signals → enums → constants → static vars → @export vars
 * Checks and tools get a test that makes them **fail** on bad input
   (`tools/ci/tests/`, `test_performance_budgets.gd`), not only pass on good.
 * Never skip, weaken or delete a test to get green.
+* A mode that takes the player's controls (the helm, console focus, later
+  menus) ships with QaBot hooks to enter and leave it, and the monkey
+  leaves it whenever it ends up there (docs/QA.md §4), so random play
+  never sits trapped in it for the rest of a run (PR #107).
 
 **Determinism**
 

@@ -1,7 +1,10 @@
+# gdlint: disable=max-public-methods
+# (QaBot is the one facade of player hooks, one or two per milestone: walk,
+# use, pause, helm, console; splitting it would scatter the bot API.)
 class_name QaBot
 extends Node
 ## A scripted crew member for QA (docs/QA.md §4). It drives the real player
-## controller, interactor and (from M2) the helm through the real main scene,
+## controller, interactor and (from M2) the helm and consoles through the real main scene,
 ## the same way a person does: it walks, looks at a control and presses use.
 ## Nothing is teleported or set directly unless a step says so.
 ##
@@ -31,6 +34,10 @@ var input := PlayerInput.new()
 var used: Dictionary = {}
 ## True after the bot paused the game with the pause key (until it resumes).
 var paused := false
+## The console the player is in console focus at, or null (M2).
+var current_console: Interactable:
+	get:
+		return player.get("console") as Interactable if has_consoles() else null
 
 
 func _init(main_scene: Node = null) -> void:
@@ -325,6 +332,53 @@ func leave_helm() -> String:
 	h.request(Interactable.Action.PRIMARY_START)
 	await ticks(2)
 	return "" if int(h.call("get_pilot")) == 0 else "still at the helm"
+
+
+# --- consoles (M2) -----------------------------------------------------------
+
+
+## True when the build has consoles (console focus, M2 #71).
+func has_consoles() -> bool:
+	return "console" in player
+
+
+## Uses a console like a person would (look, press use). "" when in focus.
+func use_console(target: Interactable, offset := Vector3(0, 1.22, 0)) -> String:
+	if not has_consoles():
+		return "this build has no consoles"
+	if target == null:
+		return "no such console"
+	var why := await use(target, offset)
+	if why != "":
+		return why
+	await ticks(2)
+	return "" if current_console == target else "the console refused the player"
+
+
+## Taps an input action through the real input path (screen navigation in
+## console focus: move_*, interact, console_confirm, console_leave).
+func tap_action(action: StringName) -> void:
+	for pressed_now: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed_now
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await ticks(1)
+
+
+## Leaves console focus with the leave key, as a person does: Back steps
+## back through the screen's levels, so it presses until out (at most
+## `presses` times). "" when on foot.
+func leave_console(presses := 5) -> String:
+	if not has_consoles():
+		return "this build has no consoles"
+	for i in presses:
+		if current_console == null:
+			return ""
+		await tap_action(&"console_leave")
+		await ticks(2)
+	return "" if current_console == null else "still at %s" % current_console.name
 
 
 # --- lookup -----------------------------------------------------------------

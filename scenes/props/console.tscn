@@ -15,11 +15,11 @@ script = ExtResource("1_console")
 screen = NodePath("Screen")
 
 [node name="Screen" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.185)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.18)
 script = ExtResource("2_screen")
 
 [node name="Bezel" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.195)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.197)
 cast_shadow = 0
 mesh = SubResource("Box_bezel")
 surface_material_override/0 = ExtResource("3_bezel")

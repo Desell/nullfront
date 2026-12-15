@@ -6,6 +6,7 @@ extends GutTest
 ## the input map, as a device's would.
 
 const FakePlayer := preload("res://tests/unit/fake_player.gd")
+const LeveledScreen := preload("res://tests/fixtures/console/crt_screen_with_level.gd")
 
 var main: Node3D
 var player: PlayerController
@@ -249,3 +250,45 @@ func test_console_pass_through_matches_the_global_actions() -> void:
 		expected.append(String(action))
 	expected.sort()
 	assert_eq(listed, expected, "CONSOLE_PASS_THROUGH is input_contexts.json's global list")
+
+
+func test_gamepad_a_confirms_on_a_screen() -> void:
+	_use(star_map)
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	for pressed: bool in [true, false]:
+		a.pressed = pressed
+		Input.parse_input_event(a.duplicate())
+		await wait_process_frames(2)
+	assert_null(player.console, "A confirmed the focused Leave button")
+
+
+func test_back_closes_a_screen_level_before_leaving() -> void:
+	var screen := star_map.screen
+	screen.content.queue_free()
+	var leveled: CrtScreen = LeveledScreen.new()
+	screen.viewport.add_child(leveled)
+	screen.content = leveled
+	leveled.leave_requested.connect(screen.leave_requested.emit)
+	_use(star_map)
+	await _tap(Console.LEAVE_ACTION, true)
+	assert_eq(player.console, star_map, "the first B closed the screen's open level")
+	await _tap(Console.LEAVE_ACTION, true)
+	assert_null(player.console, "B at the top level leaves")
+
+
+func test_leaving_with_b_does_not_crouch() -> void:
+	player.input_override = null
+	_use(star_map)
+	await wait_physics_frames(2)
+	var b := _event(Console.LEAVE_ACTION, true, true)
+	Input.parse_input_event(b)
+	await wait_physics_frames(10)
+	assert_null(player.console)
+	assert_false(player.is_crouching, "the held B was Leave, not crouch")
+	Input.parse_input_event(_event(Console.LEAVE_ACTION, true, false))
+	await wait_physics_frames(2)
+	Input.parse_input_event(_event(&"crouch", true, true))
+	await wait_physics_frames(2)
+	assert_true(player.is_crouching, "a new press crouches again")
+	Input.parse_input_event(_event(&"crouch", true, false))

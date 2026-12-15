@@ -5,10 +5,15 @@
 
 Console focus (docs/UX.md §1.4) is built as proposed, with these choices:
 
-* **Leave is F / B**, the same keys as leaving the helm, not Esc: Esc is
-  pause in every context, and binding it to Leave too would clash
-  (`tools/godot/qa/input_contexts.json`). The screen's Leave button is the
-  visible way back, and leaving is never refused, even out of range.
+* **Back is F / B**, the same keys as leaving the helm, not Esc: Esc is
+  pause in every context, and binding it to Back too would clash
+  (`tools/godot/qa/input_contexts.json`). Back closes the screen's open
+  level first (`CrtScreen.back()`) and leaves the console from its top
+  level. The screen's Leave button is the visible way back, and leaving is
+  never refused, even out of range.
+* **Gamepad A confirms** on screens as well as Interact (X), through a new
+  `console_confirm` action (pad A): Godot's built-in `ui_accept` has no pad
+  button.
 * **Mouse:** in console focus the cursor is free and clicks the control it
   points at on the glass; keys, D-pad, left stick and Tab move focus, and
   Interact confirms.

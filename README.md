@@ -157,7 +157,8 @@ bindings and the flight model: [docs/FLIGHT_MODEL.md](docs/FLIGHT_MODEL.md).
 At a console (the star map and Time & Fuel Planner on the bridge, M2), interact
 enters console focus: the camera faces the screen, W/S/A/D, arrows, Tab or the
 D-pad and left stick move the screen's focus, E, Enter or A confirms, the mouse
-clicks what it points at, and `console_leave` (F, gamepad B) leaves. Esc stays
+clicks what it points at, and `console_leave` (F, gamepad B) goes back one
+level on the screen and leaves from its top level. Esc stays
 pause ([docs/UX.md](docs/UX.md) §1.4).
 
 Keys are bound by physical position, so WASD stays put on AZERTY and other layouts.

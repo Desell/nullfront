@@ -101,6 +101,9 @@ var _height := 1.8  # current capsule height (m), blends between the two
 var _camera_rest := Transform3D.IDENTITY  # camera pose in the head, on foot
 var _camera_tween: Tween
 var _last_focus_seconds := 0.0  # the camera returns as fast as it went
+## Set on leaving a console: B is both Leave and crouch, so crouch is
+## ignored until it is let go.
+var _crouch_released_needed := false
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera
@@ -127,7 +130,9 @@ func _input(event: InputEvent) -> void:
 	if console == null or input_suspended or not is_multiplayer_authority():
 		return
 	if event.is_action_pressed(Console.LEAVE_ACTION):
-		console.request_leave()
+		# Back one level on the screen first; leave from its top level.
+		if console.screen == null or not console.screen.back():
+			console.request_leave()
 		get_viewport().set_input_as_handled()
 		return
 	for action: StringName in CONSOLE_PASS_THROUGH:
@@ -174,6 +179,9 @@ func _physics_process(delta: float) -> void:
 		input.crouch = is_crouching  # don't pop up out of a crawlway on pause
 	else:
 		input = input_override if input_override else PlayerInput.from_input_map()
+		if _crouch_released_needed:
+			_crouch_released_needed = input.crouch
+			input.crouch = is_crouching and input.crouch
 	_update_crouch(input.crouch, delta)
 	if ladder and is_instance_valid(ladder):
 		_move_on_ladder(input)
@@ -223,6 +231,8 @@ func set_console(target: Console) -> void:
 		return
 	if console and console.screen:
 		console.screen.focus_exited()
+	if target == null:
+		_crouch_released_needed = true
 	console = target
 	interactor.input_suspended = console != null or at_helm or input_suspended
 	if console:
@@ -259,7 +269,7 @@ func route_console_input(event: InputEvent) -> bool:
 			camera.project_ray_normal(mouse.position)
 		)
 	var button := event is InputEventKey or event is InputEventJoypadButton
-	if button and event.is_action(&"interact"):
+	if button and (event.is_action(&"interact") or event.is_action(Console.CONFIRM_ACTION)):
 		if not event.is_echo():
 			screen.push_input(_ui_action(CONSOLE_CONFIRM, event.is_pressed()))
 	elif button or event is InputEventAction:

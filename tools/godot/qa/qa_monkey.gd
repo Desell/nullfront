@@ -10,6 +10,10 @@ extends RefCounted
 ## From M2, when the build has a helm, some rounds take the helm and fly with
 ## random stick input, then leave it.
 ##
+## Whenever a use lands the player in console focus (M2), it mashes the
+## screen's navigation and confirm for a moment, then leaves with the leave
+## key: a mode that takes the controls always has a bot exit.
+##
 ## Some rounds press pause and keep mashing (on foot and at the helm), then
 ## resume: QaWatch fails the run if any of that input gets through (#61).
 
@@ -29,6 +33,9 @@ func run(duration: float) -> void:
 	var start_tick := Engine.get_physics_frames()
 	var targets := bot.interactables()
 	while (Engine.get_physics_frames() - start_tick) < duration * Engine.physics_ticks_per_second:
+		if bot.current_console != null:
+			await _console_round()
+			continue
 		var roll := rng.randf()
 		var span := rng.randf_range(0.3, 2.0)
 		if roll < 0.25 and not targets.is_empty():
@@ -102,6 +109,27 @@ func _fly_round() -> void:
 		if pause_now:
 			await bot.resume()
 	await bot.leave_helm()
+
+
+## In console focus: random screen navigation and confirms, sometimes a
+## pause, then leave. Fails loudly if the bot can't get out.
+func _console_round() -> void:
+	_count("console")
+	var keys: Array[StringName] = [
+		&"move_forward", &"move_back", &"move_left", &"move_right", &"interact", &"console_confirm"
+	]
+	for i in rng.randi_range(0, 4):
+		await bot.tap_action(keys[rng.randi() % keys.size()])
+		if bot.current_console == null:
+			return  # a confirm on Leave left already
+	if rng.randf() < 0.3:
+		_count("pause")
+		await bot.pause()
+		await bot.tap_action(&"console_leave")  # ignored while paused
+		await bot.resume()
+	var why := await bot.leave_console()
+	if why != "":
+		push_error("QaMonkey: can't leave console focus: %s" % why)
 
 
 ## Pauses, mashes the on-foot controls for a while, resumes.

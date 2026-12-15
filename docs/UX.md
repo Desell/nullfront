@@ -121,8 +121,11 @@ in the world, but they hold more than one button. Built in M2 (#71;
    who is using it and the shared state it shows (a picked destination, a
    plan), which is ship state owned by the server. The user's focus and
    cursor are their own and are not shown to others.
-3. Leave with **Leave** (F / B, the same keys as leaving the helm) or the
-   screen's Leave button, at any time; Esc stays pause, as at the helm.
+3. **Back** is F / B (the same keys as leaving the helm): it goes back one
+   level on the screen (closes a sub-panel, cancels a confirmation,
+   `CrtScreen.back()`), and from the screen's top level it leaves the
+   console. The screen's Leave button leaves at any time. Esc stays pause,
+   as at the helm.
    Movement input (W A S D, left stick, arrow keys, D-pad) navigates the
    screen while in console focus, so it never leaves the console by
    accident. Nothing on a console traps the player: leaving is never refused,
@@ -303,9 +306,10 @@ only, and gamepad only.
   Shift+Tab move focus in reading order. Set Godot `focus_neighbor_*`
   explicitly where the automatic order is wrong; never leave a control
   unreachable.
-* **Confirm / Back** are the same everywhere: A / Enter confirms, B / Esc
-  goes back one level. Back on a top-level screen closes it (pause) or asks
-  to quit (main menu).
+* **Confirm / Back** are the same everywhere: A / Enter confirms, B goes
+  back one level. Back on a top-level screen closes it (pause) or asks to
+  quit (main menu). In menus Esc is Back too; in console focus Esc is pause
+  and keyboard Back is F (section 1.4), as at the helm.
 * **Tabs** switch with LB / RB (Q / R, or click). E is never a tab key,
   because it is Interact and opens consoles.
 * **No hover-only information.** Anything shown on mouse hover is also shown

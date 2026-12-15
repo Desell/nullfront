@@ -16,7 +16,8 @@ extends RefCounted
 ## Steps: walk_to (x, z, timeout), use (node, offset, hold, alt), look (node
 ## or point), wait (seconds), expect (node + call/args or prop, then eq / ne /
 ## gt / lt / approx + tol), expect_all_rooms_visited, take_helm (offset),
-## fly (thrust, rotate, seconds), leave_helm, replay (file; tick-exact only as
+## fly (thrust, rotate, seconds), leave_helm, use_console (node, offset),
+## leave_console, replay (file; tick-exact only as
 ## the first step, from spawn), teleport (x, z; setup only, not play),
 ## pause and resume (press the pause key), hold_input (move [x, y], sprint,
 ## crouch, jump, seconds: raw on-foot input, no destination). Node
@@ -26,7 +27,7 @@ extends RefCounted
 ## A scenario whose `requires` names a hook the build lacks is skipped, not
 ## failed, so tests for a milestone can be written before it lands.
 
-const KNOWN_HOOKS := {"helm": "has_flight"}
+const KNOWN_HOOKS := {"helm": "has_flight", "consoles": "has_consoles"}
 const STEPS := [
 	"walk_to",
 	"use",
@@ -37,6 +38,8 @@ const STEPS := [
 	"take_helm",
 	"fly",
 	"leave_helm",
+	"use_console",
+	"leave_console",
 	"replay",
 	"teleport",
 	"pause",
@@ -179,6 +182,11 @@ func _run_step(step: Dictionary) -> String:
 			)
 		"leave_helm":
 			return await bot.leave_helm()
+		"use_console":
+			var console := main.get_node_or_null(str(step["node"])) as Interactable
+			return await bot.use_console(console, _vec3(step.get("offset", [0, 1.22, 0])))
+		"leave_console":
+			return await bot.leave_console()
 		"replay":
 			return await _replay(str(step["file"]))
 		"teleport":

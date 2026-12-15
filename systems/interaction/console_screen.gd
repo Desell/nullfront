@@ -84,6 +84,12 @@ func focus_exited() -> void:
 		content.clear_focus()
 
 
+## Back one level on the screen; false when it is at its top level and
+## Back should leave the console.
+func back() -> bool:
+	return content != null and content.back()
+
+
 ## Sends a key, pad button or action event to the screen.
 func push_input(event: InputEvent) -> void:
 	if viewport:

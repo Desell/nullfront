@@ -21,6 +21,9 @@ const CONSOLES_GROUP := &"consoles"
 ## Input action that leaves console focus (F / B, like leaving the helm:
 ## Esc stays pause, docs/UX.md §2.2).
 const LEAVE_ACTION := &"console_leave"
+## Input action that confirms on a screen besides Interact (pad A: Godot's
+## built-in ui_accept has no pad button, docs/UX.md §2.4).
+const CONFIRM_ACTION := &"console_confirm"
 
 ## The screen this console drives (shows its user, takes the user's input).
 @export var screen: ConsoleScreen

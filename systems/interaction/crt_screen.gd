@@ -118,6 +118,14 @@ func focus_default() -> void:
 	(first if first else leave_button).grab_focus()
 
 
+## Back on this screen (F / B in console focus): a screen with a sub-panel
+## or a confirmation open closes or cancels it and returns true. The base
+## has none and returns false, so Back leaves the console (UX.md §2.4).
+## Screens override it.
+func back() -> bool:
+	return false
+
+
 ## Drops focus and its chevron (console focus ended).
 func clear_focus() -> void:
 	var focused := get_viewport().gui_get_focus_owner()
@@ -185,15 +193,15 @@ func _draw() -> void:
 ## rect, in white like the focus outline.
 func _draw_chevron(target: Rect2) -> void:
 	var tip := Vector2(target.position.x - CHEVRON_GAP, target.get_center().y)
-	var back := tip.x - CHEVRON_SIZE
+	var tail := tip.x - CHEVRON_SIZE
 	var half := CHEVRON_SIZE * 0.6
 	var points := PackedVector2Array(
 		[
-			Vector2(back, tip.y - half),
-			Vector2(back + CHEVRON_SIZE * 0.45, tip.y - half),
+			Vector2(tail, tip.y - half),
+			Vector2(tail + CHEVRON_SIZE * 0.45, tip.y - half),
 			tip,
-			Vector2(back + CHEVRON_SIZE * 0.45, tip.y + half),
-			Vector2(back, tip.y + half),
+			Vector2(tail + CHEVRON_SIZE * 0.45, tip.y + half),
+			Vector2(tail, tip.y + half),
 			Vector2(tip.x - CHEVRON_SIZE * 0.55, tip.y),
 		]
 	)
@@ -219,7 +227,13 @@ func _build() -> void:
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_label)
 	_user_label = _header_label("", token(&"ui_cyan"))
+	_user_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_user_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_user_label)
+	# Long names (real peer ids before M7 names) end in "…" inside the frame.
+	for label: Label in [_title_label, _user_label]:
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	var rule := ColorRect.new()
 	rule.color = token(&"ui_cyan")
