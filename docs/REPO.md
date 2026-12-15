@@ -8,7 +8,7 @@ The repo has **one owner (Michael) and many agent contributors**. Agents work
 through Michael's GitHub account, so GitHub sees every agent as Michael, with
 admin rights. That shapes everything below: rules can stop *anyone* from
 pushing to `main` or merging red, but they cannot tell an agent from Michael.
-"Only Michael merges" stays a process rule (`docs/WORKFLOW.md`), backed by
+Who merges (Michael, or the merger under his standing approval, `docs/PROCESS.md` §5) stays a process rule, backed by
 these rules wherever GitHub can enforce it.
 
 ## 1. Repository settings
@@ -22,7 +22,7 @@ Applied by `tools/github/apply_repo_settings.sh` (owner runs it, see §2).
 | Squash commit message | the PR's commit messages | Keeps the small commits' detail in one place |
 | Delete branch on merge | on | No stale `claude/*` branches |
 | "Update branch" button | on | Bring a PR up to date with `main` in one click |
-| Auto-merge | off | Michael merges by hand |
+| Auto-merge | off | PRs are merged by hand: by the merger under Michael's standing approval, or by Michael (`docs/PROCESS.md` §5) |
 | Wiki | off | Docs live in `docs/` |
 | Default `GITHUB_TOKEN` | read-only; workflows can't approve PRs | Least privilege; each workflow asks for what it needs |
 | Secret scanning + push protection | on (already on) | Blocks known token formats at push time |

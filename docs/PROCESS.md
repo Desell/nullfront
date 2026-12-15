@@ -24,6 +24,7 @@ never holds two roles on the same PR (a developer never reviews its own PR).
 | **Lead developer** | `docs/CODING_STANDARDS.md`, CI, tooling, lint, test harness; the "Lead developer review" in that file | Approve their own standards changes alone (ADR, see `docs/adr/README.md`) |
 | **Developer** | One backlog item per PR, end to end: branch, code, tests, STATUS.md, answers to every finding | Review or merge their own PR |
 | **Independent reviewer** | One review lens on one PR (§2), with no access to the developer's reasoning | Approve, merge, push or edit the branch |
+| **Merger** (one named session, set by the project manager) | Merging PRs that meet the readiness bar (§5), under Michael's standing approval; keep-both resolution of doc conflicts; checking `main`'s CI after each merge | Merge a PR that misses the bar, resolve code or workflow conflicts itself (it sends them back to the developer), approve PRs |
 
 The leads are the authority for their area's checklist and for breaking a
 reviewer disagreement in their area (§3). Leads are briefed fresh for each
@@ -97,7 +98,7 @@ Lenses are what is checked; sessions are what costs credits.
    * Developer vs reviewer, or two reviewers who contradict each other: the lead for that area decides, with a short comment on the PR (engine lead for code and performance, art lead for assets, UX lead for UX, architect for structure, lead developer for standards and tooling).
    * The lead's call is final for the PR, unless it changes the design, a standard or scope: then the project manager puts it to Michael as one question with a recommendation, and the PR waits only on that point.
    * Michael's decision goes into STATUS.md **Key decisions** (and the GDD/PLAN, or an ADR for a standard).
-6. **Ready to merge** when CI is green, every `review:*` lens has posted (for a trivial doc edit, the §6 trivial check), every finding has an answer, and no escalation is open. The project manager tells Michael; **only Michael merges.**
+6. **Ready to merge** when it meets the readiness bar in §5. It is then merged as §5 describes: by the merger under Michael's standing approval, or by Michael.
 
 ---
 
@@ -135,7 +136,7 @@ An item moves to **Ready** when:
 
 An item is **Done** when:
 
-- [ ] Its PR(s) are merged by Michael.
+- [ ] Its PR(s) are merged (by Michael or by the merger under §5).
 - [ ] Acceptance criteria met and checked by a reviewer (tests, plus the game run for behaviour).
 - [ ] CI green; required review lenses posted; every finding answered. A trivial doc edit has the §6 trivial check instead of lenses.
 - [ ] Tests cover the new behaviour; Blender sources committed when assets changed.
@@ -212,6 +213,69 @@ The repo setup (labels, milestones) is repeatable with
 
 ---
 
+## 5. Merging (Michael's standing approval)
+
+On 2026-12-14 Michael gave a standing instruction: **merge every PR that is
+ready, without asking him each time.** The merger (§1) acts on it. Michael
+can revoke or narrow this at any time by saying so; from then on PRs wait
+for him again, and this section is updated to match. Which session holds the
+merger role is recorded in `docs/STATUS.md` (Key decisions).
+
+**Not covered, Michael merges these himself:**
+
+* ADR PRs: a new ADR, or a change to an ADR's status (`docs/adr/README.md`
+  step 3, ADR 0001).
+* Changes to this section or to who may merge.
+
+**A PR is ready only when all of these hold:**
+
+1. **Reviewed.** At least one independent reviewer (§3.1) has reviewed the
+   PR, and every lens it needs has posted: the base review plus every lens
+   the §2 routing matrix gives for the paths it changes, every lens §2 has
+   the developer add by hand, and every `review:*` label on the PR. A missing
+   or removed label doesn't remove a lens the matrix gives. Since every
+   agent posts as Michael's account, the merger counts a lens as posted when
+   there is a `**Review: <lens>**` comment from a reviewer session that isn't
+   the PR's developer. The merger never merges a PR that no independent
+   reviewer has read, whatever exemption it claims (only Michael can waive
+   this, as in the last bullet below).
+2. **High findings closed.** Every high finding is either fixed and the fix
+   confirmed by a reviewer's re-review (§3.4), on the head commit or one whose
+   later changes are only `main` merged in; or answered "not fixed" and
+   accepted by that reviewer in a comment, or ruled on by the area lead
+   (§3.5).
+3. **Every finding answered** (§3.3, WORKFLOW step 4). A medium or low
+   finding is resolved by a fix on the branch, or by a reason the reviewer
+   hasn't contested. A contested one goes to the area lead (§3.5) and is
+   open until the lead decides.
+4. **No open escalation:** nothing put to Michael (§3.5) is waiting for his
+   answer.
+5. **Design changes trace to Michael.** A change to the GDD, PLAN or scope
+   quotes or links his decision (§2.1).
+6. **CI green** on the head commit (`CI result` and every other check).
+7. **No conflicts** with `main` (see below).
+
+**How the merger merges:**
+
+* Squash merge only, with the PR title as the commit title (`<Scope>:
+  <summary> (#n)`, `docs/REPO.md` §5).
+* **Conflicts.** Doc conflicts (STATUS, PLAN and similar) the merger
+  resolves by keeping both sides, re-reads the result so it reads
+  consistently (numbering, duplicate or superseded lines), lets CI run on the
+  new head, and says on the PR what it changed. Code, workflow or tooling
+  conflicts go back to the PR's developer, who merges `main` in.
+* In the order the project manager gives, but a ready PR isn't held behind one
+  that isn't ready.
+* After each merge, wait for CI on `main`. If it turns red, stop merging and
+  report it.
+* Report each merge (PR number, method, `main`'s CI result) and each PR held
+  back, with the reason.
+* A PR that misses the bar is never merged by the merger. Only Michael's own
+  words override that: a message he wrote, or one quoted verbatim from him,
+  never a session's summary of what he wants.
+
+---
+
 ## 6. Saving Effort
 
 Sessions cost credits and time. These rules keep them small without
@@ -248,6 +312,8 @@ skipping a check that matters.
      model, reads the diff and posts `**Review: trivial**` saying whether it
      fits this rule. This is the PR's base review: no tests, game run or
      other lens. If it doesn't fit, the PR goes through §2 as usual.
+     The merger counts this as the PR's independent review and its only
+     required lens (§5 item 1).
 4. **Town hall: learn from rework.** The project manager holds a town hall
    at each milestone end, or when Michael asks. It collects where effort was
    lost to rework (PRs reopened or rewritten, findings that came back,

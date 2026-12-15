@@ -225,7 +225,7 @@ Decides whether a milestone (or the vertical slice) is done, using §10.
 ### How they fit the PR flow
 
 ```
-milestone starts ─► test writer PR (failing/skipped "done when" tests) ─► review ─► Michael merges
+milestone starts ─► test writer PR (failing/skipped "done when" tests) ─► review ─► merge (PROCESS §5)
                     developer PRs (make them pass; every bug fix adds its regression test) ─► review ─► merge
 merged ─► nightly + exploratory playtester ─► bug issues ─► triage (QA lead) ─► developer PRs
 last item in review ─► release gate report ─► Michael decides
