@@ -1,3 +1,4 @@
+class_name PipelineTestBay
 extends Node3D
 ## M0 pipeline test bay (dev scene, no longer the boot scene).
 ##
@@ -8,6 +9,8 @@ const SWATCH_SIZE := 0.5
 const SWATCH_GAP := 0.25
 const SWATCH_Z := -2.0
 const SWATCH_HEIGHT := 1.4  # floats above the test cube so nothing hides it
+## Yaw of every swatch, in degrees, so two faces catch the light.
+const SWATCH_TURN_DEGREES := 20.0
 
 @onready var _swatches: Node3D = $Swatches
 @onready var _status: Label = %Status
@@ -17,8 +20,8 @@ func _ready() -> void:
 	_build_swatches()
 	var info := Engine.get_version_info()
 	_status.text = (
-		"NULLFRONT // M0 PIPELINE TEST BAY\nGodot %s  |  %d palette entries  |  F10 to quit"
-		% [info["string"], Palette.names().size()]
+		"NULLFRONT // M0 PIPELINE TEST BAY\nGodot %s  |  %d palette entries  |  %s to quit"
+		% [info["string"], Palette.names().size(), Hud.key_name(&"debug_quit")]
 	)
 
 
@@ -32,7 +35,7 @@ func _build_swatches() -> void:
 	var entry_names := Palette.names()
 	var step := SWATCH_SIZE + SWATCH_GAP
 	var start_x := -step * (entry_names.size() - 1) / 2.0
-	for i in entry_names.size():
+	for i: int in entry_names.size():
 		var swatch := MeshInstance3D.new()
 		swatch.name = "swatch_%s" % entry_names[i]
 		var box := BoxMesh.new()
@@ -40,5 +43,5 @@ func _build_swatches() -> void:
 		box.material = Palette.material(entry_names[i])
 		swatch.mesh = box
 		swatch.position = Vector3(start_x + step * i, SWATCH_HEIGHT, SWATCH_Z)
-		swatch.rotation.y = deg_to_rad(20.0)
+		swatch.rotation.y = deg_to_rad(SWATCH_TURN_DEGREES)
 		_swatches.add_child(swatch)
