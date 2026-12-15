@@ -32,7 +32,8 @@ const CONSOLE_NAVIGATION := {
 ## The UI action Interact becomes in console focus (UX.md §1.4).
 const CONSOLE_CONFIRM := &"ui_accept"
 ## Actions that keep working in console focus (pause, debug keys): they are
-## passed on, not sent to the screen.
+## passed on, not sent to the screen. Must match the "global" list in
+## tools/godot/qa/input_contexts.json (test_console.gd checks it).
 const CONSOLE_PASS_THROUGH: Array[StringName] = [
 	&"pause", &"debug_overlay", &"debug_reset_ship", &"debug_quit"
 ]

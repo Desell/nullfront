@@ -1,13 +1,15 @@
 class_name ConsoleScreen
 extends Node3D
 ## A diegetic screen in the world: a CrtScreen drawn into its own
-## SubViewport and shown on a flat quad, so crewmates see what the user sees
-## (docs/UX.md §1.4). The screen faces this node's +Z.
+## SubViewport and shown on a flat quad. Every peer draws its own copy, so
+## crewmates see the screen's shared state and who uses it, not the user's
+## focus or cursor (docs/UX.md §1.4). The screen faces this node's +Z.
 ##
 ## The user's input reaches it through push_input() and push_pointer(); it
 ## never reads input itself, so only the user drives it.
 ##
 ## Owner: nobody; it shows what its Console's state says and owns none.
+## Contract for screens built on it (ARCHITECTURE §7): see CrtScreen.
 ## GDD Appendix A (diegetic CRT screens), docs/BRANDING.md.
 
 ## Emitted when the screen's Leave button is used.

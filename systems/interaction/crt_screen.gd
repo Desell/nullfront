@@ -12,6 +12,19 @@ extends Control
 ## button is the visible way back.
 ##
 ## Owner: nobody; it shows what it is given and emits leave_requested.
+## Contract for every screen built on it (ARCHITECTURE §7, "Console screen
+## content"):
+## * Content is a view of server-owned domain state (a picked destination,
+##   a plan): it draws from that state on every peer, so the whole crew sees
+##   the same ship state.
+## * An action that changes shared state is a request to the server, sent
+##   from the content to the domain node that owns the state (signal up to
+##   the owning scene or boot, which calls the domain node's request API);
+##   the screen never changes shared state itself.
+## * Focus, cursor and scroll position are local UI on the user's peer and
+##   are not replicated.
+## * Domain data reaches content through a `bind()` that boot or the owning
+##   scene calls (ARCHITECTURE §5), not by searching the tree.
 ## GDD Appendix A (UI: diegetic CRT screens), docs/BRANDING.md, docs/UX.md.
 
 ## Emitted when the user picks the Leave button.

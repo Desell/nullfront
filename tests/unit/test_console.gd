@@ -234,3 +234,18 @@ func test_a_screen_without_a_crt_root_is_an_error() -> void:
 	add_child_autofree(screen)
 	assert_push_error("is not a CrtScreen")
 	assert_not_null(screen.content, "it falls back to a plain screen")
+
+
+func test_console_pass_through_matches_the_global_actions() -> void:
+	# A new global action (say a controls overlay) must keep working in
+	# console focus, not be swallowed by the screen.
+	var globals: Array = QaInputConflicts.load_contexts().get("global", [])
+	var listed: Array[String] = []
+	for action: StringName in PlayerController.CONSOLE_PASS_THROUGH:
+		listed.append(String(action))
+	listed.sort()
+	var expected: Array[String] = []
+	for action: Variant in globals:
+		expected.append(String(action))
+	expected.sort()
+	assert_eq(listed, expected, "CONSOLE_PASS_THROUGH is input_contexts.json's global list")

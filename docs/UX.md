@@ -117,8 +117,10 @@ in the world, but they hold more than one button. Built in M2 (#71;
 1. Look at the screen: prompt `[E] Use  Time & Fuel Planner`.
 2. Use it: the camera eases to face the screen (≤ 0.3 s, instant with
    reduced motion), movement stops, and a cursor or gamepad focus appears
-   **on the screen itself**. The screen stays in the world, so crewmates see
-   what you see.
+   **on the screen itself**. The screen stays in the world: crewmates see
+   who is using it and the shared state it shows (a picked destination, a
+   plan), which is ship state owned by the server. The user's focus and
+   cursor are their own and are not shown to others.
 3. Leave with **Leave** (F / B, the same keys as leaving the helm) or the
    screen's Leave button, at any time; Esc stays pause, as at the helm.
    Movement input (W A S D, left stick, arrow keys, D-pad) navigates the
