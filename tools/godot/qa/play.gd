@@ -39,15 +39,25 @@ var _args := {
 	"watchdog": 1800.0,
 }
 var _setup_errors: Array[String] = []
+var _watchdog_deadline_msec := -1
 
 
 func _initialize() -> void:
 	_parse(OS.get_cmdline_user_args())
 	if _args["record"] == "":
 		# A runner bug or a hung game must end the process, not hold CI until
-		# the job times out: exit 3 after this many real seconds.
-		create_timer(_args["watchdog"], true, false, true).timeout.connect(_on_watchdog)
+		# the job times out: exit 3 after this many real seconds. Wall clock,
+		# not a SceneTree timer: with --fixed-fps a timer counts game time,
+		# which runs many times faster than real time headless.
+		_watchdog_deadline_msec = Time.get_ticks_msec() + int(_args["watchdog"] * 1000.0)
+		process_frame.connect(_check_watchdog)
 	_main.call_deferred()
+
+
+func _check_watchdog() -> void:
+	if _watchdog_deadline_msec >= 0 and Time.get_ticks_msec() > _watchdog_deadline_msec:
+		_watchdog_deadline_msec = -1
+		_on_watchdog()
 
 
 func _on_watchdog() -> void:
