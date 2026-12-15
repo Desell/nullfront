@@ -1,0 +1,1 @@
+Exterior, boot and dev modules brought up to the coding standards with no behaviour change (audit #85): the flight-range autopilot takes its helm as an export instead of reaching up the tree, class_name on scene roots, typed Universe, quit key from the input map, named constants, owner/GDD docs, units and ranges (PR #97).
