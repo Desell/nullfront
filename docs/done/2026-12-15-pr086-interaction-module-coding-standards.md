@@ -1,0 +1,1 @@
+Interaction module brought up to the coding standards with no behaviour change (audit #85): function order, owner and GDD section in class docs, units and `@export_range` limits on exports, export groups on `ToggleInteractable`, named constants for the interact ray and button tween, typed loop variable, duck-typing exception documented (PR #86).

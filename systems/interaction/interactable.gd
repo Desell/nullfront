@@ -25,7 +25,8 @@ enum Action { PRIMARY_START, PRIMARY_END, ALT_START, ALT_END }
 const INTERACT_LAYER_BIT := 1 << 2
 ## Extra metres the server allows beyond interact_range, to absorb lag.
 const RANGE_TOLERANCE := 1.0
-## Group every player node joins; PlayerController uses this one.
+## Group every player node joins. The one source of truth for the group
+## name; PlayerController still has its own copy until the player PR of #85.
 const PLAYERS_GROUP := &"players"
 
 ## Verb shown in the HUD prompt, e.g. "Flip".
@@ -34,8 +35,9 @@ const PLAYERS_GROUP := &"players"
 @export var label := ""
 ## Verb for the alt-use key, shown in the HUD when not empty (e.g. "Close").
 @export var alt_verb := ""
-## How far from the player's eyes it can be used, in metres.
-@export var interact_range := 2.5
+## How far from the player's eyes it can be used, in metres. At most
+## Interactor.RAY_LENGTH (3 m): the ray doesn't reach further.
+@export_range(0.0, 3.0, 0.05, "suffix:m") var interact_range := 2.5
 @export var enabled := true
 
 var state: Dictionary = {}
@@ -73,8 +75,8 @@ func request(action: Action) -> void:
 
 
 ## Server: is that peer's player close enough to use this?
-## Duck-types the player (CODING_STANDARDS §1 exception): `interaction` may
-## not use `player` (ARCHITECTURE §4), so it asks for `get_eye_position()`.
+## Duck-types the player (CODING_STANDARDS §3 exception, per §1): `interaction`
+## may not use `player` (ARCHITECTURE §4), so it asks for `get_eye_position()`.
 func peer_in_range(peer_id: int) -> bool:
 	var player := find_player(peer_id)
 	if player == null:
@@ -94,7 +96,7 @@ func find_player(peer_id: int) -> Node3D:
 		return null
 	for node: Node in get_tree().get_nodes_in_group(PLAYERS_GROUP):
 		if node is Node3D and node.get("peer_id") == peer_id:
-			return node
+			return node as Node3D
 	return null
 
 

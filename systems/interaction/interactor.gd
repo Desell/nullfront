@@ -8,11 +8,13 @@ extends RayCast3D
 ##
 ## Owner: the local peer (its multiplayer authority); it holds no shared
 ## state and only sends requests to the server (ARCHITECTURE §7).
+## GDD §4 Ship Mastery (see Interactable).
 
 signal target_changed(target: Interactable)
 
 ## Length of the ray from the camera, in metres. Each Interactable's own
-## interact_range (shorter) decides whether it can be used.
+## interact_range (capped at this length in its export range) decides
+## whether it can be used.
 const RAY_LENGTH := 3.0
 
 var target: Interactable = null

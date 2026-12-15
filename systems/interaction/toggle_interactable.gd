@@ -6,22 +6,27 @@ extends Interactable
 ## and the "on" pose (on_rotation_degrees / on_offset relative to rest).
 ##
 ## Owner: the server (state `on`); subclasses may refuse a switch.
+## GDD §4 Ship Mastery (see Interactable).
 
 signal toggled(on: bool)
 
+@export_group("State")
 @export var start_on := false
+## Status words shown in the prompt for on and off.
 @export var on_word := "on"
 @export var off_word := "off"
+@export_group("Moving part")
 ## Optional part that moves between the two positions.
 @export var moving_node: Node3D
 ## True when the part is modelled in its "on" pose (e.g. a breaker handle
 ## modelled up); the rotation/offset below then give the "off" pose.
 @export var rest_is_on := false
-## Rotation (degrees) and offset (metres) of the "on" pose from rest.
+## Rotation of the "on" pose from rest, in degrees.
 @export var on_rotation_degrees := Vector3.ZERO
+## Offset of the "on" pose from rest, in metres.
 @export var on_offset := Vector3.ZERO
-## Seconds the part takes to move between the poses.
-@export var move_time := 0.18
+## Seconds the part takes to move between the poses (0 = snap).
+@export_range(0.0, 5.0, 0.01, "or_greater", "suffix:s") var move_time := 0.18
 
 var _rest_transform := Transform3D.IDENTITY
 var _tween: Tween

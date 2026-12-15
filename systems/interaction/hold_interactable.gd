@@ -5,11 +5,12 @@ extends Interactable
 ## start/stop/complete messages and estimate the bar in between.
 ##
 ## Owner: the server (state `on`, `holding`; the hold timer is server-only).
+## GDD §4 Ship Mastery (see Interactable).
 
 signal toggled(on: bool)
 
 ## How long the use key must be held, in seconds.
-@export var hold_time := 1.5
+@export_range(0.05, 10.0, 0.05, "or_greater", "suffix:s") var hold_time := 1.5
 @export var start_on := false
 @export var on_word := "on"
 @export var off_word := "off"
