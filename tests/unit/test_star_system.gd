@@ -6,6 +6,7 @@ extends GutTest
 const RULES_PATH := "res://data/star_systems/generation_rules.tres"
 const FLIGHT_MODEL_PATH := "res://data/ship/flight_model.tres"
 const UNIVERSE_SCENE := preload("res://scenes/exterior/universe.tscn")
+const MAIN_SCENE := "res://scenes/main.tscn"
 ## Seeds checked in the range and reachability tests.
 const SEED_COUNT := 300
 const SEED := 4711
@@ -203,7 +204,9 @@ func test_the_camera_and_backdrop_reach_past_every_planet() -> void:
 	assert_lt(universe.far_radius, ExteriorView.CAMERA_FAR, "backdrop inside the camera's reach")
 
 
-func test_the_star_lights_the_universe_from_its_direction() -> void:
+func test_the_sun_lights_the_near_universe_from_the_star_direction() -> void:
+	# The directional Sun lights only what is near the ship (dust,
+	# asteroids); planets have the star's own light (test below).
 	var universe: Universe = add_child_autofree(UNIVERSE_SCENE.instantiate())
 	var system := StarSystemGenerator.generate(_rules(), SEED)
 	universe.show_system(system)
@@ -240,3 +243,24 @@ func test_planets_are_lit_from_the_star_not_from_one_direction() -> void:
 	assert_eq(sun.light_cull_mask & SystemBodies.BODY_LAYER, 0, "the Sun leaves the bodies out")
 	universe.show_system(null)
 	assert_null(bodies.get_star_light(), "no system, no star light")
+
+
+func test_showing_a_system_twice_in_one_frame_keeps_the_body_names() -> void:
+	var universe: Universe = add_child_autofree(UNIVERSE_SCENE.instantiate())
+	var system := StarSystemGenerator.generate(_rules(), SEED)
+	universe.show_system(StarSystemGenerator.generate(_rules(), SEED + 1))
+	universe.show_system(system)
+	var bodies: SystemBodies = universe.get_node("SystemBodies")
+	var star: MeshInstance3D = bodies.get_node("Star")
+	assert_almost_eq(star.global_position, system.star_position, Vector3.ONE * EPSILON_M)
+	for planet: PlanetData in system.planets:
+		assert_not_null(bodies.get_node_or_null("Planet_%s" % planet.id), "%s" % planet.id)
+
+
+func test_the_game_starts_in_the_system_of_its_seed() -> void:
+	var main: Main = add_child_autofree(load(MAIN_SCENE).instantiate())
+	await wait_process_frames(2)
+	assert_not_null(main.current_system, "Main generated the current system")
+	var expected := StarSystemGenerator.generate(main.system_rules, main.system_seed)
+	assert_eq(_snapshot(main.current_system), _snapshot(expected), "from system_seed")
+	assert_eq(main.exterior.universe.get_system(), main.current_system, "and shows it outside")

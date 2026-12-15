@@ -49,10 +49,14 @@ var _star_light: OmniLight3D
 ## Replaces whatever was shown with `new_system`'s star and planets (null
 ## shows nothing).
 func show_system(new_system: StarSystem) -> void:
+	# Removed now, not only queued, so the new bodies get their names even
+	# when two systems are shown in one frame.
 	for body: MeshInstance3D in _bodies:
+		remove_child(body)
 		body.queue_free()
 	_bodies.clear()
 	if _star_light:
+		remove_child(_star_light)
 		_star_light.queue_free()
 		_star_light = null
 	system = new_system
