@@ -200,3 +200,20 @@ func test_circuit_lights_follow_their_breaker() -> void:
 func test_state_changes_are_server_only() -> void:
 	var toggle := _make("res://systems/interaction/toggle_interactable.gd") as ToggleInteractable
 	assert_eq(toggle.get_multiplayer_authority(), 1, "the server owns every interactable")
+
+
+func test_power_grid_skips_what_it_cannot_use() -> void:
+	# A breaker with no circuit and a non-lamp in the consumers group are
+	# skipped (each with a push_warning), never counted or crashed on.
+	var grid := PowerGrid.new()
+	add_child_autofree(grid)
+	var loose: Breaker = BREAKER_SCENE.instantiate()
+	loose.position = Vector3(0, 1.0, -1)
+	add_child_autofree(loose)
+	var stranger := Node3D.new()
+	stranger.add_to_group(PowerGrid.CONSUMERS_GROUP)
+	add_child_autofree(stranger)
+	await wait_process_frames(2)
+	assert_false(grid.get_breakers().has(loose), "a breaker without a circuit is ignored")
+	grid.refresh()
+	assert_false(grid.is_powered(&""), "and powers nothing")
