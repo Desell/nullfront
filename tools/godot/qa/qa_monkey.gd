@@ -9,6 +9,9 @@ extends RefCounted
 ##
 ## From M2, when the build has a helm, some rounds take the helm and fly with
 ## random stick input, then leave it.
+##
+## Some rounds press pause and keep mashing (on foot and at the helm), then
+## resume: QaWatch fails the run if any of that input gets through (#61).
 
 var bot: QaBot
 var rng := RandomNumberGenerator.new()
@@ -32,6 +35,8 @@ func run(duration: float) -> void:
 			await _visit(targets[rng.randi() % targets.size()])
 		elif roll < 0.3 and bot.has_flight():
 			await _fly_round()
+		elif roll < 0.35:
+			await _pause_round(span)
 		else:
 			_count("mash")
 			_random_input()
@@ -89,8 +94,30 @@ func _fly_round() -> void:
 		var rotate := Vector3(
 			rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)
 		)
+		var pause_now := rng.randf() < 0.3
+		if pause_now:
+			_count("pause")
+			await bot.pause()
 		await bot.fly(thrust, rotate, rng.randf_range(0.5, 3.0))
+		if pause_now:
+			await bot.resume()
 	await bot.leave_helm()
+
+
+## Pauses, mashes the on-foot controls for a while, resumes.
+func _pause_round(span: float) -> void:
+	_count("pause")
+	await bot.pause()
+	for i in rng.randi_range(1, 3):
+		var angle := rng.randf() * TAU
+		await bot.hold_input(
+			Vector2(cos(angle), sin(angle)),
+			span / 2.0,
+			rng.randf() < 0.5,
+			rng.randf() < 0.3,
+			rng.randf() < 0.5
+		)
+	await bot.resume()
 
 
 func _count(action: String) -> void:

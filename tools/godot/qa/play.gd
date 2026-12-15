@@ -182,6 +182,7 @@ func _session_start() -> QaBot:
 	var bot := QaBot.new(main)
 	main.add_child(watch)
 	main.add_child(bot)
+	bot.pause_changed.connect(watch.set_paused)
 	bot.set_meta(&"qa_errors", errors)
 	bot.set_meta(&"qa_watch", watch)
 	bot.set_meta(&"qa_started_msec", Time.get_ticks_msec())

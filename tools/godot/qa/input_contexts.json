@@ -1,0 +1,40 @@
+{
+  "_doc": "Which input actions the game reads in each input context (docs/QA.md §4, docs/UX.md §2.2). Two actions read in the same context must not share a key, mouse button, pad button or stick direction; QaInputConflicts and tests/unit/test_input_conflicts.gd check it. 'global' actions are read in every context. Every action in project.godot (except Godot's own ui_* actions) must be listed exactly once, so a new action has to be placed in a context. When a new context lands (menus, consoles, star map), add it here.",
+  "ignored_prefixes": ["ui_"],
+  "global": ["pause", "debug_overlay", "debug_reset_ship", "debug_quit"],
+  "contexts": {
+    "on_foot": [
+      "move_forward",
+      "move_back",
+      "move_left",
+      "move_right",
+      "look_up",
+      "look_down",
+      "look_left",
+      "look_right",
+      "jump",
+      "crouch",
+      "sprint",
+      "interact",
+      "interact_alt",
+      "flashlight"
+    ],
+    "helm": [
+      "flight_forward",
+      "flight_back",
+      "flight_strafe_left",
+      "flight_strafe_right",
+      "flight_up",
+      "flight_down",
+      "flight_pitch_up",
+      "flight_pitch_down",
+      "flight_yaw_left",
+      "flight_yaw_right",
+      "flight_roll_left",
+      "flight_roll_right",
+      "flight_assist_toggle",
+      "flight_full_stop",
+      "flight_leave_helm"
+    ]
+  }
+}

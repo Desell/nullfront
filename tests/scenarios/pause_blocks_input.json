@@ -1,0 +1,89 @@
+{
+  "name": "pause_blocks_input",
+  "milestone": "M2",
+  "tags": [
+    "ci"
+  ],
+  "why": "Pause stops all player and pilot input (#61, town hall A10; found by hand in #6 finding 1 and #11 finding 1). QaWatch fails the run if any input gets through while paused.",
+  "requires": [
+    "helm"
+  ],
+  "steps": [
+    {
+      "do": "hold_input",
+      "move": [0, 1],
+      "seconds": 0.5,
+      "why": "start walking"
+    },
+    {
+      "do": "pause"
+    },
+    {
+      "do": "hold_input",
+      "move": [0.5, 1],
+      "sprint": true,
+      "crouch": true,
+      "jump": true,
+      "seconds": 1.5,
+      "why": "mash every on-foot control while paused"
+    },
+    {
+      "do": "resume"
+    },
+    {
+      "do": "walk_to",
+      "x": 0,
+      "z": -8,
+      "why": "walking works again"
+    },
+    {
+      "do": "walk_to",
+      "x": 0,
+      "z": -16
+    },
+    {
+      "do": "walk_to",
+      "x": 0,
+      "z": -18.6
+    },
+    {
+      "do": "take_helm"
+    },
+    {
+      "do": "pause"
+    },
+    {
+      "do": "fly",
+      "thrust": [1, 1, 1],
+      "rotate": [1, 1, 1],
+      "seconds": 1.5,
+      "why": "full stick while paused"
+    },
+    {
+      "do": "expect",
+      "node": "Exterior",
+      "prop": "speed",
+      "lt": 1,
+      "why": "the ship didn't pick up speed"
+    },
+    {
+      "do": "resume"
+    },
+    {
+      "do": "fly",
+      "thrust": [0, 0, 1],
+      "rotate": [0, 0, 0],
+      "seconds": 1.0,
+      "why": "flying works again"
+    },
+    {
+      "do": "expect",
+      "node": "Exterior",
+      "prop": "speed",
+      "gt": 5
+    },
+    {
+      "do": "leave_helm"
+    }
+  ]
+}

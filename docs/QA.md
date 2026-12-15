@@ -82,9 +82,10 @@ It never sets game state directly unless a step says so.
 | Part | Does |
 |---|---|
 | `QaBot` (`qa_bot.gd`) | Walks to a point (`walk_to`), routes through the ship's doorways using the layout as a map (`route_to`), looks at a control and presses use (`use`, with hold and alt), and from M2 takes the helm, flies with stick input and leaves (`take_helm`, `fly`, `leave_helm`). Hooks from later milestones are looked up by name, so it runs on any build. |
-| `QaScenario` (`qa_scenario.gd`) | Plays a scenario file step by step (format in the file header): `walk_to`, `use`, `look`, `wait`, `expect` (call a method or read a property, compare with `eq`/`ne`/`gt`/`lt`/`approx`), `expect_all_rooms_visited`, the helm steps, `replay`, `teleport` (setup only). A scenario whose `requires` names a hook the build lacks is **skipped**, so tests for a milestone can be written before it lands. |
-| `QaMonkey` (`qa_monkey.gd`) | Seeded random play: mashes movement, sprint, crouch, jump and look, taps and holds use/alt, walks to random controls and uses them, flies random rounds at the helm. Same seed, same run on the same build, so the seed is the repro. |
-| `QaWatch` (`qa_watch.gd`) | Invariants every physics tick: the interior never moves (GDD §3), positions stay finite, the player stays inside the ship's spaces and above the deck. |
+| `QaScenario` (`qa_scenario.gd`) | Plays a scenario file step by step (format in the file header): `walk_to`, `use`, `look`, `wait`, `expect` (call a method or read a property, compare with `eq`/`ne`/`gt`/`lt`/`approx`), `expect_all_rooms_visited`, the helm steps, `replay`, `teleport` (setup only), `pause` / `resume` (press the pause key) and `hold_input` (raw on-foot input, no destination). A scenario whose `requires` names a hook the build lacks is **skipped**, so tests for a milestone can be written before it lands. |
+| `QaMonkey` (`qa_monkey.gd`) | Seeded random play: mashes movement, sprint, crouch, jump and look, taps and holds use/alt, walks to random controls and uses them, flies random rounds at the helm, and pauses now and then (on foot and mid-flight) while it keeps mashing. Same seed, same run on the same build, so the seed is the repro. |
+| `QaWatch` (`qa_watch.gd`) | Invariants every physics tick: the interior never moves (GDD §3), positions stay finite, the player stays inside the ship's spaces and above the deck, and **pause stops all input**: while the bot has paused with the pause key, the player doesn't speed up, jump or start crouching, and the helm passes no thrust, rotation or full stop to the ship (#61). |
+| `QaInputConflicts` (`qa_input_conflicts.gd`) | No two actions read in the same input context share a key, mouse button, pad button or stick direction. Contexts (on foot, helm, plus global actions) are data in `input_contexts.json`; every action must be in one, so a new action can't skip the check. Run by `tests/unit/test_input_conflicts.gd` (#61). |
 | `QaErrorLog` (`qa_error_log.gd`) | Catches every engine and script error from before the main scene loads until after it is freed, so errors in any `_ready()` and on teardown count; any error fails the run. |
 | `QaReplay` (`qa_replay.gd`) | Records a person's (or a bot's) input tick by tick and plays it back through the same controller. Replays are tick-exact from spawn on the same build. |
 | `play.gd` | The command-line runner: fresh main scene per run, JSON report, exit 1 on any failure. **Nothing selected is a failure**: a `--scenarios` path with no scenario files, a `--tag` that matches none, or no runs at all. Invalid scenarios (unknown step or hook, no steps) fail instead of skipping. A watchdog ends a hung run with exit 3. Its own exit codes are tested in `test_qa_play_cli.gd`. |
@@ -117,6 +118,9 @@ can block it (scenarios fail on that on purpose, the monkey sidesteps).
 Replays capture on-foot input; flight input is added to the format when the
 M2 helm merges. Real gamepad paths are tested with input events (layer 7),
 not through the bot, which feeds `PlayerInput` directly.
+The pause invariant checks movement, jump, crouch and flight input, not
+look: the bot turns by setting the view directly, so it can't show mouse or
+stick look leaking through a pause; replays don't record the pause key.
 
 ---
 
