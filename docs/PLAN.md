@@ -59,7 +59,7 @@ Three throwaway test scenes that prove the riskiest scale early, before content 
 * **Scope:** Orbital phase (GDD Phase 1 & 3): real-time flight in the system, with chunked time costs for fast travel.
 * **Deliverables:** Helm controls (physical levers/switch banks) for real-time flight within the system, plus fast travel between planets that costs fixed time chunks (GDD §2, Real Time by Default); holo star map; **system countdown** to The Nothing; Time & Fuel Planner screen (diegetic, green/teal CRT) showing chunk costs for travel, scan, repair; long-range scan of planets/anomalies; emergency jump lever; jump to next system (one-directional, prior system removed from map).
 * **Depends on:** M1
-* **Done when:** Solo player arrives in a generated system, scans 2+ planets, travels between them, watches time and fuel drop by fixed chunks, and jumps out before the countdown hits zero. *(What happens if The Nothing catches the ship is undecided; see Open Question 12.)*
+* **Done when:** Solo player arrives in a generated system, scans 2+ planets, travels between them, watches time and fuel drop by fixed chunks, and jumps out before the countdown hits zero. *(Decided Dec 15, 2026: in M2 the countdown reaching zero ends the run with a placeholder "ship lost" screen; the real rules for being caught by The Nothing come in M9, Open Question 12.)*
 
 ### M3 — Planetary Landing Zone Prototype
 * **Scope:** Phase 2 for **one** biome (recommend Ice or Volcanic first).
@@ -186,7 +186,7 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 
 ## 6. Open Questions
 
-1. **GDD section numbering mismatch.** `CLAUDE.md` cites "Section 5 (AI-First Production Guardrails)" and "Section 6 (Scope Guardrails)", but `GDD.md` has no AI-First Production Guardrails section, and Scope Guardrails is Section 5. Which is intended? *(Not decided in this plan.)*
+1. **GDD section numbering mismatch.** `CLAUDE.md` cites "Section 5 (AI-First Production Guardrails)" and "Section 6 (Scope Guardrails)", but `GDD.md` has no AI-First Production Guardrails section, and Scope Guardrails is Section 5. *Decided (Dec 15, 2026, Michael):* CLAUDE.md now cites GDD Section 5 (Scope Guardrails) and Appendix A (Hard-Surface Only); no new GDD section.
 2. **Appendix A status.** Art Direction is in PR #1, not yet merged. This plan assumes it lands.
 3. **Godot version and renderer.** Which 4.x release to pin, and Forward+ vs Mobile vs Compatibility renderer (affects min-spec)?
 4. **Networking backend.** Godot ENet with direct/relay connections, or Steam networking? Host migration needed?
@@ -197,6 +197,6 @@ All assets follow the guardrails: hard-surface, faceted low poly, flat-shaded, A
 9. **Star Command.** Mentioned only as an Archive Data sink. Is it a narrative layer, a quest giver, or both?
 10. **Expedition goal.** What is the "climactic narrative goal" at the end of 6–8 sectors?
 11. **Team, budget and timeline.** Needed to turn milestone order into dates.
-12. **Caught by The Nothing.** Direction set (GDD §3, Nothing Proximity Steering): near the storm the ship gets gradually harder to steer until it is torn to pieces, and a skilled pilot can escape at a cost (ship damage, lost resources). Decided (Dec 14, 2026, Michael): the escape is real-time flying, not a quick-time event; chunked time costs apply only to fast travel, and everything else, including flying within a system, can be done in real time (GDD §2). Still open: how control degrades, what "near" means, the escape costs, how this ties to the countdown, and what losing the ship means for the run ("without full resets").
+12. **Caught by The Nothing.** Direction set (GDD §3, Nothing Proximity Steering): near the storm the ship gets gradually harder to steer until it is torn to pieces, and a skilled pilot can escape at a cost (ship damage, lost resources). Decided (Dec 14, 2026, Michael): the escape is real-time flying, not a quick-time event; chunked time costs apply only to fast travel, and everything else, including flying within a system, can be done in real time (GDD §2). Still open: how control degrades, what "near" means, the escape costs, how this ties to the countdown, and what losing the ship means for the run ("without full resets"). *Decided (Dec 15, 2026, Michael): deferred to M9; until then the countdown reaching zero ends the run with a placeholder screen.*
 13. **Solo death limits.** Solo players get one Emergency Recall Drone per run. What happens on a second solo death: run over, ship-side penalty, or something else?
 14. **Main ship + drop ship landing tradeoff.** Proposed direction: main ship needs more space and flat ground but carries more; drop ship lands almost anywhere but carries less and is more weather-prone. Open: landing-site rules (max slope, footprint, how sites are shown), cargo capacity of each, how weather affects the drop ship, whether the drop ship counts against the GDD §5 cut "Multiple Ship Hull Sizes" (it's a second vehicle, not a second hull for the home ship), and whether it replaces the rover in `docs/art/05` (Question 7).
