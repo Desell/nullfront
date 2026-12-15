@@ -306,14 +306,18 @@ skipping a check that matters.
    the model, and the review format (`docs/WORKFLOW.md` step 3); never the
    developer's reasoning (§3.1).
 2. **The cheapest model that fits.** Routine work runs on a cheaper, faster
-   model: doc fixes, STATUS.md updates, board and label chores, CI chores
-   (re-runs, lint fixes), the merger's readiness checks and merges, and
-   reviews of `XS` and `S` PRs that touch no code, standards or
-   architecture. A merge that must resolve a code conflict is not routine.
+   model:
+   * doc fixes, STATUS.md updates, board and label chores;
+   * CI re-runs and formatter-only lint fixes (`tools/lint.sh --fix`);
+   * the merger's CI and label checks and clean merges;
+   * reviews of `XS` and `S` PRs that touch no code, standards or
+     architecture.
+
    Code, architecture and standards work and their reviews, any `M` or
-   larger PR, and any re-review of a high finding (§3.4) use the most
-   capable model. When both fit, the most capable model wins. The project
-   manager picks the model in the brief.
+   larger PR, any re-review of a high finding (§3.4), judging whether a
+   PR's reviews meet the readiness bar (§5) and resolving any merge
+   conflict use the most capable model. When both fit, the most capable
+   model wins. The project manager picks the model in the brief.
 3. **Light review for trivial doc edits.** A PR gets its review lenses as
    in §2 unless it is a **trivial doc edit**, which gets only the trivial
    check below. A trivial doc edit changes only these files, and no rule,
