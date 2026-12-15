@@ -16,6 +16,9 @@ const LADDER_JUMP_OFF_LIFT := 1.5
 const LADDER_DESCEND_PITCH_DEGREES := -35.0
 ## Sideways speed while on a ladder, in m/s.
 const LADDER_STRAFE_SPEED := 1.2
+## Speed (m/s) the acceleration scale never drops below, so a slow wished
+## speed still gets up to speed promptly.
+const ACCEL_MIN_SPEED := 1.0
 ## Squared length below which a wish direction counts as zero.
 const MIN_WISH_LENGTH_SQUARED := 0.0001
 
@@ -31,7 +34,8 @@ const MIN_WISH_LENGTH_SQUARED := 0.0001
 ## Upward speed of a jump, in m/s.
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var jump_velocity := 4.2
 ## How fast horizontal speed reaches the wished speed on the floor, per
-## second, scaled by that speed (so m/s² = accel × speed).
+## second, scaled by that speed but never by less than ACCEL_MIN_SPEED (so
+## m/s² = accel × max(speed, ACCEL_MIN_SPEED)).
 @export_range(0.0, 50.0, 0.5, "or_greater") var ground_accel := 14.0
 ## The same in the air (less control while falling).
 @export_range(0.0, 50.0, 0.5, "or_greater") var air_accel := 3.0
@@ -181,7 +185,7 @@ func _move_on_foot(input: PlayerInput, delta: float) -> void:
 	var wish := _wish_direction(input.move) * speed
 	var accel := ground_accel if is_on_floor() else air_accel
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(
-		wish, accel * delta * maxf(speed, 1.0)
+		wish, accel * delta * maxf(speed, ACCEL_MIN_SPEED)
 	)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
