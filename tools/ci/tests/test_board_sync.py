@@ -132,6 +132,10 @@ def run_event(number: int = 9) -> dict[str, Any]:
     return {"workflow_run": {"display_title": f"Board trigger for PR #{number}"}}
 
 
+def run_event_titled(title: str) -> dict[str, Any]:
+    return {"workflow_run": {"display_title": title}}
+
+
 class BoardSyncTest(unittest.TestCase):
     def setUp(self) -> None:
         self.gh = FakeGitHub()
@@ -179,6 +183,19 @@ class BoardSyncTest(unittest.TestCase):
         self.assertEqual(board_sync.pr_number_from_run(run_event(12)), 12)
         self.assertEqual(board_sync.pr_number_from_run({"workflow_run": {"display_title": "x"}}), 0)
         self.assertEqual(board_sync.pr_number_from_run({}), 0)
+
+    def test_trigger_workflow_run_name_keeps_the_pr_number(self) -> None:
+        # An unquoted " #" in YAML starts a comment and silently drops the
+        # number (the first live run failed that way).
+        root = pathlib.Path(__file__).resolve().parents[3]
+        text = (root / ".github/workflows/board-trigger.yml").read_text(encoding="utf-8")
+        lines = [line for line in text.splitlines() if line.startswith("run-name:")]
+        self.assertEqual(len(lines), 1)
+        value = lines[0].removeprefix("run-name:").strip()
+        self.assertTrue(value.startswith('"'), "run-name must be quoted")
+        quoted = value[1 : value.index('"', 1)]
+        name = quoted.replace("${{ github.event.pull_request.number }}", "48")
+        self.assertEqual(board_sync.pr_number_from_run(run_event_titled(name)), 48)
 
     def test_ready_pr_and_its_open_issue_go_to_in_review(self) -> None:
         self.gh.put("I1", "Ready")
