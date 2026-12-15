@@ -15,8 +15,10 @@ extends Node
 
 ## After the player has moved and turned this frame.
 const PROCESS_PRIORITY := 100
-## Exterior camera clip planes, in metres (the far backdrop sits at 15 km).
+## Exterior camera near clip plane, in metres.
 const CAMERA_NEAR := 0.5
+## Exterior camera far clip plane, in metres (the backdrop sits at
+## Universe.far_radius, 15 km).
 const CAMERA_FAR := 40000.0
 
 ## Universe scene to show outside (scenes/exterior/universe.tscn).
@@ -34,8 +36,11 @@ var ship_transform := Transform3D.IDENTITY
 ## Ship speed (m/s), for screens and the HUD.
 var speed := 0.0
 
+## The universe's own render (its own World3D), shown on the viewport glass.
 var viewport: SubViewport
+## Follows the interior camera through the universe.
 var camera: Camera3D
+## The universe scene instance (null without universe_scene).
 var universe: Universe
 
 

@@ -5,10 +5,17 @@ extends Node3D
 ## Shows the Blender test cube next to one swatch per palette entry so the
 ## flat-shaded look and palette can be checked by eye. Open it with
 ## `godot --path . res://scenes/dev/pipeline_test_bay.tscn`.
+##
+## Owner: local only (a dev scene, no shared state). GDD Appendix A (palette).
+
+## Edge of one swatch crate, in metres.
 const SWATCH_SIZE := 0.5
+## Gap between swatches, in metres.
 const SWATCH_GAP := 0.25
+## Depth of the swatch row, in metres (behind the test cube).
 const SWATCH_Z := -2.0
-const SWATCH_HEIGHT := 1.4  # floats above the test cube so nothing hides it
+## Height of the row, in metres: above the test cube so nothing hides it.
+const SWATCH_HEIGHT := 1.4
 ## Yaw of every swatch, in degrees, so two faces catch the light.
 const SWATCH_TURN_DEGREES := 20.0
 

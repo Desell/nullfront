@@ -15,23 +15,27 @@ const SIZE_BIAS := 2.5
 ## Smallest grid cell (m) for the ObstacleField.
 const MIN_CELL_SIZE := 100.0
 
+## Seed for the rock layout: same seed, same field on every peer.
 @export var random_seed := 7031
-@export var count := 260
+## Rocks to scatter (plus near_rocks).
+@export_range(0, 5000, 1, "or_greater") var count := 260
 ## Field centre, relative to the universe origin (the ship starts at 0,0,0).
 @export var field_center := Vector3(0, 0, -1600)
 ## Field radius, in metres.
-@export var field_radius := 1400.0
+@export_range(0.0, 10000.0, 10.0, "or_greater", "suffix:m") var field_radius := 1400.0
 ## Flattening of the field along Y (1 = sphere, 0.3 = a belt-like slab).
 @export_range(0.05, 1.0) var flatten := 0.35
-## Smallest and largest rock radius, in metres.
-@export var min_radius := 6.0
-@export var max_radius := 70.0
+## Smallest rock radius, in metres.
+@export_range(0.1, 500.0, 0.1, "or_greater", "suffix:m") var min_radius := 6.0
+## Largest rock radius, in metres.
+@export_range(0.1, 500.0, 0.1, "or_greater", "suffix:m") var max_radius := 70.0
 ## Nothing spawns within this distance (m) of the ship's start.
-@export var clear_radius := 260.0
+@export_range(0.0, 5000.0, 10.0, "or_greater", "suffix:m") var clear_radius := 260.0
 ## A few rocks placed close to the start so there is something to bump into.
 @export var near_rocks := PackedVector4Array(
 	[Vector4(-60, 10, -420, 30), Vector4(90, -25, -650, 45), Vector4(0, 40, -900, 60)]
 )
+## Material for every rock (flat-shaded palette material).
 @export var material: Material
 ## Collision sphere radius as a share of the drawn rock's radius. The faceted
 ## mesh sits inside its sphere (flat faces, lumpy squash), so a full-size

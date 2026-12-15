@@ -10,20 +10,26 @@ extends Node3D
 ## Owner: each peer builds it from a seed (same seed, same sky); it follows
 ## the ship pose ExteriorView gives it. GDD §3 and Appendix A (Space).
 
-## Star size ranges (metres): near dust specks and far backdrop stars.
+## Smallest near dust speck, in metres.
 const DUST_MIN_SIZE := 0.12
+## Largest near dust speck, in metres.
 const DUST_MAX_SIZE := 0.35
+## Smallest far backdrop star, in metres.
 const FAR_STAR_MIN_SIZE := 8.0
+## Largest far backdrop star, in metres.
 const FAR_STAR_MAX_SIZE := 26.0
 
-## Dust specks around the ship, in a cube of dust_box metres that wraps.
-@export var dust_count := 1800
-@export var dust_box := 600.0
-## Backdrop stars on a sphere of far_radius metres.
-@export var far_star_count := 900
-@export var far_radius := 15000.0
+## Dust specks around the ship.
+@export_range(0, 20000, 1, "or_greater") var dust_count := 1800
+## Edge of the wrapping cube the dust fills, in metres.
+@export_range(1.0, 5000.0, 1.0, "or_greater", "suffix:m") var dust_box := 600.0
+## Backdrop stars.
+@export_range(0, 20000, 1, "or_greater") var far_star_count := 900
+## Radius of the backdrop sphere, in metres.
+@export_range(1.0, 30000.0, 10.0, "or_greater", "suffix:m") var far_radius := 15000.0
 ## How much the backdrop slides as the ship moves (0 = fixed sky).
-@export var backdrop_parallax := 0.02
+@export_range(0.0, 1.0, 0.001) var backdrop_parallax := 0.02
+## Seed for the sky: same seed, same stars on every peer.
 @export var random_seed := 4242
 
 var _dust_material: ShaderMaterial

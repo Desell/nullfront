@@ -7,9 +7,10 @@ extends Node3D
 ## co-op (M7) will use.
 ##
 ## Composition root (ADR 0008): wires the modules together. Owns no shared
-## state; spawns one player per peer.
+## state; spawns one player per peer. GDD §3 (1–4 players, solo-viable).
 
 const BOOT_MESSAGE := "Nullfront booted"
+## One crew member, spawned per peer.
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 ## Head pitch (degrees) the pilot gets when taking the helm: eyes on the screen.
 const HELM_PITCH_DEGREES := -2.0
