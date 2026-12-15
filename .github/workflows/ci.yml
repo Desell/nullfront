@@ -278,6 +278,15 @@ jobs:
           GODOT: ${{ needs.godot.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          # A run cancelled by a newer push leaves the comment alone: the new
+          # head's run writes it (issue #58).
+          if [[ "$GODOT" == "cancelled" ]]; then
+            latest="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha || true)"
+            if [[ -n "$latest" && "$latest" != "$HEAD_SHA" ]]; then
+              echo "Superseded by ${latest::7}; not updating the test report comment."
+              exit 0
+            fi
+          fi
           marker='<!-- nullfront-test-report -->'
           id=""
           for page in $(seq 1 20); do
@@ -307,32 +316,37 @@ jobs:
 
   # The only check branch protection requires (docs/REPO.md §2). Passes when
   # every job above passed or was skipped on purpose by the path filter; fails
-  # on any failure or cancellation. Add new jobs to `needs` here.
+  # on any failure or cancellation, except a PR run cancelled by a newer push,
+  # which passes with a "Superseded" notice so the old head shows no red
+  # check (tools/ci/ci_result.py, issue #58). Add new jobs to `needs` here.
   result:
     name: CI result
     if: always()
     needs: [changes, repo, lint, blender, godot, test-report]
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      contents: read
+      pull-requests: read # the PR's current head, to tell a superseded run
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ci/ci_result.py
+          sparse-checkout-cone-mode: false
+      # Only asked when a job was cancelled. If the call fails, LATEST_HEAD
+      # stays empty and a cancelled run fails as before.
+      - name: PR head now (was this run superseded?)
+        id: head
+        if: github.event_name == 'pull_request' && contains(toJSON(needs.*.result), 'cancelled')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)" >> "$GITHUB_OUTPUT"
       - name: All required jobs passed or were skipped
         env:
-          RESULTS: ${{ toJSON(needs.*.result) }}
-          WANT_GODOT: ${{ needs.changes.outputs.godot }}
-          GOT_GODOT: ${{ needs.godot.result }}
-          WANT_BLENDER: ${{ needs.changes.outputs.blender }}
-          GOT_BLENDER: ${{ needs.blender.result }}
-        run: |
-          echo "Job results: $RESULTS"
-          if echo "$RESULTS" | grep -qE '"(failure|cancelled)"'; then
-            echo "::error::A CI job failed or was cancelled."
-            exit 1
-          fi
-          # A job the path filter asked for must have run and passed, not
-          # been skipped for some other reason.
-          if [[ "$WANT_GODOT" == "true" && "$GOT_GODOT" != "success" ]]; then
-            echo "::error::The Godot job was needed but its result is '$GOT_GODOT'."; exit 1
-          fi
-          if [[ "$WANT_BLENDER" == "true" && "$GOT_BLENDER" != "success" ]]; then
-            echo "::error::The Blender job was needed but its result is '$GOT_BLENDER'."; exit 1
-          fi
+          NEEDS: ${{ toJSON(needs) }}
+          RUN_HEAD: ${{ github.event.pull_request.head.sha }}
+          LATEST_HEAD: ${{ steps.head.outputs.sha }}
+        run: python3 tools/ci/ci_result.py
