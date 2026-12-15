@@ -27,7 +27,7 @@ Plan: `docs/PLAN.md`.
 * GDD design directions: Combat leaning (slower FPS) and Nothing proximity steering; PLAN updated (PR #4).
 * Process and board: `docs/PROCESS.md` (roles, review routing matrix, Definition of Ready/Done), issue and PR templates, labels, CODEOWNERS, PR auto-labelling by area and review lens; milestone issues #12–#23 (M0, M1 closed), stress tests #24–#26, decision issues #27–#39; board setup script `tools/github/setup_project.sh` (PR #40).
 * Effort-saving rules, `docs/PROCESS.md` §6: narrow briefs, the cheapest model that fits, a short trivial check instead of full review for trivial doc edits, town hall turns rework into action points (STATUS.md Action points) (PR #50).
-* December 2026 town hall (retrospective): what works, what hurts, themes and 14 action points with owners, `docs/retro/2026-12-town-hall.md`, issues #52–#65 (PR #NN).
+* December 2026 town hall (retrospective): what works, what hurts, themes and 14 action points with owners, `docs/retro/2026-12-town-hall.md`, issues #52–#65 (PR #66).
 * Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #8).
 * Logo made the graphic design standard: rules in `docs/BRANDING.md`, GDD Appendix A, CLAUDE.md (PR #9).
 * UX design guide: interaction principles, controls and rebinding, accessibility (measured contrast and colour-blind checks), screen flows and wireframes, open UX questions, in `docs/UX.md`; UX review checklist in `docs/WORKFLOW.md` (PR #10).
