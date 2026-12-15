@@ -28,7 +28,7 @@ static func apply_palette(root: Node) -> Dictionary:
 static func _apply(node: Node, stats: Dictionary) -> void:
 	if node is MeshInstance3D and node.mesh:
 		var mesh: Mesh = node.mesh
-		for surface in mesh.get_surface_count():
+		for surface: int in mesh.get_surface_count():
 			var current := mesh.surface_get_material(surface)
 			if current == null:
 				continue
@@ -39,5 +39,5 @@ static func _apply(node: Node, stats: Dictionary) -> void:
 				continue
 			mesh.surface_set_material(surface, PaletteScript.material(entry))
 			stats["replaced"] += 1
-	for child in node.get_children():
+	for child: Node in node.get_children():
 		_apply(child, stats)
