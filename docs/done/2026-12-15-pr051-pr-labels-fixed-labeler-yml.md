@@ -1,0 +1,1 @@
+PR labels fixed: `labeler.yml` ran on `pull_request_target`, which GitHub now blocks in public repos, so no PR got `area:*`/`review:*` labels; it now runs on `workflow_run` after `board-trigger.yml`, like the board. Dependabot PRs get their labels from `dependabot.yml`. `check_repo.py` fails any workflow with `pull_request_target` or an action not pinned to a SHA (PR #51).

@@ -1,0 +1,1 @@
+Process and board: `docs/PROCESS.md` (roles, review routing matrix, Definition of Ready/Done), issue and PR templates, labels, CODEOWNERS, PR auto-labelling by area and review lens; milestone issues #12–#23 (M0, M1 closed), stress tests #24–#26, decision issues #27–#39; board setup script `tools/github/setup_project.sh` (PR #40).
