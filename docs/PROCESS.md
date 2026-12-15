@@ -22,7 +22,7 @@ never holds two roles on the same PR (a developer never reviews its own PR).
 | **QA lead** | Tests, the milestone "done when" checks, playtest scripts and the bug backlog; decides when a milestone is verified | Fix the bugs they file in the same PR they review |
 | **Architect** | `docs/ARCHITECTURE.md` (§2): module boundaries, dependencies, network authority. Approves standards changes through ADRs (`docs/adr/README.md` says how) | Review code style |
 | **Lead developer** | `docs/CODING_STANDARDS.md`, CI, tooling, lint, test harness; the "Lead developer review" in that file | Approve their own standards changes alone (ADR, see `docs/adr/README.md`) |
-| **Developer** | One backlog item per PR, end to end: branch, code, tests, STATUS.md, answers to every finding | Review or merge their own PR |
+| **Developer** | One backlog item per PR, end to end: branch, code, tests, its Done line and decision files (WORKFLOW "End of every task"), answers to every finding | Review or merge their own PR |
 | **Independent reviewer** | One review lens on one PR (§2), with no access to the developer's reasoning | Approve, merge, push or edit the branch |
 | **Merger** (one named session, set by the project manager) | Merging PRs that meet the readiness bar (§5), under Michael's standing approval; keep-both resolution of doc conflicts; checking `main`'s CI after each merge | Merge a PR that misses the bar, resolve code or workflow conflicts itself (it sends them back to the developer), approve PRs |
 
@@ -63,7 +63,7 @@ label; a label still on the PR means the lens is required.
 
 **Every PR also gets the base review** in `docs/WORKFLOW.md` (Reviewer
 checklist): CI read, tests run, the game run when behaviour changed, GDD
-guardrails, STATUS.md. The only exception is a trivial doc edit, whose base
+guardrails, the Done line and decision files. The only exception is a trivial doc edit, whose base
 review is the shorter trivial check (§6). The first reviewer started on a PR does the base
 review as well as its own lens; when a PR changes behaviour, that reviewer
 also checks the linked item's acceptance criteria as QA.
@@ -74,7 +74,7 @@ For changes to the GDD, PLAN or design-facing docs:
 
 - [ ] Every change traces to a decision by Michael (quote or link it) or is marked as a proposal / open question; nothing is decided by an agent.
 - [ ] No cut feature comes back (GDD §5), and hard-surface only / Appendix A still hold.
-- [ ] GDD, PLAN, STATUS (Open questions, Key decisions) and affected docs agree with each other; section numbers and links still resolve.
+- [ ] GDD, PLAN, STATUS Open questions, `docs/decisions/` and affected docs agree with each other; section numbers and links still resolve.
 - [ ] Undecided details are written as "to be decided", not filled in.
 
 ### 2.2 How many reviewer sessions
@@ -93,11 +93,11 @@ Lenses are what is checked; sessions are what costs credits.
 1. **Independent.** Each reviewer gets only the PR (diff, description, CI) and the repo, never the developer's chat or the other reviewers' findings. Reviewers do not read each other's comments before posting.
 2. **Findings as PR comments.** As in `docs/WORKFLOW.md` step 3, with severity and evidence. Each review starts with its lens: `**Review: performance**`.
 3. **Developer answers all.** Every finding from every lens gets a fix or a reason, as in WORKFLOW step 4. A fix asked for by one lens that touches another lens's area is mentioned in the reply.
-4. **Re-review.** After fixes, a reviewer whose high-severity finding was answered with "not fixed" or with a fix it did not see may be asked again by the project manager. Medium and low findings are closed by the developer's reply.
+4. **Re-review.** When the developer answers a high-severity finding (fixed or "not fixed"), the project manager starts the re-review right away, without waiting to be asked: one reviewer session, scoped to the answered findings and the diff since the review. Medium and low findings are closed by the developer's reply.
 5. **Disagreements.**
    * Developer vs reviewer, or two reviewers who contradict each other: the lead for that area decides, with a short comment on the PR (engine lead for code and performance, art lead for assets, UX lead for UX, architect for structure, lead developer for standards and tooling).
    * The lead's call is final for the PR, unless it changes the design, a standard or scope: then the project manager puts it to Michael as one question with a recommendation, and the PR waits only on that point.
-   * Michael's decision goes into STATUS.md **Key decisions** (and the GDD/PLAN, or an ADR for a standard).
+   * Michael's decision goes into a file in `docs/decisions/` (and the GDD/PLAN, or an ADR for a standard).
 6. **Ready to merge** when it meets the readiness bar in §5. It is then merged as §5 describes: by the merger under Michael's standing approval, or by Michael.
 
 ---
@@ -140,7 +140,7 @@ An item is **Done** when:
 - [ ] Acceptance criteria met and checked by a reviewer (tests, plus the game run for behaviour).
 - [ ] CI green; required review lenses posted; every finding answered. A trivial doc edit has the §6 trivial check instead of lenses.
 - [ ] Tests cover the new behaviour; Blender sources committed when assets changed.
-- [ ] `docs/STATUS.md` updated in the PR (written as after merge); GDD/PLAN updated if a decision changed them.
+- [ ] The PR's Done line and any decision files added (WORKFLOW "End of every task"); GDD/PLAN updated if a decision changed them.
 - [ ] Follow-ups filed as new issues, not left in PR comments.
 
 A milestone issue is Done when its "done when" in PLAN is demonstrated
@@ -178,9 +178,9 @@ workflow**.
 They answer different questions and must not drift:
 
 * **The board** is the to-do list: every item, its state, who has it. It is the source of truth for *what is planned and in flight*.
-* **`docs/STATUS.md`** is the narrative snapshot a fresh session reads first: the current milestone, what is done (with PRs), the next few things, open questions and decisions. It stays short and lives in the repo so it costs no API calls.
-* STATUS **Next** names the next few items with their issue numbers (the top of Ready once the board is in use). STATUS **Open questions** lists the open `type:decision` issues by number; when one is decided, the decision goes to **Key decisions** and the issue is closed with a link to it.
-* A PR updates STATUS.md as before (WORKFLOW "End of every task") and references its issue; the board moves by itself on merge.
+* **`docs/STATUS.md`** is the narrative snapshot a fresh session reads first: the current milestone, the next few things, open questions and action points. It stays short and lives in the repo so it costs no API calls. What is done is in `docs/done/` and decisions in `docs/decisions/`, one file each.
+* STATUS **Next** names the next few items with their issue numbers (the top of Ready once the board is in use). STATUS **Open questions** lists the open `type:decision` issues by number; when one is decided, the decision gets a file in `docs/decisions/` and the issue is closed with a link to it.
+* A PR adds its Done line and decision files (WORKFLOW "End of every task") and references its issue; the board moves by itself on merge. Only the project manager rewrites STATUS **Current milestone** and **Next**.
 
 ### 4.6 Setting up the board
 
@@ -210,6 +210,13 @@ Run `tools/github/setup_project.sh --dry-run` first to see what it would change.
 
 The repo setup (labels, milestones) is repeatable with
 `tools/github/setup_repo.sh`, which needs only repo access.
+
+### 4.7 Parallel work and merge order
+
+* **One merge-order list:** issue #83 "Merge order of open PRs", kept by the project manager. It lists every open PR, the files it touches and what it waits on. PR bodies link to it instead of keeping their own order.
+* **Briefs name the overlap.** Before starting a developer, the project manager checks the list and names in the brief every open PR that touches the same files, with its head commit.
+* **One rule doc, one PR at a time.** Two PRs that change the same rule or process doc (`docs/PROCESS.md`, `docs/WORKFLOW.md`, `CLAUDE.md` and the other docs §6 rule 3 calls never trivial) run one after the other, unless the project manager says on both PRs why they can't conflict.
+* **Merge `main` early.** When a PR that overlaps yours lands, merge `main` into your branch right away, not when your PR is next.
 
 ---
 
@@ -297,9 +304,11 @@ skipping a check that matters.
    in §2 unless it is a **trivial doc edit**, which gets only the trivial
    check below. A trivial doc edit changes only these files, and no rule,
    design or behaviour in them:
-   * `docs/STATUS.md`, except the **Key decisions** and **Action points**
-     sections;
+   * `docs/STATUS.md`, except the **Action points** section;
+   * Done lines in `docs/done/`;
    * `README.md`.
+
+   Decision files in `docs/decisions/` are never trivial.
 
    Every other file is never trivial, however small the change: rule,
    standard and design docs (including `docs/REPO.md`, `docs/QA.md`,

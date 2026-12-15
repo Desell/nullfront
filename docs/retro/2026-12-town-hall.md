@@ -128,7 +128,7 @@ goes through the normal PR flow once Michael approves.
 
 | # | Action | Theme | Owner | Issue |
 |---|---|---|---|---|
-| A1 | PRs stop editing STATUS Done and Next; the merger adds the Done line after each merge. Key decisions become one file per decision, so no two PRs touch the same lines | A | Project manager (rule), merger | #52 |
+| A1 | PRs stop editing shared STATUS lists: Done lines become one file per PR (the merger can't push to `main`, so it doesn't write them), and only the PM rewrites Next. Key decisions become one file per decision, so no two PRs touch the same lines | A | Project manager (rule), merger | #52 |
 | A2 | One merge-order list in a pinned issue; each brief names open PRs on the same files; two PRs on one rule doc run one after the other; developers merge `main` as soon as an overlapping PR lands | A | Project manager | #53 |
 | A3 | A check that fails when a required workflow didn't start (after #51 lands) | B | Lead developer | #54 |
 | A4 | The PM starts the re-review as soon as a high finding is answered | D | Project manager | #55 |

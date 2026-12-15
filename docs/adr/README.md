@@ -51,7 +51,7 @@ and breaks the next ten.
    reviewer says in a PR comment whether they agree and what they'd change.
 3. **Decide.** Michael decides. Once he confirms (in the thread or on the
    PR), the PR's last commit sets the status to **Accepted** with the date
-   and updates the matching STATUS.md Key decisions rows; then he merges.
+   and updates the matching files in `docs/decisions/`; then he merges.
    An ADR merged while still **Proposed** is a draft rule: follow it, and
    flip it to Accepted in a follow-up once he confirms.
 4. **Replace, don't edit.** An accepted ADR is not rewritten. A later ADR

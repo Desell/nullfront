@@ -35,9 +35,8 @@ session can pick up where the last one stopped.
 ## Pull request flow (required)
 
 Every change goes through this flow. No step is skipped, including for
-docs-only PRs. A trivial doc edit (`docs/PROCESS.md` §6: only STATUS.md
-outside Key decisions and Action points, or README.md, changing no rule,
-design or behaviour) still gets step 2, but as a short trivial check by an
+docs-only PRs. A trivial doc edit (`docs/PROCESS.md` §6 rule 3, changing no
+rule, design or behaviour) still gets step 2, but as a short trivial check by an
 independent reviewer on a cheap model instead of the full review.
 
 1. **Developer agent opens the PR.** Branch, small commits, CI green, PR body
@@ -51,10 +50,15 @@ independent reviewer on a cheap model instead of the full review.
    not only that it compiles. Which review lenses a PR needs, and
    whether they run as one or several reviewer sessions, comes from the routing
    matrix in `docs/PROCESS.md` §2.
-3. **The reviewer leaves findings as PR comments.** Inline comments on the
-   lines they concern, or one review comment with numbered findings, each with
-   a severity (high / medium / low) and the evidence (what was run, what was
-   seen). The reviewer never approves, merges, pushes or edits the branch.
+3. **The reviewer leaves findings as one PR comment.** A single issue
+   comment (not a GitHub review) that starts with `**Review: <lens>**` (one
+   line per lens when a session runs several; `**Re-review: <lens>**` for a
+   re-review), says what was checked and run, then numbered findings, each
+   with a severity (high / medium / low) and the evidence (what was run, what
+   was seen), and ends with a verdict. Inline comments may add detail on the
+   lines they concern, but every finding is in the summary comment, so the
+   merger can count lenses from those comments alone. The reviewer never
+   approves, merges, pushes or edits the branch.
 4. **The developer answers every finding.** For each one: fix it and reply with
    the commit and what changed, or reply with the reason it is not fixed (out
    of scope, disagree, follow-up issue). Inline threads get a reply in the
@@ -81,8 +85,8 @@ independent reviewer on a cheap model instead of the full review.
 - [ ] Blender sources committed in `art/blender/`, exports in `assets/models/`, `.blend` through LFS.
 - [ ] No secrets, credentials or large unneeded files; vendored code keeps its license.
 - [ ] Tests meet the definition of done in `docs/QA.md` §9 (a bug fix names its regression test); no test skipped or weakened. CI's test report comment shows the bot runs passed.
-- [ ] Docs updated: README / pipeline docs if commands changed, `docs/STATUS.md` written as it reads after merge.
-- [ ] Merge conflicts with other open PRs noted, with the merge order.
+- [ ] Docs updated: README / pipeline docs if commands changed; Done line and decision files added ("End of every task"), written as they read after merge.
+- [ ] Merge conflicts with other open PRs noted; the merge-order list (issue #83, `docs/PROCESS.md` §4.7) is right for this PR.
 
 ### UX review checklist (every UI PR)
 
@@ -112,22 +116,25 @@ noted, not failed. Check what the PR touches.
 
 ## End of every task
 
-Update `docs/STATUS.md` in the same pull request. Write it as it will read
-**after the PR merges** (say "M0 done (PR #3)", not "in review"), so it is
-never stale on `main`:
+Every task records what it did in new files of its own, so parallel PRs
+never edit the same lines. Write them as they will read **after the PR
+merges** ("PR #12", not "in review"):
 
-* Current milestone and its state.
-* What was done (one line each, with the PR).
-* What is next (the next concrete task).
-* Open questions and key decisions (with the date and who decided).
+* **Done line:** one new file `docs/done/<YYYY-MM-DD>-pr<NNN>-<topic>.md`
+  holding one line: what was done, with the PR (`(PR #12)`). Use the day you
+  open the PR; rename the file once the PR number is known.
+* **Decisions:** one new file per decision,
+  `docs/decisions/<YYYY-MM-DD>-<topic>.md`, with a short title, the date, who
+  decided (Michael's words quoted, or "Claude, open for review" for a
+  proposal) and the decision. A change to an earlier decision edits that file.
+* **Open questions:** add or strike the task's own line in STATUS **Open
+  questions**, and link its `type:decision` issue.
 
-Parallel PRs will often touch STATUS.md at the same time. To keep conflicts
-trivial, each task only edits its own lines: add one line under **Done**,
-one row under **Key decisions**, and rewrite **Current milestone** / **Next**
-only when the milestone changes. When a conflict happens, keep both sides.
+Only the project manager rewrites STATUS **Current milestone** and **Next**,
+when a milestone or the top of the backlog changes. A task never edits other
+tasks' files.
 
-If a decision changes the design, update `docs/GDD.md` or `docs/PLAN.md` too,
-not only STATUS.md.
+If a decision changes the design, update `docs/GDD.md` or `docs/PLAN.md` too.
 
 ## Keeping CLAUDE.md lean
 
@@ -142,6 +149,7 @@ to it (`see docs/BLENDER_PIPELINE.md`) instead of pasting it in.
 | Game design (source of truth) | `docs/GDD.md` |
 | Milestones and build order | `docs/PLAN.md` |
 | Where we are now | `docs/STATUS.md` |
+| What is done; decisions | `docs/done/`; `docs/decisions/` |
 | This workflow | `docs/WORKFLOW.md` |
 | Engineering standards: architecture, ADRs, code rules | `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/CODING_STANDARDS.md` |
 | Roles, review routing, board, Ready/Done | `docs/PROCESS.md` |
