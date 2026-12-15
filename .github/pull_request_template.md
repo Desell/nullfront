@@ -34,5 +34,5 @@ then write "Trivial doc edit (PROCESS §6)" here.
 - [ ] Tests cover the new behaviour; CI green
 - [ ] Blender sources in `art/blender/` (`.blend` via LFS) when assets changed
 - [ ] GDD guardrails: hard-surface only, no cut features (GDD §5), Appendix A art direction
-- [ ] `docs/STATUS.md` updated, written as it reads after merge
-- [ ] Merge order with other open PRs noted (if any overlap)
+- [ ] Done line in `docs/done/` and any decision files in `docs/decisions/` added, written as they read after merge
+- [ ] Overlapping open PRs are on the merge-order list, issue #83 (docs/PROCESS.md §4.7)

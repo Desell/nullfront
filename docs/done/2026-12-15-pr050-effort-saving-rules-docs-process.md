@@ -1,0 +1,1 @@
+Effort-saving rules, `docs/PROCESS.md` §6: narrow briefs, the cheapest model that fits, a short trivial check instead of full review for trivial doc edits, town hall turns rework into action points (STATUS.md Action points) (PR #50).

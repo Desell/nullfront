@@ -239,7 +239,7 @@ it that way:
   version source and must match the tag.
 * **Cutting a release:**
   1. PR `Release: vX.Y.Z` that sets `config/version="X.Y.Z"` in `project.godot`
-     and adds the release line to `docs/STATUS.md`; merge it.
+     and adds the release as a Done line in `docs/done/`; merge it.
   2. Check the version first (`grep config/version project.godot` on
      `origin/main` must say `X.Y.Z`), then tag the merge commit on `main` and
      push the tag:
