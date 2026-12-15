@@ -20,8 +20,9 @@ or a client.
 main.tscn (systems/boot/main.gd)        composition root: builds and wires
 ├── Ship        scenes/ship/ship.tscn   the one ship interior, fixed at the origin
 │   ├── greybox (ShipGreybox)           shell generated from data/ship/ship_layout.tres
-│   ├── PowerGrid, breakers, lever...   Interactables, server-authoritative
-│   └── rooms: Bridge, Galley, Engineering, Cargo
+│   ├── PowerGrid, breakers, valve...   Interactables, server-authoritative
+│   ├── Flight      ShipFlight          flight model, run on the server (ADR 0009)
+│   └── rooms: Bridge (Helm: HelmControl), Galley, Engineering, Cargo
 ├── Exterior    ExteriorView            the universe, its own World3D in a SubViewport
 ├── Players     PlayerController × 1–4  one per peer, owned by that peer
 └── Hud         CanvasLayer             corner HUD, prompts, pause
@@ -84,7 +85,8 @@ Rules:
 2. **Domain modules don't reach into each other's nodes.** They may use each
    other's data types (`Resource` classes) where the table allows it. Wiring
    between domain modules is done by `boot` (or the scene that owns both),
-   as `main.gd` wires the drive lever to `ExteriorView`.
+   as `main.gd` hands `ShipFlight` to `ExteriorView` and the universe's
+   obstacles to `ShipFlight`.
 3. **Nothing depends on a composition module** (`boot`, `dev`). **[checked]**
 4. **Game code never references `res://tests/`, `res://tools/` or
    `res://addons/gut/`**: those folders are excluded from exported builds,
