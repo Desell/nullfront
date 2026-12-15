@@ -28,31 +28,15 @@ PR #11). One file per merged task in `docs/done/`, named
    scan, #78 helm CRT readout; then #75 fast travel, #76 jump; #77 QA bot
    scenario last. `ShipFlight` (ship pose, velocity, fuel) and `HelmControl`
    are the hooks to build on.
-2. **Verify the confirmed PC min-spec (#28)** (GTX 1060 6 GB / RX 580, 1080p at
-   30–60 fps, `docs/PERFORMANCE.md` §1) by profiling on a real min-spec machine.
-   Still open: Steam Deck, and whether any console tier (§8) is wanted. The
-   exterior is a second full-resolution 3D render updated every frame; measure
-   it on min-spec and add a resolution scale if needed.
-3. **Stress tests ST1 (2 km² Landing Zone, #24), ST2 (4-player network, #25) and ST3
-   (The Nothing in the space view, #26)** from `docs/PLAN.md`: M1 is merged, so all
-   three can start now.
-4. Player movement is owned by its peer and interactables by the server; M7
-   adds replication (player transforms, `Interactable.state` on join) and
-   sends the flight state to clients (the server already runs `ShipFlight`
-   from the pilot's input).
-5. **Helm follow-ups:** restyle the helm readout as light CRT text on dark
-   glass; add a floating-origin re-centre (the ship's universe position and
-   `FlightBody` are single precision and grow without bound; at 1,000 km a
-   1 m/s drift no longer moves the ship). Also replace the debug flight panel
-   (ship state in the corner HUD, a tuning-only exception to docs/UX.md) with
-   the diegetic helm screens.
-6. Ship props in `scenes/ship/ship.tscn` and the walkthrough test's waypoints
-   use absolute interior coordinates: only the shell follows
-   `ship_layout.tres`. Moving or resizing a room means moving its props too.
-7. When PR #5's modular kit replaces greybox parts, keep one hatch door
-   (`ship_door_2m` or `prop_hatch_door`) and delete the other.
-8. Visual pass on the greybox when final ship art starts (the greybox is
-   generated from data, so the layout can still change cheaply).
+2. **Verify the confirmed PC min-spec (#28)** on a real min-spec machine
+   (`docs/PERFORMANCE.md` §1), including the exterior's second full-resolution
+   render; add a resolution scale if it is too slow.
+3. **Stress tests:** ST1 Landing Zone (#24), ST2 4-player network (#25), ST3 The
+   Nothing in the space view (#26); all can start now.
+4. **Follow-ups filed as issues:** M7 replication (#87), helm CRT readout
+   (#78, in M2), floating origin (#79, in M2), room-relative props (#81), one
+   hatch door (#80), refusal feedback on every peer (#82), greybox visual pass
+   (#88).
 
 ## Open questions
 
@@ -86,10 +70,10 @@ Michael on 2026-12-15; one issue each, #52–#65:
 * A3 #54 done (PR #90): nightly Workflow health job, `docs/REPO.md` §3.
 * A4 #55 done (PR #84): `docs/PROCESS.md` §3.4.
 * A5 #56 each process rule stated once (lead developer).
-* A6 #57 brief templates (project manager).
+* A6 #57 done (PR #89): brief template in `docs/PROCESS.md` §6 rule 1.
 * A7 #58 done (PR #90): superseded runs pass `CI result` with a notice, `docs/REPO.md` §3.
 * A8 #59 done (PR #84): `docs/WORKFLOW.md` step 3.
-* A9 #60 deferred findings filed as issues (project manager, developers).
+* A9 #60 done (PR #89): STATUS Next follow-ups are issues; answers link their issue (`docs/WORKFLOW.md` step 4).
 * A10 #61 pause and key-conflict invariants in the bot harness (QA lead).
 * A11 #62 done (PR #66): #69–#79.
 * A12 #63 digest posted; Michael decided items 1–3, items 4–14 wait for him.

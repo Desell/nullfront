@@ -292,7 +292,19 @@ skipping a check that matters.
    the files and sections it needs, and the checklist that applies. The
    session reads `docs/STATUS.md` and those files, not the whole repo; it
    searches (`grep`, `git log`) before it opens a file, and reads only the
-   part it needs.
+   part it needs. Every brief uses this template, leaving out lines that
+   don't apply:
+
+   * **Role and task:** the role (§1), one issue, and what "done" means (its acceptance criteria).
+   * **Read:** the files and sections the task needs.
+   * **Terms:** any word the repo doesn't define yet, defined or linked.
+   * **Michael's words:** his decision quoted verbatim, with where and when he said it, for anything the task records as decided.
+   * **Overlap:** open PRs that touch the same files, with their head commits (§4.7, issue #83).
+   * **Model, size and lenses:** the model (rule 2), the size and the review lenses the PR will need (§2).
+
+   A reviewer brief has the role, the PR number, its lenses and checklists,
+   the model, and the review format (`docs/WORKFLOW.md` step 3); never the
+   developer's reasoning (§3.1).
 2. **The cheapest model that fits.** Routine work runs on a cheaper, faster
    model: doc fixes, STATUS.md updates, board and label chores, and reviews
    of `XS` and `S` PRs that touch no code, standards or architecture. Code,
