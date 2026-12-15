@@ -1,11 +1,13 @@
 name: Board trigger
 
-# Tells board.yml that a PR changed. It does nothing itself and has no
-# permissions or secrets: the run name carries the PR number, and board.yml
-# (on workflow_run, from main, with the board token) reads the PR's current
-# state from the API. This two-step pattern replaces pull_request_target,
-# which GitHub blocks by default in public repos since 2 Dec 2026.
-# Keep the "PR #<number>" ending of run-name: board_sync.py parses it.
+# Tells board.yml and labeler.yml that a PR changed. It does nothing itself
+# and has no permissions or secrets: the run name carries the PR number, and
+# board.yml (on workflow_run, from main, with the board token) reads the PR's
+# current state from the API; labeler.yml labels it from its changed paths.
+# This two-step pattern replaces pull_request_target, which GitHub blocks by
+# default in public repos since 2 Dec 2026.
+# Keep the "PR #<number>" ending of run-name: board_sync.py and labeler.yml
+# parse it.
 
 on:
   pull_request:

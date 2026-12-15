@@ -13,4 +13,7 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "Deps" # PR title "Deps: ..." passes the PR title check
+    # The PR labels workflow skips Dependabot (its token is read-only there),
+    # so set what .github/labeler.yml would give a .github/ change.
+    labels: ["dependencies", "github_actions", "area:tooling", "review:lead-dev"]
     open-pull-requests-limit: 3

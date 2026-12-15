@@ -28,6 +28,9 @@ Checks:
   * code patterns: no assert() as a network-authority guard, no hard-coded
     key names in prompt strings, no get_node("../") or
     get_parent().get_parent() reaching up the tree.
+  * workflows (docs/REPO.md §3): no pull_request_target trigger (GitHub
+    blocks it in public repos, so the workflow never starts), and every
+    action is pinned to a full commit SHA.
 """
 
 from __future__ import annotations
@@ -95,6 +98,9 @@ CLASS_NAME = re.compile(r"^class_name\s+(\w+)", re.M)
 EXTENDS_GUT = re.compile(r"^extends\s+GutTest\b", re.M)
 RES_PATH = re.compile(r"res://[\w./-]+")
 NODE_DECL = re.compile(r'^\[node name="([^"]+)"', re.M)
+# Block style (`- uses: x`) and flow style (`- {uses: x, with: ...}`).
+WORKFLOW_USES = re.compile(r"(?:^\s*(?:-\s+)?|[{,]\s*)uses:\s*['\"]?([^\s'\",}#]+)")
+PINNED_ACTION = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 
 
 @dataclass
@@ -444,6 +450,31 @@ def check_code_patterns(repo: Repo) -> list[str]:
     return problems
 
 
+def check_workflows(repo: Repo) -> list[str]:
+    problems = []
+    for f in repo.files:
+        if not f.startswith(".github/workflows/") or ext_of(f) not in ("yml", "yaml"):
+            continue
+        for n, line in enumerate(repo.text(f).splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            code = line.split(" #", 1)[0]
+            if "pull_request_target" in code:
+                problems.append(
+                    f"{f}:{n}: pull_request_target is blocked in public repos; trigger on "
+                    "pull_request and do the writing in a workflow_run job (REPO §3)"
+                )
+            for uses in WORKFLOW_USES.finditer(code):
+                action = uses.group(1)
+                if action.startswith(("./", "docker://")) or PINNED_ACTION.match(action):
+                    continue
+                problems.append(
+                    f"{f}:{n}: pin {action} to a full commit SHA with the "
+                    "version in a comment (REPO §3)"
+                )
+    return problems
+
+
 # --- Main ---------------------------------------------------------------------
 
 
@@ -488,6 +519,7 @@ def run_all(repo: Repo, arch: dict) -> list[str]:
         + check_linter_configs(repo)
         + check_architecture(repo, arch)
         + check_code_patterns(repo)
+        + check_workflows(repo)
     )
 
 
