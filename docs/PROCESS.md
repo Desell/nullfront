@@ -66,6 +66,8 @@ guardrails, STATUS.md. The first reviewer started on a PR does the base
 review as well as its own lens; when a PR changes behaviour, that reviewer
 also checks the linked item's acceptance criteria as QA.
 
+A trivial doc edit gets no independent review at all (§6).
+
 ### 2.1 Design-fidelity review (`review:design`)
 
 For changes to the GDD, PLAN or design-facing docs:
@@ -208,3 +210,35 @@ Run `tools/github/setup_project.sh --dry-run` first to see what it would change.
 
 The repo setup (labels, milestones) is repeatable with
 `tools/github/setup_repo.sh`, which needs only repo access.
+
+---
+
+## 6. Saving Effort
+
+Sessions cost credits and time. These rules keep them small without
+skipping a check that matters.
+
+1. **Narrow briefs.** The project manager briefs each thread with one task,
+   the files and sections it needs, and the checklist that applies. The
+   session reads `docs/STATUS.md` and those files, not the whole repo; it
+   searches (`grep`, `git log`) before it opens a file, and reads only the
+   part it needs.
+2. **The cheapest model that fits.** Routine work runs on a cheaper, faster
+   model: reviews of `XS` and `S` PRs, doc fixes, STATUS.md updates, board
+   and label chores. Code, architecture, standards and `M` or larger PRs, and
+   any re-review of a high finding (§3.4), use the most capable model. The
+   project manager picks the model in the brief.
+3. **Independent review where it pays.** A PR that changes code, CI, tooling,
+   assets or a rule (`CLAUDE.md`, `docs/WORKFLOW.md`, this file,
+   `docs/CODING_STANDARDS.md`, `docs/ARCHITECTURE.md`, an ADR), or a design
+   doc (§2.1), gets its review lenses as in §2. A **trivial doc edit** does
+   not: typos, wording, links, formatting or a STATUS.md update that changes
+   no rule, design or behaviour. Its developer removes the `review:*` labels,
+   writes "Trivial doc edit, no independent review (PROCESS §6)" in the PR
+   body, and still needs green CI. If in doubt, it is not trivial.
+4. **Town hall: learn from rework.** Each town hall collects where effort was
+   lost to rework (PRs reopened or rewritten, findings that came back, briefs
+   that were missing a file or a decision, long CI fix loops). The project
+   manager turns each into an action point, a change to a brief, checklist or
+   rule with an owner, and records it in `docs/STATUS.md`. A rule change
+   follows the normal PR flow.
