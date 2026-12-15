@@ -2,21 +2,58 @@ name: PR labels
 
 # Adds area:* and review:* labels from the changed paths (.github/labeler.yml),
 # so each PR shows which review lenses it needs (docs/PROCESS.md §2).
-# pull_request_target runs the workflow from the base branch and never checks
-# out or runs the PR's code, which is what actions/labeler recommends.
-on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+#
+# It used to run on pull_request_target, which GitHub blocks by default in
+# public repos since 2 Dec 2026 (every run ended in startup_failure). Like
+# board.yml, it now listens for board-trigger.yml (a plain pull_request
+# workflow with no permissions) through workflow_run.
+#
+# Security (docs/REPO.md §3):
+# * workflow_run runs this file from main, never a PR's version. Nothing is
+#   checked out: actions/labeler reads .github/labeler.yml from main and the
+#   PR's changed files through the API, so no PR code runs here.
+# * The only PR data used is its number, taken from the trigger's run name
+#   (through env:, never pasted into the script). A PR that edits the trigger
+#   could name another PR; the worst it can do is add path labels to it.
+# * GITHUB_TOKEN gets pull-requests: write on this job only.
+# * Dependabot's runs are skipped: GitHub gives workflow_run runs it triggers
+#   a read-only token. Dependabot sets its own labels (.github/dependabot.yml).
 
-permissions:
-  contents: read
-  pull-requests: write
+on:
+  workflow_run:
+    workflows: [Board trigger]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: labels-${{ github.event.workflow_run.display_title }}
+  cancel-in-progress: true
 
 jobs:
   label:
+    name: Label PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.actor.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
+      - name: PR number from the trigger's run name
+        id: pr
+        env:
+          RUN_NAME: ${{ github.event.workflow_run.display_title }}
+        run: |
+          if [[ "$RUN_NAME" =~ PR\ \#([0-9]+)$ ]]; then
+            echo "number=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::no PR number at the end of the trigger's run name"
+            exit 1
+          fi
       - uses: actions/labeler@8558fd74291d67161a8a78ce36a881fa63b766a9 # v5.0.0
         with:
+          pr-number: ${{ steps.pr.outputs.number }}
           sync-labels: false

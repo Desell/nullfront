@@ -224,5 +224,42 @@ class CodePatternTest(unittest.TestCase):
         self.assertEqual(len(self.check("\tvar s = get_parent().get_parent()\n")), 1)
 
 
+class WorkflowTest(unittest.TestCase):
+    def check(self, body: str) -> list[str]:
+        return check_repo.check_workflows(repo({".github/workflows/a.yml": body}))
+
+    def test_clean(self):
+        body = (
+            "# pull_request_target in a comment is fine\n"
+            "on:\n"
+            "  pull_request:\n"
+            "  workflow_run: # not pull_request_target\n"
+            "    workflows: [Board trigger]\n"
+            "jobs:\n"
+            "  a:\n"
+            "    steps:\n"
+            f"      - uses: actions/checkout@{'a' * 40} # v7.0.1\n"
+            f"        uses: actions/cache@{'b' * 40}\n"
+            "      - uses: ./.github/actions/local\n"
+        )
+        self.assertEqual(self.check(body), [])
+
+    def test_pull_request_target(self):
+        self.assertEqual(len(self.check("on:\n  pull_request_target:\n")), 1)
+        self.assertEqual(len(self.check("on: [pull_request_target]\n")), 1)
+
+    def test_unpinned_action(self):
+        self.assertEqual(len(self.check("      - uses: actions/checkout@v7\n")), 1)
+        self.assertEqual(len(self.check("      - uses: actions/checkout@main # v7\n")), 1)
+        self.assertEqual(len(self.check(f"    uses: 'actions/cache@{'c' * 39}'\n")), 1)
+
+    def test_other_files_are_skipped(self):
+        files = {".github/labeler.yml": "pull_request_target\n", "docs/a.md": "uses: x@v1\n"}
+        self.assertEqual(check_repo.check_workflows(repo(files)), [])
+
+    def test_real_workflows_pass(self):
+        self.assertEqual(check_repo.check_workflows(check_repo.load_repo()), [])
+
+
 if __name__ == "__main__":
     unittest.main()

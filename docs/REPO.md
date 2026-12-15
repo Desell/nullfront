@@ -94,7 +94,7 @@ Labels and milestones are a separate script, `tools/github/setup_repo.sh`
 | `pr-title.yml` | PR opened, edited, pushed | **`PR title`**: checks the title convention (§5) |
 | `nightly.yml` | nightly 03:41 UTC, manual | History audit (large blobs, repo size); **the slot for QA's nightly jobs**: `qa` (`docs/QA.md` §5) |
 | `release.yml` | tag `vX.Y.Z` | Builds and drafts a GitHub Release (§6) |
-| `labeler.yml` | PRs (from `docs/PROCESS.md`) | Adds area/review labels |
+| `labeler.yml` | `Board trigger` finished (`workflow_run`), so every PR change but Dependabot's | Adds area/review labels from the changed paths (`.github/labeler.yml`, `docs/PROCESS.md` §2) |
 | `board-trigger.yml` | PRs opened, edited, pushed, drafted, closed | Does nothing but name its run `... PR #N`, so `board.yml` hears about the PR (no permissions, no secrets) |
 | `board.yml` | issues opened/closed/reopened, `Board trigger` finished (`workflow_run`), manual | Moves cards on the project board (`docs/PROCESS.md` §4.4, `tools/github/board_sync.py`) |
 
@@ -126,12 +126,17 @@ and manual runs always run everything.
 * `permissions: contents: read` at the top of every workflow; a job that needs
   more says so on the job. Known exceptions that write: `release.yml`
   (`contents: write`, to create the draft release), `labeler.yml`
-  (`pull-requests: write`, via `pull_request_target`, which is safe only
-  because it never checks out PR code), and any QA job that comments a test
+  (`pull-requests: write` on its job, via `workflow_run` from `main`, which is
+  safe because it never checks out PR code and takes only the PR's number), and any QA job that comments a test
   report on a PR (`pull-requests: write`, on that job only). Every new
   exception is listed here. `board.yml` gives `GITHUB_TOKEN` no permissions
   at all; it writes to the project board with its own token (below).
+* No workflow uses `pull_request_target`: GitHub blocks it by default in
+  public repos, so the run ends in `startup_failure`. A PR workflow that has to
+  write runs on `workflow_run` after the permission-less `board-trigger.yml`
+  (as `board.yml` and `labeler.yml` do).
 * Every action is pinned to a full commit SHA with the version in a comment.
+  `tools/ci/check_repo.py` enforces this and the rule above.
   Dependabot (`.github/dependabot.yml`) bumps them weekly in one grouped PR.
 * Checkouts use `persist-credentials: false` so later steps can't reuse the token.
 * Secrets live in **environments that only `main` may use**, never as plain
