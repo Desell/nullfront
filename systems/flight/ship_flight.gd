@@ -6,15 +6,23 @@ extends Node
 ## Server-authoritative like the interactables (docs/PLAN.md ground rules):
 ## solo play is the server. Sending the ship's state to clients is M7
 ## (co-op); the state is small (FlightBody fields) and deterministic.
+##
+## Owner: the server (`body`, `drive_powered`, steering modifiers). GDD §3
+## (flight, Nothing Proximity Steering) and §4 (Jump Fuel), ADR 0009.
 
 signal impact(speed: float, damage: float)
 signal hull_breached
 signal assist_changed(on: bool)
 
+## After HelmControl (priority 0) has sampled this tick's input.
+const PHYSICS_PRIORITY := 10
+
+## The flight model data (data/ship/flight_model.tres).
 @export var model: FlightModel
 ## The bridge helm: who flies, and their input.
 @export var helm: HelmControl
 
+## The ship's rigid body and its state.
 var body: FlightBody
 ## Thrusters only fire while this is true. The ship sets it from its drive
 ## circuit (Ship wires the power grid; flight doesn't depend on ship).
@@ -30,20 +38,21 @@ var _steering := {}  # source -> multiplier
 
 
 func _ready() -> void:
-	# After HelmControl (priority 0) has sampled this tick's input.
-	process_physics_priority = 10
+	process_physics_priority = PHYSICS_PRIORITY
 	reset()
-
-
-## Back to the start: model defaults, at the origin, at rest.
-func reset() -> void:
-	body = FlightBody.new(model if model else FlightModel.new())
-	previous_transform = body.get_transform()
 
 
 func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		tick(delta)
+
+
+## Back to the start: model defaults, at the origin, at rest.
+func reset() -> void:
+	if model == null:
+		push_warning("%s: no FlightModel set, flying with the defaults" % name)
+	body = FlightBody.new(model if model else FlightModel.new())
+	previous_transform = body.get_transform()
 
 
 ## One fixed step. Public so tests and tools can step it directly.

@@ -1,0 +1,1 @@
+Ship module brought up to the coding standards with no behaviour change (audit #85): function order, typed loops and arrays, typed controls in Ship, PowerGrid casts lamps instead of duck typing, named constants, owner/GDD docs, units and ranges, warning for a breaker without a circuit (PR #95).

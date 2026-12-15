@@ -5,5 +5,6 @@
 
 [node name="FlightRange" instance=ExtResource("1_main")]
 
-[node name="Autopilot" type="Node" parent="."]
+[node name="Autopilot" type="Node" parent="." node_paths=PackedStringArray("ship")]
 script = ExtResource("2_auto")
+ship = NodePath("../Ship")

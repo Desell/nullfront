@@ -1,13 +1,22 @@
+class_name Main
 extends Node3D
 ## Boot scene: the ship interior with one local crew member (M1).
 ##
 ## Solo play runs as the server (offline multiplayer peer, id 1), so every
 ## interaction already goes through the server-authoritative path that
 ## co-op (M7) will use.
+##
+## Composition root (ADR 0008): wires the modules together. Owns no shared
+## state; spawns this peer's player (players for joining peers come with
+## M7). GDD §3 (1–4 players, solo-viable).
 
 const BOOT_MESSAGE := "Nullfront booted"
+## One crew member, spawned per peer.
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
+## Head pitch (degrees) the pilot gets when taking the helm: eyes on the screen.
+const HELM_PITCH_DEGREES := -2.0
 
+## This peer's own player.
 var local_player: PlayerController
 
 @onready var ship: Ship = $Ship
@@ -27,6 +36,15 @@ func _ready() -> void:
 	print("%s (Godot %s)" % [BOOT_MESSAGE, Engine.get_version_info()["string"]])
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_reset_ship") and multiplayer.is_server():
+		# Dev: undo a breached hull or an empty tank while tuning flight (M2).
+		ship.flight.reset()
+	elif event.is_action_pressed("debug_quit"):
+		get_tree().quit()
+
+
+## Adds the player of a peer at the ship's spawn point.
 func spawn_player(peer_id: int) -> PlayerController:
 	var player := PLAYER_SCENE.instantiate() as PlayerController
 	player.peer_id = peer_id
@@ -39,7 +57,7 @@ func spawn_player(peer_id: int) -> PlayerController:
 ## Puts whoever has the helm at it, facing the bow, and gives the others
 ## their legs back.
 func _on_pilot_changed(pilot: int) -> void:
-	for node in players.get_children():
+	for node: Node in players.get_children():
 		var player := node as PlayerController
 		if player == null:
 			continue
@@ -47,13 +65,5 @@ func _on_pilot_changed(pilot: int) -> void:
 		if flying and not player.at_helm:
 			player.global_transform = ship.helm.global_transform * ship.helm.pilot_stand
 			player.velocity = Vector3.ZERO
-			player.set_look(player.rotation.y, deg_to_rad(-2.0))
+			player.set_look(player.rotation.y, deg_to_rad(HELM_PITCH_DEGREES))
 		player.set_at_helm(flying)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_reset_ship") and multiplayer.is_server():
-		# Dev: undo a breached hull or an empty tank while tuning flight (M2).
-		ship.flight.reset()
-	elif event.is_action_pressed("debug_quit"):
-		get_tree().quit()
