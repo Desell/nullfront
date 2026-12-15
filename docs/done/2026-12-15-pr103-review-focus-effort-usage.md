@@ -1,0 +1,1 @@
+PROCESS §6: reviews look for correctness, not style, and low findings are optional (rule 5); each brief sets an effort level next to the model (rule 2); token usage from `/usage` and `/insights` is recorded before each town hall (rule 4) (PR #103).
