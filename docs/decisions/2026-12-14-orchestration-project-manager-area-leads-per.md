@@ -1,4 +1,4 @@
-# Orchestration
+# Orchestration: project manager, area leads, per-lens reviewers
 
 * **Date:** 2026-12-14
 * **By:** Michael (ask), Claude (rules), open for review

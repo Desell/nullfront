@@ -17,7 +17,7 @@ Plan: `docs/PLAN.md`.
 
 Milestones: M0 done (PR #3), M1 done (PR #6), M2 in progress (flight core,
 PR #11). One file per merged task in `docs/done/`, named
-`<merge date>-pr<number>-<topic>.md`; `ls docs/done` lists them in order
+`<date>-pr<number>-<topic>.md`; `ls docs/done` lists them in order
 (`docs/WORKFLOW.md` "End of every task").
 
 ## Next
@@ -99,5 +99,5 @@ Michael on 2026-12-15; one issue each, #52–#65:
 
 One file per decision in `docs/decisions/`, named
 `<date>-<topic>.md`, each with the date and who decided; `ls docs/decisions`
-lists them in order. Michael's decisions and agents' proposals open for
+lists them in order and `head -qn1 docs/decisions/*.md` prints their titles. Michael's decisions and agents' proposals open for
 review are both there (`docs/WORKFLOW.md` "End of every task").

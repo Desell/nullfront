@@ -1,4 +1,4 @@
-# Platforms
+# Platforms: mainly PC, mobile out, consoles a maybe
 
 * **Date:** 2026-12-14
 * **By:** Michael

@@ -1,4 +1,4 @@
-# Logo
+# Logo rebuilt as vector outlines from Michael's draft
 
 * **Date:** 2026-12-14
 * **By:** Michael (draft), Claude (vector)

@@ -6,7 +6,9 @@ session can pick up where the last one stopped.
 ## Every session
 
 1. **Read `docs/STATUS.md` first.** It says the current milestone, what is
-   done, what is next and what is undecided. Do not re-read the whole repo.
+   next and what is undecided. What is done and decided is one file each in
+   `docs/done/` and `docs/decisions/`; `head -qn1 docs/decisions/*.md` lists
+   the decisions in one go. Do not re-read the whole repo.
 2. **Read only what the task needs.** Open the files named in STATUS.md or
    the task; search (`grep`, `find`) before opening whole folders. Large
    files (GUT in `addons/gut/`, art in `docs/art/`) are almost never needed.
@@ -40,7 +42,8 @@ rule, design or behaviour) still gets step 2, but as a short trivial check by an
 independent reviewer on a cheap model instead of the full review.
 
 1. **Developer agent opens the PR.** Branch, small commits, CI green, PR body
-   says what changed and how it was checked. STATUS.md updated (see below).
+   says what changed and how it was checked. Done line and decision files
+   added (see "End of every task").
    Tests meet the definition of done in `docs/QA.md` §9.
 2. **An unbiased reviewer agent reviews it.** A separate session that did not
    write the change and gets no access to the developer's reasoning or chat:
@@ -121,8 +124,8 @@ never edit the same lines. Write them as they will read **after the PR
 merges** ("PR #12", not "in review"):
 
 * **Done line:** one new file `docs/done/<YYYY-MM-DD>-pr<NNN>-<topic>.md`
-  holding one line: what was done, with the PR (`(PR #12)`). Use the day you
-  open the PR; rename the file once the PR number is known.
+  holding one line: what was done, with the PR (`(PR #12)`). Add it right
+  after opening the PR, when its number is known, dated that day.
 * **Decisions:** one new file per decision,
   `docs/decisions/<YYYY-MM-DD>-<topic>.md`, with a short title, the date, who
   decided (Michael's words quoted, or "Claude, open for review" for a
@@ -132,7 +135,8 @@ merges** ("PR #12", not "in review"):
 
 Only the project manager rewrites STATUS **Current milestone** and **Next**,
 when a milestone or the top of the backlog changes. A task never edits other
-tasks' files.
+tasks' files. If two PRs still conflict in STATUS (Open questions, Action
+points), keep both sides.
 
 If a decision changes the design, update `docs/GDD.md` or `docs/PLAN.md` too.
 

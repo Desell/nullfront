@@ -1,4 +1,4 @@
-# UX
+# UX: diegetic first, console focus, both input devices
 
 * **Date:** 2026-12-14
 * **By:** Claude (UX.md), open for review

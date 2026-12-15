@@ -128,7 +128,7 @@ goes through the normal PR flow once Michael approves.
 
 | # | Action | Theme | Owner | Issue |
 |---|---|---|---|---|
-| A1 | PRs stop editing shared STATUS lists: Done lines become one file per PR (the merger can't push to `main`, so it doesn't write them), and only the PM rewrites Next. Key decisions become one file per decision, so no two PRs touch the same lines | A | Project manager (rule), merger | #52 |
+| A1 | PRs stop editing STATUS Done and Next; the merger adds the Done line after each merge. Key decisions become one file per decision, so no two PRs touch the same lines | A | Project manager (rule), merger | #52 |
 | A2 | One merge-order list in a pinned issue; each brief names open PRs on the same files; two PRs on one rule doc run one after the other; developers merge `main` as soon as an overlapping PR lands | A | Project manager | #53 |
 | A3 | A check that fails when a required workflow didn't start (after #51 lands) | B | Lead developer | #54 |
 | A4 | The PM starts the re-review as soon as a high finding is answered | D | Project manager | #55 |
@@ -142,6 +142,11 @@ goes through the normal PR flow once Michael approves.
 | A12 | One digest of the 13 open decisions, each with a recommendation and what it blocks | E | Project manager prepares, Michael decides | #63 |
 | A13 | Process budget until M2 ships: recommended, no new process rules except these action points | E | Michael decides | #64 |
 | A14 | After-merge check for default-branch-only workflows; vendored `action.yml` snapshots or read access to public action repos | B | Lead developer; Michael for the environment | #65 |
+
+*Note, 2026-12-15 (PR #84):* A1 was built with one change from the
+approved wording: the merger can't push to `main`, so each PR adds its own
+Done line as a file in `docs/done/` instead of the merger writing it. The
+aim (no two PRs edit the same lines) is unchanged.
 
 **Suggested order:** A12 and A13 first (they are Michael's), then A11 so the
 next M2 developer has a ready item, then A1, A2, A4 and A8, which remove most
