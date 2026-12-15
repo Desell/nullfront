@@ -1,6 +1,6 @@
 # Space Simulation Game — Master Design Document
 
-*Status: Living Document (Updated Dec 14, 2026)*
+*Status: Living Document (Updated Dec 15, 2026)*
 *Engine: Godot | Tooling: Blender + Claude Code*
 
 ---

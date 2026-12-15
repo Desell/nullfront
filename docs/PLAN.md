@@ -57,7 +57,7 @@ Three throwaway test scenes that prove the riskiest scale early, before content 
 
 ### M2 — Bridge: Flight, Star Map & Time/Fuel Planner
 * **Scope:** Orbital phase (GDD Phase 1 & 3): real-time flight in the system, with chunked time costs for fast travel.
-* **Deliverables:** Helm controls (physical levers/switch banks) for real-time flight within the system, plus fast travel between planets that costs fixed time chunks (GDD §2, Real Time by Default); holo star map; **system countdown** to The Nothing; Time & Fuel Planner screen (diegetic, green/teal CRT) showing chunk costs for travel, scan, repair; long-range scan of planets/anomalies; emergency jump lever; jump to next system (one-directional, prior system removed from map).
+* **Deliverables:** Helm controls (physical levers/switch banks) for real-time flight within the system, plus fast travel between planets that costs fixed time chunks (GDD §2, Real Time by Default); holo star map; **system countdown** to The Nothing; Time & Fuel Planner screen (diegetic, green/teal CRT) showing chunk costs for travel, scan, repair; long-range scan of planets/anomalies; emergency jump lever; jump to next system after a short real-time spool-up (one-directional, prior system removed from map).
 * **Depends on:** M1
 * **Done when:** Solo player arrives in a generated system, scans 2+ planets, travels between them, watches time and fuel drop by fixed chunks, and jumps out before the countdown hits zero. *(Decided Dec 15, 2026: in M2 the countdown reaching zero ends the run with a placeholder "ship lost" screen; the real rules for being caught by The Nothing come in M9, Open Question 12.)*
 
