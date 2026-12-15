@@ -42,6 +42,9 @@ SETTLE = timedelta(minutes=20)
 CHAIN_EARLY = timedelta(minutes=2)
 CHAIN_LATE = timedelta(minutes=15)
 
+# GitHub returns at most this many results for a filtered runs query.
+RUNS_CAP = 1000
+
 Run = dict  # a workflow run as the REST API returns it
 
 
@@ -184,6 +187,11 @@ def main() -> int:
             problems += startup_failures(runs, since)
             problems += broken_chains(runs, config["after_run"], since, now)
             checked.append(f"{len(runs)} runs since {stamp}")
+            if len(runs) >= RUNS_CAP:
+                problems.append(
+                    f"the runs list stopped at GitHub's {RUNS_CAP}-result cap, so older runs "
+                    "were not checked: run more often or with a smaller --hours"
+                )
         for pr in prs:
             sha = pr["head"]["sha"]
             head_runs = api.pages(f"actions/runs?head_sha={sha}", "workflow_runs")
@@ -195,7 +203,8 @@ def main() -> int:
             conflicted = False
             if not {workflow_file(r) for r in head_runs} & set(config["per_pr_head"]):
                 full = pr if "mergeable" in pr else api.get(f"pulls/{pr['number']}")
-                conflicted = full.get("mergeable") is False
+                # None: GitHub is still working it out; skip, try next night.
+                conflicted = full.get("mergeable") is not True
             problems += missing_for_head(
                 pr["number"], sha, head_runs, config["per_pr_head"], committed, now, conflicted
             )
