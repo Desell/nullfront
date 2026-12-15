@@ -3,6 +3,7 @@ broken example. Run: python3 -m unittest discover -s tools/ci/tests"""
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import unittest
@@ -233,9 +234,21 @@ class CodePatternTest(unittest.TestCase):
         self.assertEqual(len(self.check("\tvar s = get_parent().get_parent()\n")), 1)
 
 
+def with_snapshots(files: dict[str, str]) -> dict[str, str]:
+    """Adds an up-to-date action.yml snapshot for every action the files pin."""
+    files = dict(files)
+    manifest = {}
+    for action, pin in check_repo.workflow_pins(repo(files)).items():
+        path = f"tools/ci/actions/{action}/action.yml"
+        files[path] = "name: x\n"
+        manifest[action] = {"sha": pin.sha, "version": pin.version, "file": path}
+    files[check_repo.ACTION_PINS] = json.dumps(manifest)
+    return files
+
+
 class WorkflowTest(unittest.TestCase):
     def check(self, body: str) -> list[str]:
-        return check_repo.check_workflows(repo({".github/workflows/a.yml": body}))
+        return check_repo.check_workflows(repo(with_snapshots({".github/workflows/a.yml": body})))
 
     def test_clean(self):
         body = (
@@ -270,8 +283,60 @@ class WorkflowTest(unittest.TestCase):
         files = {".github/labeler.yml": "pull_request_target\n", "docs/a.md": "uses: x@v1\n"}
         self.assertEqual(check_repo.check_workflows(repo(files)), [])
 
+    def test_one_sha_per_action(self):
+        body = f"- uses: actions/cache@{'a' * 40}\n- uses: actions/cache@{'b' * 40}\n"
+        problems = self.check(body)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("one SHA per action", problems[0])
+
     def test_real_workflows_pass(self):
         self.assertEqual(check_repo.check_workflows(check_repo.load_repo()), [])
+
+
+class ActionSnapshotTest(unittest.TestCase):
+    WORKFLOW = {".github/workflows/a.yml": f"      - uses: actions/cache@{'a' * 40} # v6.1.0\n"}
+
+    def check(self, files: dict[str, str]) -> list[str]:
+        return check_repo.check_action_snapshots(repo(files))
+
+    def test_clean(self):
+        files = with_snapshots(self.WORKFLOW)
+        self.assertEqual(self.check(files), [])
+        manifest = json.loads(files[check_repo.ACTION_PINS])
+        self.assertEqual(manifest["actions/cache"]["version"], "v6.1.0")
+
+    def test_no_snapshot(self):
+        files = self.WORKFLOW | {check_repo.ACTION_PINS: "{}"}
+        self.assertIn("no action.yml snapshot", self.check(files)[0])
+        self.assertIn("no action.yml snapshot", self.check(dict(self.WORKFLOW))[0])
+
+    def test_snapshot_from_another_sha(self):
+        files = with_snapshots(self.WORKFLOW)
+        files[".github/workflows/a.yml"] = f"      - uses: actions/cache@{'b' * 40}\n"
+        problems = self.check(files)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("snapshot is from aaaaaaa", problems[0])
+
+    def test_snapshot_file_missing(self):
+        files = with_snapshots(self.WORKFLOW)
+        del files["tools/ci/actions/actions/cache/action.yml"]
+        self.assertIn("is missing", self.check(files)[0])
+
+    def test_stale_entry(self):
+        files = with_snapshots(self.WORKFLOW)
+        files[".github/workflows/a.yml"] = "on: push\n"
+        self.assertIn("no longer used", self.check(files)[0])
+
+    def test_bad_json(self):
+        files = with_snapshots(self.WORKFLOW)
+        files[check_repo.ACTION_PINS] = "{"
+        self.assertIn("not valid JSON", self.check(files)[0])
+
+    def test_snapshots_are_vendored(self):
+        files = with_snapshots(self.WORKFLOW)
+        files["tools/ci/actions/actions/upload-artifact/action.yml"] = "x  \n"
+        self.assertEqual(check_repo.check_names(repo(files)), [])
+        self.assertEqual(check_repo.check_text_hygiene(repo(files)), [])
 
 
 if __name__ == "__main__":

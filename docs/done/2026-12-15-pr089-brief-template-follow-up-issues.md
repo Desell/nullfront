@@ -1,0 +1,1 @@
+Town hall A6 and A9: brief template for developer and reviewer sessions (`docs/PROCESS.md` §6 rule 1); STATUS Next follow-ups filed as issues #87, #88 (with #78–#82) and deferred findings link their issue (`docs/WORKFLOW.md` step 4) (PR #89).

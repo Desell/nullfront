@@ -1,0 +1,6 @@
+# Town hall action points A1–A14 approved
+
+* **Date:** 2026-12-15
+* **By:** Michael
+
+Town hall action points A1–A14 approved; until M2 ships, no new process rules except those action points (A13). Proposed by the project manager; Michael: "Yes"

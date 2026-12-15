@@ -143,6 +143,11 @@ goes through the normal PR flow once Michael approves.
 | A13 | Process budget until M2 ships: recommended, no new process rules except these action points | E | Michael decides | #64 |
 | A14 | After-merge check for default-branch-only workflows; vendored `action.yml` snapshots or read access to public action repos | B | Lead developer; Michael for the environment | #65 |
 
+*Note, 2026-12-15 (PR #84):* A1 was built with one change from the
+approved wording: the merger can't push to `main`, so each PR adds its own
+Done line as a file in `docs/done/` instead of the merger writing it. The
+aim (no two PRs edit the same lines) is unchanged.
+
 **Suggested order:** A12 and A13 first (they are Michael's), then A11 so the
 next M2 developer has a ready item, then A1, A2, A4 and A8, which remove most
 of the rework. A5 waits until A1 and A8 have landed, since it moves the same
