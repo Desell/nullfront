@@ -22,7 +22,7 @@ never holds two roles on the same PR (a developer never reviews its own PR).
 | **QA lead** | Tests, the milestone "done when" checks, playtest scripts and the bug backlog; decides when a milestone is verified | Fix the bugs they file in the same PR they review |
 | **Architect** | `docs/ARCHITECTURE.md` (§2): module boundaries, dependencies, network authority. Approves standards changes through ADRs (`docs/adr/README.md` says how) | Review code style |
 | **Lead developer** | `docs/CODING_STANDARDS.md`, CI, tooling, lint, test harness; the "Lead developer review" in that file | Approve their own standards changes alone (ADR, see `docs/adr/README.md`) |
-| **Developer** | One backlog item per PR, end to end: branch, code, tests, its Done line and decision files (WORKFLOW "End of every task"), answers to every finding | Review or merge their own PR |
+| **Developer** | One backlog item per PR, end to end: branch, code, tests, its Done line and decision files (WORKFLOW "End of every task"), answers to every high and medium finding | Review or merge their own PR |
 | **Independent reviewer** | One review lens on one PR (§2), with no access to the developer's reasoning | Approve, merge, push or edit the branch |
 | **Merger** (one named session, set by the project manager) | Merging PRs that meet the readiness bar (§5), under Michael's standing approval; keep-both resolution of doc conflicts; checking `main`'s CI after each merge | Merge a PR that misses the bar, resolve code or workflow conflicts itself (it sends them back to the developer), approve PRs |
 
@@ -138,7 +138,7 @@ An item is **Done** when:
 
 - [ ] Its PR(s) are merged (by Michael or by the merger under §5).
 - [ ] Acceptance criteria met and checked by a reviewer (tests, plus the game run for behaviour).
-- [ ] CI green; required review lenses posted; every finding answered. A trivial doc edit has the §6 trivial check instead of lenses.
+- [ ] CI green; required review lenses posted; every high and medium finding answered (low: §6 rule 5). A trivial doc edit has the §6 trivial check instead of lenses.
 - [ ] Tests cover the new behaviour; Blender sources committed when assets changed.
 - [ ] The PR's Done line and any decision files added (WORKFLOW "End of every task"); GDD/PLAN updated if a decision changed them.
 - [ ] Follow-ups filed as new issues, not left in PR comments.
