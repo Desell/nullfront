@@ -1,0 +1,1 @@
+Town hall process fixes (A1, A2, A4, A8): Done lines and decisions are one file each in `docs/done/` and `docs/decisions/` (34 decisions and 21 Done lines moved out of STATUS.md); merge-order list in issue #83 and parallel-work rules, `docs/PROCESS.md` §4.7; re-review starts when a high finding is answered (§3.4); one review comment format (`docs/WORKFLOW.md` step 3) (PR #84).
