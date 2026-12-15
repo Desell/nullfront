@@ -85,6 +85,15 @@ class PrHeadTest(unittest.TestCase):
     def test_old_head_with_no_runs_fails(self):
         self.assertEqual(len(self.check([])), 3)
 
+    def test_conflicted_pr_with_no_runs_is_left_to_the_conflict(self):
+        problems = wh.missing_for_head(9, SHA, [], self.REQUIRED, self.OLD_COMMIT, NOW, True)
+        self.assertEqual(problems, [])
+        # A conflict doesn't excuse a partial set of runs.
+        problems = wh.missing_for_head(
+            9, SHA, [run("ci.yml")], self.REQUIRED, self.OLD_COMMIT, NOW, True
+        )
+        self.assertEqual(len(problems), 2)
+
 
 class ChainTest(unittest.TestCase):
     AFTER = {"board-trigger.yml": ["labeler.yml", "board.yml"]}

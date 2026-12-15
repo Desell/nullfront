@@ -68,14 +68,23 @@ def startup_failures(runs: list[Run], since: datetime) -> list[str]:
 
 
 def missing_for_head(
-    pr: int, sha: str, head_runs: list[Run], required: list[str], committed: datetime, now: datetime
+    pr: int,
+    sha: str,
+    head_runs: list[Run],
+    required: list[str],
+    committed: datetime,
+    now: datetime,
+    conflicted: bool = False,
 ) -> list[str]:
     """Problems for one PR head. With no run at all, a head younger than SETTLE
-    may just not have started yet; once any required run exists, the push event
-    has fired, so every other required workflow must have run too."""
+    may just not have started yet, and GitHub starts no pull_request run while
+    the PR has a merge conflict (the conflict is the visible problem then);
+    once any required run exists, the push event has fired, so every other
+    required workflow must have run too."""
     have = {workflow_file(r) for r in head_runs}
     missing = [w for w in required if w not in have]
-    if not missing or (not have & set(required) and now - committed < SETTLE):
+    none_yet = not have & set(required)
+    if not missing or (none_yet and (conflicted or now - committed < SETTLE)):
         return []
     return [f"PR #{pr} head {sha[:7]}: no run of {w} (required for every PR head)" for w in missing]
 
@@ -182,8 +191,13 @@ def main() -> int:
             committed = when(commit["commit"]["committer"]["date"])
             if args.pr:
                 problems += startup_failures(head_runs, since)
+            # Only the single-PR endpoint says whether the PR has a conflict.
+            conflicted = False
+            if not {workflow_file(r) for r in head_runs} & set(config["per_pr_head"]):
+                full = pr if "mergeable" in pr else api.get(f"pulls/{pr['number']}")
+                conflicted = full.get("mergeable") is False
             problems += missing_for_head(
-                pr["number"], sha, head_runs, config["per_pr_head"], committed, now
+                pr["number"], sha, head_runs, config["per_pr_head"], committed, now, conflicted
             )
         checked.append(f"{len(prs)} open PR head(s)")
     except (urllib.error.URLError, KeyError, ValueError) as err:
