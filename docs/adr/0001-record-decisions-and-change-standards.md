@@ -1,8 +1,8 @@
 # ADR 0001: Record decisions as ADRs; change standards only through them
 
-* **Status:** Proposed (2026-12-14)
+* **Status:** Accepted (2026-12-14)
 * **Owner:** architect and lead developer
-* **Decided by:** Michael (pending: set to Accepted once he confirms, PR #42)
+* **Decided by:** Michael (accepted as proposed, 2026-12-14)
 
 ## Context
 

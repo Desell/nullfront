@@ -25,12 +25,9 @@ Every PR also gets the base review (docs/WORKFLOW.md, Reviewer checklist).
 
 ## Developer checklist
 
-Items marked † come from the engineering standards work and aren't on `main`
-yet: tick them N/A until `docs/CODING_STANDARDS.md` exists (docs/PROCESS.md §2).
-
-- [ ] † `tools/lint.sh` passes locally (gdformat, gdlint, repo naming/layout checks; the pre-commit hook runs it)
-- [ ] † Follows docs/CODING_STANDARDS.md: static types, no hard-coded content, server-only guards with `push_error` not `assert`
-- [ ] † Respects docs/ARCHITECTURE.md module dependencies and authority; any new rule or exception has an ADR in `docs/adr/`
+- [ ] `tools/lint.sh` passes locally (gdformat, gdlint, repo naming/layout checks; the pre-commit hook runs it)
+- [ ] Follows docs/CODING_STANDARDS.md: static types, no hard-coded content, server-only guards with `push_error` not `assert`
+- [ ] Respects docs/ARCHITECTURE.md module dependencies and authority; any new rule or exception has an ADR in `docs/adr/`
 - [ ] Generated sidecars committed (`.uid` for new scripts, `.import` for new imported assets)
 - [ ] Tests cover the new behaviour; CI green
 - [ ] Blender sources in `art/blender/` (`.blend` via LFS) when assets changed

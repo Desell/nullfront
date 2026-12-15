@@ -61,6 +61,22 @@ w api -X PUT "repos/$REPO/actions/permissions/workflow" \
   -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
 echo "default_workflow_permissions=read"
 
+echo "== Environment project-board: holds PROJECT_TOKEN, usable from main only"
+# The board workflow (.github/workflows/board.yml) reads its token from this
+# environment. Only runs on main may use it, so a workflow pushed on another
+# branch can't read the secret. The secret itself is added by the owner
+# (docs/REPO.md §3): gh secret set PROJECT_TOKEN --env project-board
+w api -X PUT "repos/$REPO/environments/project-board" --input - --jq '"environment \(.name)"' <<'JSON'
+{ "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }
+JSON
+if (( dry )) || ! gh api "repos/$REPO/environments/project-board/deployment-branch-policies" \
+  --jq '.branch_policies[] | select(.name == "main" and .type == "branch") | .id' | grep -q .; then
+  w api -X POST "repos/$REPO/environments/project-board/deployment-branch-policies" \
+    -f name=main -f type=branch --jq '"branch policy: \(.name)"'
+else
+  echo "branch policy: main (already there)"
+fi
+
 upsert_ruleset() { # json-file [jq-filter]
   local body name id
   body="$(jq "${2:-.}" "$1")"
