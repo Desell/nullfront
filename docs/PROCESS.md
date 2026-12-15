@@ -61,8 +61,9 @@ label; a label still on the PR means the lens is required.
 | Process docs (`CLAUDE.md`, `docs/WORKFLOW.md`, `docs/PROCESS.md`) | `area:process` | `review:lead-dev` | This file |
 
 **Every PR also gets the base review** in `docs/WORKFLOW.md` (Reviewer
-checklist), except a trivial doc edit (§6), which gets no independent review: CI read, tests run, the game run when behaviour changed, GDD
-guardrails, STATUS.md. The first reviewer started on a PR does the base
+checklist): CI read, tests run, the game run when behaviour changed, GDD
+guardrails, STATUS.md. The only exception is a trivial doc edit, whose base
+review is the shorter trivial check (§6). The first reviewer started on a PR does the base
 review as well as its own lens; when a PR changes behaviour, that reviewer
 also checks the linked item's acceptance criteria as QA.
 
@@ -96,7 +97,7 @@ Lenses are what is checked; sessions are what costs credits.
    * Developer vs reviewer, or two reviewers who contradict each other: the lead for that area decides, with a short comment on the PR (engine lead for code and performance, art lead for assets, UX lead for UX, architect for structure, lead developer for standards and tooling).
    * The lead's call is final for the PR, unless it changes the design, a standard or scope: then the project manager puts it to Michael as one question with a recommendation, and the PR waits only on that point.
    * Michael's decision goes into STATUS.md **Key decisions** (and the GDD/PLAN, or an ADR for a standard).
-6. **Ready to merge** when CI is green, every `review:*` lens has posted, every finding has an answer, and no escalation is open. The project manager tells Michael; **only Michael merges.**
+6. **Ready to merge** when CI is green, every `review:*` lens has posted (for a trivial doc edit, the §6 trivial check), every finding has an answer, and no escalation is open. The project manager tells Michael; **only Michael merges.**
 
 ---
 
@@ -136,7 +137,7 @@ An item is **Done** when:
 
 - [ ] Its PR(s) are merged by Michael.
 - [ ] Acceptance criteria met and checked by a reviewer (tests, plus the game run for behaviour).
-- [ ] CI green; required review lenses posted; every finding answered. A trivial doc edit has no lenses; it has the §6 check instead.
+- [ ] CI green; required review lenses posted; every finding answered. A trivial doc edit has the §6 trivial check instead of lenses.
 - [ ] Tests cover the new behaviour; Blender sources committed when assets changed.
 - [ ] `docs/STATUS.md` updated in the PR (written as after merge); GDD/PLAN updated if a decision changed them.
 - [ ] Follow-ups filed as new issues, not left in PR comments.
@@ -228,20 +229,25 @@ skipping a check that matters.
    and any re-review of a high finding (§3.4) use the most capable model.
    When both fit, the most capable model wins. The project manager picks the
    model in the brief.
-3. **Independent review where it pays.** A PR gets its review lenses as in
-   §2 unless it is a **trivial doc edit**: it touches only paths that
-   `.github/labeler.yml` gives no `review:*` label (such as
-   `docs/STATUS.md` or `README.md`), and changes no rule, design or
-   behaviour there (typos, wording, links, formatting, STATUS.md lines). Any
-   change to a rule, standard or design doc (`CLAUDE.md`, `docs/WORKFLOW.md`,
-   this file, `docs/CODING_STANDARDS.md`, `docs/ARCHITECTURE.md`, an ADR, the
-   GDD or PLAN) is never trivial, however small: those paths carry a
-   `review:*` label. If in doubt, it is not trivial.
-   * The developer writes "Trivial doc edit, no independent review (PROCESS
-     §6)" in the PR body. CI must still be green.
-   * The developer does not judge its own PR alone: before merging, whoever
-     merges (the merger or Michael) checks that the diff fits this rule and
-     says so on the PR. If it doesn't, the PR goes through §2 as usual.
+3. **Light review for trivial doc edits.** A PR gets its review lenses as
+   in §2 unless it is a **trivial doc edit**, which gets only the trivial
+   check below. A trivial doc edit changes only these files, and no rule,
+   design or behaviour in them:
+   * `docs/STATUS.md`, except the **Key decisions** and **Action points**
+     sections;
+   * `README.md`.
+
+   Every other file is never trivial, however small the change: rule,
+   standard and design docs (including `docs/REPO.md`, `docs/QA.md`,
+   `docs/BLENDER_PIPELINE.md`, `docs/FLIGHT_MODEL.md`, `SECURITY.md`), code
+   and config. A typo there gets its normal lenses, on a cheap model (rule 2).
+   If in doubt, it is not trivial.
+   * The developer writes "Trivial doc edit (PROCESS §6)" in the PR body. CI
+     must still be green.
+   * **Trivial check.** One independent reviewer session (§3.1), on a cheap
+     model, reads the diff and posts `**Review: trivial**` saying whether it
+     fits this rule. This is the PR's base review: no tests, game run or
+     other lens. If it doesn't fit, the PR goes through §2 as usual.
 4. **Town hall: learn from rework.** The project manager holds a town hall
    at each milestone end, or when Michael asks. It collects where effort was
    lost to rework (PRs reopened or rewritten, findings that came back,

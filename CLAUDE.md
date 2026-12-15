@@ -22,7 +22,7 @@ Before implementing any feature, scene, shader, or Blender asset, read and follo
 - Before a task's PR is final, update docs/STATUS.md.
 
 ## PR Flow (required; details and reviewer checklist in docs/WORKFLOW.md)
-- Developer opens the PR; a separate unbiased reviewer agent (no access to the developer's reasoning) reviews it, running the game/tests when behaviour changed. Only trivial doc edits skip this (docs/PROCESS.md §6).
+- Developer opens the PR; a separate unbiased reviewer agent (no access to the developer's reasoning) reviews it, running the game/tests when behaviour changed. Trivial doc edits get a shorter check instead (docs/PROCESS.md §6).
 - Reviewer posts findings as PR comments only: never approves, merges or edits the branch.
 - Developer replies to every finding with the fix or the reason it isn't fixed. Only Michael merges.
 - Which reviewers a PR needs (by what it touches), roles, the board and Definition of Ready/Done: docs/PROCESS.md.

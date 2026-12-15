@@ -35,10 +35,10 @@ session can pick up where the last one stopped.
 ## Pull request flow (required)
 
 Every change goes through this flow. No step is skipped, including for
-docs-only PRs, with one exception: a trivial doc edit, as defined in
-`docs/PROCESS.md` §6 (only unlabelled paths such as STATUS.md, and no rule,
-design or behaviour change), skips the independent review, steps 2 to 4;
-whoever merges checks that it qualifies.
+docs-only PRs. A trivial doc edit (`docs/PROCESS.md` §6: only STATUS.md
+outside Key decisions and Action points, or README.md, changing no rule,
+design or behaviour) still gets step 2, but as a short trivial check by an
+independent reviewer on a cheap model instead of the full review.
 
 1. **Developer agent opens the PR.** Branch, small commits, CI green, PR body
    says what changed and how it was checked. STATUS.md updated (see below).
