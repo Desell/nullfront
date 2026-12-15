@@ -158,8 +158,13 @@ func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	draw_rect(rect, token(&"ui_ink"))
 	var shade := Color(0, 0, 0, SCANLINE_ALPHA)
+	# One draw command for every scanline (one per row would be ~150 canvas
+	# objects per screen, PR #107 performance review).
+	var scan := PackedVector2Array()
 	for y: int in range(0, int(size.y), SCANLINE_STEP):
-		draw_line(Vector2(0, y), Vector2(size.x, y), shade)
+		scan.append(Vector2(0, y))
+		scan.append(Vector2(size.x, y))
+	draw_multiline(scan, shade)
 	var r := rect.grow(-FRAME_INSET)
 	var frame := PackedVector2Array(
 		[
