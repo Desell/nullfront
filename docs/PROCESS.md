@@ -97,7 +97,7 @@ Lenses are what is checked; sessions are what costs credits.
    * Developer vs reviewer, or two reviewers who contradict each other: the lead for that area decides, with a short comment on the PR (engine lead for code and performance, art lead for assets, UX lead for UX, architect for structure, lead developer for standards and tooling).
    * The lead's call is final for the PR, unless it changes the design, a standard or scope: then the project manager puts it to Michael as one question with a recommendation, and the PR waits only on that point.
    * Michael's decision goes into STATUS.md **Key decisions** (and the GDD/PLAN, or an ADR for a standard).
-6. **Ready to merge** when CI is green, every `review:*` lens has posted, every finding has an answer, and no escalation is open. It is then merged as described in §5: by the merger under Michael's standing approval, or by Michael.
+6. **Ready to merge** when it meets the readiness bar in §5. It is then merged as §5 describes: by the merger under Michael's standing approval, or by Michael.
 
 ---
 
@@ -228,11 +228,17 @@ merger role is recorded in `docs/STATUS.md` (Key decisions).
 
 **A PR is ready only when all of these hold:**
 
-1. **Reviewed.** Every `review:*` lens on the PR (§2) has posted a review
-   by an independent reviewer (§3.1).
-2. **High findings re-reviewed.** If any high finding was raised, a
-   reviewer has re-reviewed the fix (§3.4) and confirmed it, on the head
-   commit or one whose later changes are only `main` merged in.
+1. **Reviewed.** At least one independent reviewer (§3.1) has reviewed the
+   PR, and every lens it needs has posted: the base review plus every lens
+   the §2 routing matrix gives for the paths it changes. The matrix decides,
+   not the labels: a missing or removed `review:*` label doesn't remove a
+   lens. A PR that no independent reviewer has read is never merged by the
+   merger, whatever exemption it claims.
+2. **High findings closed.** Every high finding is either fixed and the fix
+   confirmed by a reviewer's re-review (§3.4), on the head commit or one whose
+   later changes are only `main` merged in; or answered "not fixed" and
+   accepted by that reviewer in a comment, or ruled on by the area lead
+   (§3.5).
 3. **Every finding answered** (§3.3, WORKFLOW step 4). A medium or low
    finding is resolved by a fix on the branch, or by a reason the reviewer
    hasn't contested. A contested one goes to the area lead (§3.5) and is
