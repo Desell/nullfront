@@ -56,17 +56,19 @@ independent reviewer on a cheap model instead of the full review.
 3. **The reviewer leaves findings as one PR comment.** A single issue
    comment (not a GitHub review) that starts with `**Review: <lens>**` (one
    line per lens when a session runs several; `**Re-review: <lens>**` for a
-   re-review), says what was checked and run, then numbered findings, each
+   re-review), says what was checked and run, then numbered findings
+   (correctness, not style: `docs/PROCESS.md` §6 rule 5), each
    with a severity (high / medium / low) and the evidence (what was run, what
    was seen), and ends with a verdict. Inline comments may add detail on the
    lines they concern, but every finding is in the summary comment, so the
    merger can count lenses from those comments alone. The reviewer never
    approves, merges, pushes or edits the branch.
-4. **The developer answers every finding.** For each one: fix it and reply with
+4. **The developer answers every high and medium finding.** For each one: fix it and reply with
    the commit and what changed, or reply with the reason it is not fixed (out
    of scope, disagree, or deferred to a follow-up issue, which the reply
    links). Inline threads get a reply in the thread, then are resolved once fixed; numbered findings in a review body get
-   one reply comment answering each number. No finding is left unanswered. CI
+   one reply comment answering each number. No high or medium finding is left unanswered; low findings are optional
+   (`docs/PROCESS.md` §6 rule 5). CI
    must be green again after the fixes.
 5. **The PR is merged.** Michael merges, or the merger agent merges under
    Michael's standing approval once the PR meets the readiness bar in

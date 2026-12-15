@@ -92,8 +92,8 @@ Lenses are what is checked; sessions are what costs credits.
 
 1. **Independent.** Each reviewer gets only the PR (diff, description, CI) and the repo, never the developer's chat or the other reviewers' findings. Reviewers do not read each other's comments before posting.
 2. **Findings as PR comments.** As in `docs/WORKFLOW.md` step 3, with severity and evidence. Each review starts with its lens: `**Review: performance**`.
-3. **Developer answers all.** Every finding from every lens gets a fix or a reason, as in WORKFLOW step 4. A fix asked for by one lens that touches another lens's area is mentioned in the reply.
-4. **Re-review.** When the developer answers a high-severity finding (fixed or "not fixed"), the project manager starts the re-review right away, without waiting to be asked: one reviewer session, scoped to the answered findings and the diff since the review. Medium and low findings are closed by the developer's reply.
+3. **Developer answers all.** Every high and medium finding from every lens gets a fix or a reason, as in WORKFLOW step 4 (low findings: §6 rule 5). A fix asked for by one lens that touches another lens's area is mentioned in the reply.
+4. **Re-review.** When the developer answers a high-severity finding (fixed or "not fixed"), the project manager starts the re-review right away, without waiting to be asked: one reviewer session, scoped to the answered findings and the diff since the review. Medium findings are closed by the developer's reply.
 5. **Disagreements.**
    * Developer vs reviewer, or two reviewers who contradict each other: the lead for that area decides, with a short comment on the PR (engine lead for code and performance, art lead for assets, UX lead for UX, architect for structure, lead developer for standards and tooling).
    * The lead's call is final for the PR, unless it changes the design, a standard or scope: then the project manager puts it to Michael as one question with a recommendation, and the PR waits only on that point.
@@ -251,10 +251,10 @@ merger role is recorded in `docs/STATUS.md` (Key decisions).
    later changes are only `main` merged in; or answered "not fixed" and
    accepted by that reviewer in a comment, or ruled on by the area lead
    (§3.5).
-3. **Every finding answered** (§3.3, WORKFLOW step 4). A medium or low
-   finding is resolved by a fix on the branch, or by a reason the reviewer
+3. **Every high and medium finding answered** (§3.3, WORKFLOW step 4). A
+   medium finding is resolved by a fix on the branch, or by a reason the reviewer
    hasn't contested. A contested one goes to the area lead (§3.5) and is
-   open until the lead decides.
+   open until the lead decides. Low findings never block (§6 rule 5).
 4. **No open escalation:** nothing put to Michael (§3.5) is waiting for his
    answer.
 5. **Design changes trace to Michael.** A change to the GDD, PLAN or scope
@@ -300,10 +300,10 @@ skipping a check that matters.
    * **Terms:** any word the repo doesn't define yet, defined or linked.
    * **Michael's words:** his decision quoted verbatim, with where and when he said it, for anything the task records as decided.
    * **Overlap:** open PRs that touch the same files, with their head commits (§4.7, issue #83).
-   * **Model, size and lenses:** the model (rule 2), the size and the review lenses the PR will need (§2).
+   * **Model, effort, size and lenses:** the model (rule 2), its effort level (rule 2), the size and the review lenses the PR will need (§2).
 
    A reviewer brief has the role, the PR number, its lenses and checklists,
-   the model, and the review format (`docs/WORKFLOW.md` step 3); never the
+   the model and effort, and the review format (`docs/WORKFLOW.md` step 3); never the
    developer's reasoning (§3.1).
 2. **The cheapest model that fits.** Routine work runs on a cheaper, faster
    model:
@@ -317,7 +317,10 @@ skipping a check that matters.
    larger PR, any re-review of a high finding (§3.4), judging whether a
    PR's reviews meet the readiness bar (§5) and resolving any merge
    conflict use the most capable model. When both fit, the most capable
-   model wins. The project manager picks the model in the brief.
+   model wins. The project manager picks the model in the brief, and next
+   to it the effort level: low for the routine work above, high for code,
+   architecture, standards and tricky bugs, medium otherwise; max only when
+   Michael asks.
 3. **Light review for trivial doc edits.** A PR gets its review lenses as
    in §2 unless it is a **trivial doc edit**, which gets only the trivial
    check below. A trivial doc edit changes only these files, and no rule,
@@ -347,4 +350,12 @@ skipping a check that matters.
    briefs that were missing a file or a decision, long CI fix loops) and
    turns each into an action point: a change to a brief, checklist or rule,
    with an owner. Action points go in `docs/STATUS.md` **Action points**
-   until done. A rule change follows the normal PR flow.
+   until done. A rule change follows the normal PR flow. Before each town
+   hall, the project manager records token usage from `/usage` and
+   `/insights`, where the sessions offer them, in the town hall notes, so
+   rework is weighed by what it cost.
+5. **Reviews look for correctness, not style.** Reviewers report what is
+   wrong: bugs, broken rules or standards, missing tests, behaviour that
+   doesn't match the brief. Style and taste are not findings (`tools/lint.sh`
+   owns formatting). A low finding is optional: the developer may fix it,
+   but it needs no reply, no re-review and never blocks a merge.
