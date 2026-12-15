@@ -1,0 +1,1 @@
+CLAUDE.md no longer imports the whole GDD (about 4k tokens less per session). Claude Code hooks in `.claude/settings.json` run `tools/setup_dev.sh` at session start, run `tools/lint.sh` before every `git push` and trim GUT output. Art/Blender and UI/branding rules load from `.claude/rules/` only for matching paths (PR #104).
