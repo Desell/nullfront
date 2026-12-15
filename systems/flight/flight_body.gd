@@ -8,8 +8,21 @@ extends RefCounted
 ##
 ## The interior never moves (GDD §3, decoupled interior/exterior):
 ## ExteriorView reads `get_transform()` and moves the universe camera instead.
+##
+## Owner: the server. ShipFlight steps it from the pilot's input; clients
+## will receive its state in M7 (ADR 0002, ADR 0009).
 
-## Steps with an impact report this; read it right after step().
+## Stick deflection (each axis, 0..1) below which assist treats the axis as
+## untouched and holds or cancels drift on it.
+const STICK_DEADZONE := 0.01
+## Extra separation (m) left between hull and rock after a contact is pushed
+## out, so the next step doesn't start touching.
+const CONTACT_SKIN := 0.01
+
+## Steps with an impact report this; read it right after step(). Empty when
+## nothing was hit, else the strongest hit of the step: {speed: float (m/s
+## along the normal), damage: float (hull points), obstacle: int (index in
+## the ObstacleField), point: Vector3 (world contact point)}.
 var last_impact := {}
 
 var model: FlightModel
@@ -22,6 +35,7 @@ var orientation := Quaternion.IDENTITY
 ## Angular velocity in body axes (rad/s): x pitch, y yaw, z roll.
 var angular_velocity := Vector3.ZERO
 var assist := true
+## Hull points left, 0..model.hull_max (placeholder damage model).
 var hull := 100.0
 ## False when the drive circuit has no power: no thrust, no RCS, no assist.
 var thrusters_powered := true
@@ -155,16 +169,16 @@ func _linear_force(input: FlightInput, dt: float, m: float) -> Vector3:
 	var stick := Vector3(input.thrust.x, input.thrust.y, -input.thrust.z).clampf(-1.0, 1.0)
 	var force := Vector3.ZERO
 	if not assist:
-		for axis in 3:
+		for axis: int in 3:
 			force[axis] = stick[axis] * model.thrust_capacity(axis, stick[axis] > 0.0)
 		return force
 	var v_body := body_velocity()
 	var response := maxf(model.assist_linear_response_s, dt)
-	for axis in 3:
+	for axis: int in 3:
 		var hold := false
 		if input.full_stop:
 			hold = true
-		elif absf(stick[axis]) > 0.01:
+		elif absf(stick[axis]) > STICK_DEADZONE:
 			force[axis] = stick[axis] * model.thrust_capacity(axis, stick[axis] > 0.0)
 			continue
 		elif model.assist_linear == FlightModel.AssistLinear.FULL_STOP:
@@ -181,7 +195,7 @@ func _linear_force(input: FlightInput, dt: float, m: float) -> Vector3:
 		var predicted := speed + force.dot(dir) / m * dt
 		if predicted > cap:
 			force -= dir * ((predicted - cap) * m / dt)
-	for axis in 3:
+	for axis: int in 3:
 		force[axis] = clampf(
 			force[axis], -model.thrust_capacity(axis, false), model.thrust_capacity(axis, true)
 		)
@@ -195,7 +209,7 @@ func _sweep_and_collide(motion: Vector3, obstacles: ObstacleField, m: float) -> 
 	var best_t := INF
 	var best_sphere := -1
 	var best_obstacle := -1
-	for s in model.hull_spheres.size():
+	for s: int in model.hull_spheres.size():
 		var candidate := model.hull_spheres[s]
 		var center := position + basis * Vector3(candidate.x, candidate.y, candidate.z)
 		var hit := obstacles.sweep(center, motion, candidate.w)
@@ -216,7 +230,7 @@ func _sweep_and_collide(motion: Vector3, obstacles: ObstacleField, m: float) -> 
 	var reach := sphere.w + obstacles.radii[best_obstacle]
 	var depth := reach - hull_center.distance_to(rock)
 	if depth > 0.0:
-		at += normal * (depth + 0.01)
+		at += normal * (depth + CONTACT_SKIN)
 	_impact(offset - normal * sphere.w, normal, m, best_obstacle, at)
 	return at - position
 
@@ -242,7 +256,7 @@ func _resolve_overlaps(obstacles: ObstacleField, m: float) -> bool:
 			var depth := sphere.w + obstacles.radii[i] - dist
 			if depth <= 0.0:
 				continue
-			push += normal * (depth + 0.01)
+			push += normal * (depth + CONTACT_SKIN)
 			var r := offset - normal * sphere.w
 			if (velocity + omega.cross(r)).dot(normal) < 0.0 and depth > best_depth:
 				best_depth = depth

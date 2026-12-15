@@ -2,6 +2,9 @@ class_name FlightInput
 extends RefCounted
 ## One physics tick of pilot intent at the helm. HelmControl fills it from
 ## the input map; tests and bots fill it in directly.
+##
+## Owner: the pilot's peer samples it; the server only trusts it after
+## from_array()/sanitized() (ADR 0002).
 
 ## Translation, each -1..1: x starboard, y up, z forward (bow).
 var thrust := Vector3.ZERO
@@ -17,6 +20,7 @@ var assist_presses := 0
 var full_stop := false
 
 
+## A copy with the same values.
 func duplicate() -> FlightInput:
 	var copy := FlightInput.new()
 	copy.thrust = thrust
