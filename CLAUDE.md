@@ -3,7 +3,7 @@
 The Game Design Document, docs/GDD.md, is the source of truth for the game: read the sections a feature, scene, shader or asset touches before building it.
 
 ## Read this first: engineering standards (all code, scenes, data, tooling)
-- Run `tools/setup_dev.sh` once per clone/session (pinned linters + pre-commit hook); run `tools/lint.sh` (`--fix` formats) before every push. Claude Code hooks in `.claude/settings.json` do both for Claude sessions and trim GUT test output (scripts in `tools/claude/hooks/`).
+- Run `tools/setup_dev.sh` once per clone/session (pinned linters + pre-commit hook); run `tools/lint.sh` (`--fix` formats) before every push. Claude Code hooks in `.claude/settings.json` do both for Claude sessions and trim GUT test output (`tools/claude/claude_hooks.py`).
 - Code follows docs/CODING_STANDARDS.md: static typing everywhere (untyped code doesn't compile), signals up / calls down, server-owned shared state with visuals from state, `push_error` + `return` (never `assert`) for guards, no hard-coded content or keys, tests for every behaviour.
 - Structure follows docs/ARCHITECTURE.md: modules in `systems/` only use what `tools/ci/architecture.json` allows; new modules or rule changes need an ADR (docs/adr/README.md).
 

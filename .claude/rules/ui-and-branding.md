@@ -3,11 +3,13 @@ paths:
   - "scenes/ui/**"
   - "systems/ui/**"
   - "assets/branding/**"
+  - "scenes/props/**"
 ---
 
 # UI, HUD and graphic design
 
-Loaded only when working on these files. Source: docs/BRANDING.md ("The
+Loaded only when working on these files (props included, for in-world
+screens and signage). Source: docs/BRANDING.md ("The
 logo as the graphic design standard"), with interaction rules in docs/UX.md.
 
 - All 2D graphic design (menus, HUD, UI, splash, icons, signage) follows the

@@ -54,6 +54,7 @@ area:tooling:
           - "tools/perf/**"
           - "tools/github/**"
           - "tools/*.sh"
+          - "tools/claude/**"
           - "addons/**"
           - ".gutconfig.json"
           - "export_presets.cfg"
@@ -65,6 +66,7 @@ area:process:
   - changed-files:
       - any-glob-to-any-file:
           - "CLAUDE.md"
+          - ".claude/**"
           - "docs/WORKFLOW.md"
           - "docs/PROCESS.md"
           - "docs/CODING_STANDARDS.md"
@@ -134,8 +136,10 @@ review:lead-dev:
           - "tools/perf/**"
           - "tools/github/**"
           - "tools/*.sh"
+          - "tools/claude/**"
           - "addons/**"
           - "CLAUDE.md"
+          - ".claude/**"
           - "docs/WORKFLOW.md"
           - "docs/PROCESS.md"
           - ".gutconfig.json"
