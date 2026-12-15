@@ -1,0 +1,97 @@
+class_name QaMonkey
+extends RefCounted
+## Seeded random play ("monkey testing", docs/QA.md §4). It mashes the real
+## controls: walks, sprints, crouches and jumps in random directions, looks
+## around, taps and holds use and alt on whatever is under the crosshair,
+## and now and then walks to a random interactable. QaWatch checks the
+## invariants every tick; QaErrorLog catches script errors. The same seed
+## gives the same run on the same build, so a seed is a repro.
+##
+## From M2, when the build has a helm, some rounds take the helm and fly with
+## random stick input, then leave it.
+
+var bot: QaBot
+var rng := RandomNumberGenerator.new()
+var actions: Dictionary = {}  # action name -> count, for the report
+
+
+func _init(qa_bot: QaBot, seed_value: int) -> void:
+	bot = qa_bot
+	rng.seed = seed_value
+
+
+## Plays for `duration` seconds of game time (whole actions, so a run can
+## end a few seconds late).
+func run(duration: float) -> void:
+	var start_tick := Engine.get_physics_frames()
+	var targets := bot.interactables()
+	while (Engine.get_physics_frames() - start_tick) < duration * Engine.physics_ticks_per_second:
+		var roll := rng.randf()
+		var span := rng.randf_range(0.3, 2.0)
+		if roll < 0.25 and not targets.is_empty():
+			await _visit(targets[rng.randi() % targets.size()])
+		elif roll < 0.3 and bot.has_flight():
+			await _fly_round()
+		else:
+			_count("mash")
+			_random_input()
+			if rng.randf() < 0.3:
+				_count("use" if rng.randf() < 0.75 else "alt")
+				var alt := rng.randf() >= 0.75
+				if alt:
+					bot.player.interactor.press_alt()
+				else:
+					bot.player.interactor.press_primary()
+				bot.pressed.emit(alt)
+				await bot.seconds(span)
+				bot.player.interactor.release_all()
+				bot.released.emit(alt)
+			else:
+				await bot.seconds(span)
+	bot.input.move = Vector2.ZERO
+	bot.input.crouch = false
+	bot.input.sprint = false
+
+
+func _random_input() -> void:
+	var input := bot.input
+	var angle := rng.randf() * TAU
+	input.move = Vector2(cos(angle), sin(angle)) * (1.0 if rng.randf() < 0.8 else rng.randf())
+	input.sprint = rng.randf() < 0.3
+	input.crouch = rng.randf() < 0.15
+	input.jump = rng.randf() < 0.2
+	var player := bot.player
+	player.set_look(player.rotation.y + rng.randf_range(-PI, PI), rng.randf_range(-1.2, 1.2))
+
+
+## Walks straight at an interactable (through hatches) and uses it. Walls in
+## the way just stop the walk; that is fine, the point is to cover the ship.
+func _visit(target: Interactable) -> void:
+	_count("visit")
+	bot.input.crouch = false
+	bot.input.sprint = false
+	var p := target.global_position
+	await bot.route_to(p, true, 1.3)  # stop within reach of the control
+	var hold := rng.randf_range(0.0, 2.5) if rng.randf() < 0.5 else 0.0
+	await bot.use(target, Vector3(0, rng.randf_range(-0.2, 0.4), 0), hold, rng.randf() < 0.2)
+
+
+func _fly_round() -> void:
+	_count("fly")
+	var helm := bot.helm()
+	await bot.route_to(helm.global_position + Vector3(0, 0, 0.6))
+	if await bot.take_helm() != "":
+		return
+	for i in rng.randi_range(1, 4):
+		var thrust := Vector3(
+			rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)
+		)
+		var rotate := Vector3(
+			rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)
+		)
+		await bot.fly(thrust, rotate, rng.randf_range(0.5, 3.0))
+	await bot.leave_helm()
+
+
+func _count(action: String) -> void:
+	actions[action] = int(actions.get(action, 0)) + 1

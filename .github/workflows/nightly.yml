@@ -10,6 +10,10 @@ on:
   schedule:
     - cron: "41 3 * * *" # 03:41 UTC, after CI's nightly run
   workflow_dispatch:
+    inputs:
+      monkey_seconds:
+        description: Game seconds per QA monkey run
+        default: "600"
 
 permissions:
   contents: read
@@ -40,3 +44,118 @@ jobs:
           echo "LFS files in HEAD: $(git lfs ls-files | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # QA: add nightly jobs below this line (docs/REPO.md §3).
+
+  # The long QA checks too slow for every PR (docs/QA.md §5): GUT three times
+  # to find flaky tests, every scenario, long monkey runs (two fixed seeds and
+  # one new seed per night), longer scene profiling, and an export of the
+  # Linux build that is booted (PR CI builds exports but never runs them).
+  # Read-only: a failure shows in the Actions tab and GitHub's email, and the
+  # QA lead files the issue (docs/QA.md §7.2).
+  qa:
+    name: QA nightly
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MONKEY_SECONDS: ${{ inputs.monkey_seconds || '600' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read pinned Godot version
+        id: godot
+        run: |
+          echo "version=$(cat .godot-version)" >> "$GITHUB_OUTPUT"
+          echo "REPORTS=$RUNNER_TEMP/reports" >> "$GITHUB_ENV"
+      - name: Cache Godot and export templates
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ steps.godot.outputs.version }}-linux-templates-v1
+      - name: Install Godot ${{ steps.godot.outputs.version }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: tools/ci/install_godot.sh "${{ steps.godot.outputs.version }}"
+      - name: Add Godot to PATH
+        run: |
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          mkdir -p "$REPORTS/qa"
+      - name: Import project
+        run: godot --headless --path . --import
+
+      # A test that fails in some runs but not all is flaky (docs/QA.md §7.3:
+      # a flaky test is a medium bug).
+      - name: GUT x3 (flake hunt)
+        id: gut
+        continue-on-error: true
+        run: |
+          status=0
+          for i in 1 2 3; do
+            godot --headless --path . -s res://addons/gut/gut_cmdln.gd \
+              -gjunit_xml_file="$REPORTS/gut_junit_$i.xml" > "$REPORTS/gut_$i.log" 2>&1 || status=1
+          done
+          python3 tools/ci/flaky_tests.py "$REPORTS"/gut_junit_*.xml | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: QA bot runs (all scenarios + long monkey)
+        id: bot
+        continue-on-error: true
+        env:
+          NEW_SEED: ${{ github.run_number }}
+        run: |
+          godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- \
+            --scenarios res://tests/scenarios --monkey "$MONKEY_SECONDS" --seeds "1,2,$NEW_SEED" \
+            --fail-on-skip --report "$REPORTS/qa/report.json"
+
+      - name: Install software Vulkan for profiling
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends mesa-vulkan-drivers xvfb
+      - name: Profile scenes (longer runs)
+        id: perf
+        continue-on-error: true
+        env:
+          PROFILE_FRAMES: "600"
+          PROFILE_WARMUP: "60"
+        run: tools/ci/profile_scenes.sh "$REPORTS/perf"
+
+      - name: Export and boot the Linux build
+        id: export
+        continue-on-error: true
+        run: |
+          mkdir -p build/linux
+          godot --headless --path . --export-release "Linux" build/linux/nullfront.x86_64
+          build/linux/nullfront.x86_64 --headless --quit-after 300 2>&1 | tee "$REPORTS/exported_boot.log"
+          grep -q "Nullfront booted" "$REPORTS/exported_boot.log"
+          if grep -E "SCRIPT ERROR|^ERROR" "$REPORTS/exported_boot.log"; then exit 1; fi
+
+      - name: Report
+        if: always()
+        env:
+          GUT: ${{ steps.gut.outcome }}
+          BOT: ${{ steps.bot.outcome }}
+          PERF: ${{ steps.perf.outcome }}
+          EXPORT: ${{ steps.export.outcome }}
+        run: |
+          last="$(find "$REPORTS" -name 'gut_junit_*.xml' | sort | tail -1)"
+          python3 tools/ci/test_report.py --title "Nightly QA ($(date -u +%F), ${GITHUB_SHA::7})" \
+            --junit "$last" --qa "$REPORTS/qa/report.json" --perf "$REPORTS/perf" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            > "$REPORTS/report.md"
+          {
+            echo "| Check | Outcome |"; echo "|---|---|"
+            echo "| GUT x3 | $GUT |"
+            echo "| QA bot runs | $BOT |"
+            echo "| Scene profiling | $PERF |"
+            echo "| Exported build boots | $EXPORT |"
+            echo
+          } >> "$REPORTS/report.md"
+          cat "$REPORTS/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: nightly-qa-reports
+          path: ${{ env.REPORTS }}/
+          retention-days: 30
+      - name: Fail the job if any check failed
+        if: steps.gut.outcome == 'failure' || steps.bot.outcome == 'failure' || steps.perf.outcome == 'failure' || steps.export.outcome == 'failure'
+        run: exit 1

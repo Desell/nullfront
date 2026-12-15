@@ -60,6 +60,18 @@ In the editor, GUT also has a panel at the bottom (GUT tab → Run All).
 `tests/unit/test_m1_walkthrough.gd` is the M1 "done when" as a test: a bot
 walks all four rooms, pulls the drive lever and flips a breaker.
 
+A scripted bot also plays the real game: scenarios in `tests/scenarios/`
+and seeded random "monkey" runs, with invariant checks (`docs/QA.md` §4):
+
+```sh
+godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- \
+    --scenarios res://tests/scenarios --monkey 120 --seeds 1,2,3
+godot --path . -s res://tools/godot/qa/play.gd -- --record /tmp/run.json  # record your play
+```
+
+What runs on every PR, nightly and by hand, and how bugs are triaged:
+`docs/QA.md`.
+
 Review screenshots (`docs/screenshots/`) are rendered with:
 
 ```sh

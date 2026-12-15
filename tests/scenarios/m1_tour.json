@@ -1,0 +1,26 @@
+{
+  "name": "m1_tour",
+  "milestone": "M1",
+  "tags": ["ci", "smoke"],
+  "why": "M1 done-when, on foot: walk all 4 rooms, open hatches, flip a breaker. Does not use the drive lever, which M2 replaces with the helm.",
+  "requires": [],
+  "steps": [
+    {"do": "walk_to", "x": 0, "z": -8, "why": "cross the galley"},
+    {"do": "walk_to", "x": 0, "z": -16, "why": "through the fore hatch to the bridge"},
+    {"do": "walk_to", "x": 0, "z": -12},
+    {"do": "walk_to", "x": 0, "z": 0.5},
+    {"do": "walk_to", "x": 0, "z": 3.2, "why": "through the mid hatch into engineering"},
+    {"do": "walk_to", "x": -4.6, "z": 4.8, "why": "step up to the breaker wall"},
+    {"do": "expect", "node": "Ship/PowerGrid", "call": "is_powered", "args": ["lights_galley"], "eq": true},
+    {"do": "use", "node": "Ship/Engineering/Breaker_lights_galley", "offset": [0, 0.33, 0]},
+    {"do": "expect", "node": "Ship/Engineering/Breaker_lights_galley", "call": "is_on", "eq": false},
+    {"do": "expect", "node": "Ship/PowerGrid", "call": "is_powered", "args": ["lights_galley"], "eq": false, "why": "the galley circuit is dead"},
+    {"do": "expect", "node": "Ship/Galley/LampPort/Light", "prop": "visible", "eq": false, "why": "the galley lamps went out"},
+    {"do": "use", "node": "Ship/Engineering/Breaker_lights_galley", "offset": [0, 0.33, 0]},
+    {"do": "expect", "node": "Ship/PowerGrid", "call": "is_powered", "args": ["lights_galley"], "eq": true, "why": "flipping it back restores power"},
+    {"do": "walk_to", "x": -3.0, "z": 10.5, "why": "round the reactor"},
+    {"do": "walk_to", "x": 0, "z": 11.5},
+    {"do": "walk_to", "x": 0, "z": 17.0, "why": "through the aft hatch into the cargo bay"},
+    {"do": "expect_all_rooms_visited"}
+  ]
+}
