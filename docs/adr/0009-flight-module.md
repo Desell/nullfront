@@ -2,7 +2,7 @@
 
 * **Status:** Accepted (2026-12-14)
 * **Owner:** architect / lead developer
-* **Decided by:** Michael (accepted as proposed, 2026-12-14)
+* **Decided by:** Michael (accepted with the merge of PR #11, 2026-12-14)
 
 ## Context
 

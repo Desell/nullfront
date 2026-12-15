@@ -5,7 +5,7 @@ Owned by the architect role ([adr/README.md](adr/README.md)). Decisions are
 recorded as ADRs in [`docs/adr/`](adr/); this page is the current summary.
 Code style is in [CODING_STANDARDS.md](CODING_STANDARDS.md).*
 
-ADRs 0001–0009 were accepted by Michael on 2026-12-14. Machine-checked parts are marked **[checked]**: `tools/lint.sh` and CI fail
+ADRs 0001–0008 were accepted by Michael on 2026-12-14, and 0009 with the merge of PR #11. Machine-checked parts are marked **[checked]**: `tools/lint.sh` and CI fail
 when they are broken.
 
 ---
