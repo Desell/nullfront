@@ -3,10 +3,14 @@ extends Interactable
 ## Hold the use key for hold_time seconds to flip it (e.g. floodlights).
 ## Letting go early resets it. The server times the hold; clients only get
 ## start/stop/complete messages and estimate the bar in between.
+##
+## Owner: the server (state `on`, `holding`; the hold timer is server-only).
+## GDD §4 Ship Mastery (see Interactable).
 
 signal toggled(on: bool)
 
-@export var hold_time := 1.5
+## How long the use key must be held, in seconds.
+@export_range(0.05, 10.0, 0.05, "or_greater", "suffix:s") var hold_time := 1.5
 @export var start_on := false
 @export var on_word := "on"
 @export var off_word := "off"
@@ -14,36 +18,6 @@ signal toggled(on: bool)
 var _holder := 0  # server: peer holding it, 0 = nobody
 var _progress := 0.0  # server: 0..1
 var _local_started := -1.0  # every peer: when the current hold began (s)
-
-
-func _initial_state() -> Dictionary:
-	return {"on": start_on, "holding": false}
-
-
-func is_on() -> bool:
-	return bool(state.get("on", false))
-
-
-func get_status_text() -> String:
-	return on_word if is_on() else off_word
-
-
-func get_hold_progress() -> float:
-	if not bool(state.get("holding", false)) or _local_started < 0.0:
-		return -1.0
-	return clampf((_now() - _local_started) / hold_time, 0.0, 1.0)
-
-
-func _server_handle(action: Action, peer_id: int) -> void:
-	match action:
-		Action.PRIMARY_START:
-			if _holder == 0:
-				_holder = peer_id
-				_progress = 0.0
-				_publish(is_on(), true)
-		Action.PRIMARY_END:
-			if _holder == peer_id:
-				_release()
 
 
 func _physics_process(delta: float) -> void:
@@ -57,6 +31,37 @@ func _physics_process(delta: float) -> void:
 		_holder = 0
 		_progress = 0.0
 		_publish(not is_on(), false)
+
+
+func is_on() -> bool:
+	return bool(state.get("on", false))
+
+
+func get_status_text() -> String:
+	return on_word if is_on() else off_word
+
+
+## 0..1 while someone holds it (estimated on every peer), else -1.
+func get_hold_progress() -> float:
+	if not bool(state.get("holding", false)) or _local_started < 0.0:
+		return -1.0
+	return clampf((_now() - _local_started) / hold_time, 0.0, 1.0)
+
+
+func _initial_state() -> Dictionary:
+	return {"on": start_on, "holding": false}
+
+
+func _server_handle(action: Action, peer_id: int) -> void:
+	match action:
+		Action.PRIMARY_START:
+			if _holder == 0:
+				_holder = peer_id
+				_progress = 0.0
+				_publish(is_on(), true)
+		Action.PRIMARY_END:
+			if _holder == peer_id:
+				_release()
 
 
 func _release() -> void:

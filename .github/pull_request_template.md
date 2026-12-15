@@ -8,6 +8,13 @@ Closes #<!-- issue number; merging moves it to Done on the board -->
 
 <!-- Tests run, scenes played, screenshots, profiler lines. -->
 
+## After-merge check
+
+<!-- Only when the PR changes a workflow that runs only from main
+(workflow_run, issues, schedule, workflow_dispatch, push to main): the first
+run after merge that exercises it, what starts it and what a good result
+looks like (docs/REPO.md §8). Otherwise delete this section. -->
+
 ## Review routing (docs/PROCESS.md §2)
 
 The labeler adds `area:*` and `review:*` labels from the changed paths. Tick
@@ -35,4 +42,5 @@ then write "Trivial doc edit (PROCESS §6)" here.
 - [ ] Blender sources in `art/blender/` (`.blend` via LFS) when assets changed
 - [ ] GDD guardrails: hard-surface only, no cut features (GDD §5), Appendix A art direction
 - [ ] Done line in `docs/done/` and any decision files in `docs/decisions/` added, written as they read after merge
+- [ ] A change to a workflow that runs only from `main` names its After-merge check above (docs/REPO.md §8)
 - [ ] Overlapping open PRs are on the merge-order list, issue #83 (docs/PROCESS.md §4.7)

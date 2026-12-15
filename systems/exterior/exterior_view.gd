@@ -9,6 +9,17 @@ extends Node
 ## player's camera would be if the interior were flying there. Viewport glass
 ## (exterior_window.gdshader) shows that render at the same screen pixels, so
 ## stars slide past the windows while nothing inside can jitter.
+##
+## Owner: the local peer (camera, viewport); `ship_transform` follows the
+## server-owned ShipFlight (ADR 0003, ADR 0009).
+
+## After the player has moved and turned this frame.
+const PROCESS_PRIORITY := 100
+## Exterior camera near clip plane, in metres.
+const CAMERA_NEAR := 0.5
+## Exterior camera far clip plane, in metres (the backdrop sits at
+## Universe.far_radius, 15 km).
+const CAMERA_FAR := 40000.0
 
 ## Universe scene to show outside (scenes/exterior/universe.tscn).
 @export var universe_scene: PackedScene
@@ -25,13 +36,16 @@ var ship_transform := Transform3D.IDENTITY
 ## Ship speed (m/s), for screens and the HUD.
 var speed := 0.0
 
+## The universe's own render (its own World3D), shown on the viewport glass.
 var viewport: SubViewport
+## Follows the interior camera through the universe.
 var camera: Camera3D
-var universe: Node3D
+## The universe scene instance (null without universe_scene).
+var universe: Universe
 
 
 func _ready() -> void:
-	process_priority = 100  # after the player has moved and turned this frame
+	process_priority = PROCESS_PRIORITY
 	viewport = SubViewport.new()
 	viewport.name = "ExteriorViewport"
 	viewport.own_world_3d = true
@@ -40,12 +54,15 @@ func _ready() -> void:
 	viewport.size = _main_size()
 	add_child(viewport)
 	if universe_scene:
-		universe = universe_scene.instantiate()
-		viewport.add_child(universe)
+		var scene_root := universe_scene.instantiate()
+		universe = scene_root as Universe
+		if universe == null:
+			push_error("%s: universe_scene's root is not a Universe" % name)
+		viewport.add_child(scene_root)
 	camera = Camera3D.new()
 	camera.name = "ExteriorCamera"
-	camera.near = 0.5
-	camera.far = 40000.0
+	camera.near = CAMERA_NEAR
+	camera.far = CAMERA_FAR
 	viewport.add_child(camera)
 	camera.current = true
 	if window_material:
@@ -53,13 +70,14 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(func() -> void: viewport.size = _main_size())
 
 
-func get_velocity() -> Vector3:
-	return flight.body.velocity if flight else Vector3.ZERO
-
-
 func _process(_delta: float) -> void:
 	advance()
 	sync_camera()
+
+
+## Ship velocity in the universe (m/s); zero without a flight model.
+func get_velocity() -> Vector3:
+	return flight.body.velocity if flight else Vector3.ZERO
 
 
 ## Follows the flight model, smoothed between physics ticks. Only exterior
@@ -69,7 +87,7 @@ func advance() -> void:
 		ship_transform = flight.get_render_transform()
 	var velocity := get_velocity()
 	speed = velocity.length()
-	if universe and universe.has_method("set_ship_state"):
+	if universe:
 		universe.set_ship_state(ship_transform, velocity)
 
 

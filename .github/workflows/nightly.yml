@@ -43,6 +43,27 @@ jobs:
           git count-objects -vH | tee -a "$GITHUB_STEP_SUMMARY"
           echo "LFS files in HEAD: $(git lfs ls-files | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
 
+  # Fails when a workflow the rules rely on didn't start (startup_failure),
+  # an open PR head is missing a required workflow's run, or a workflow_run
+  # chain broke (tools/ci/workflow_health.py, required_workflows.json; #54).
+  workflow-health:
+    name: Workflow health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # list workflow runs
+      pull-requests: read # open PRs and their heads
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ci
+      - name: Every required workflow started and ran
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/ci/workflow_health.py --hours 24
+
   # QA: add nightly jobs below this line (docs/REPO.md §3).
 
   # The long QA checks too slow for every PR (docs/QA.md §5): GUT three times

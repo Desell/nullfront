@@ -2,8 +2,16 @@ class_name PressInteractable
 extends Interactable
 ## A momentary push button. Each press bumps a counter in the state, so every
 ## peer sees the press (pressed is emitted on all of them).
+##
+## Owner: the server (state `presses`, the count, and `by`, the last peer).
+## GDD §4 Ship Mastery (see Interactable).
 
 signal pressed(peer_id: int)
+
+## How long the button stays down before it comes back, in seconds.
+const PRESS_HOLD_TIME := 0.08
+## How long the button takes to come back up, in seconds.
+const PRESS_RETURN_TIME := 0.15
 
 ## Optional node that dips while the button animates.
 @export var button_node: Node3D
@@ -40,4 +48,6 @@ func _update_visual() -> void:
 		return
 	button_node.position = _rest_position + press_offset
 	var tween := create_tween()
-	tween.tween_property(button_node, "position", _rest_position, 0.15).set_delay(0.08)
+	tween.tween_property(button_node, "position", _rest_position, PRESS_RETURN_TIME).set_delay(
+		PRESS_HOLD_TIME
+	)
