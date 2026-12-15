@@ -57,7 +57,9 @@ Every change goes through this flow. No step is skipped, including for docs-only
    thread, then are resolved once fixed; numbered findings in a review body get
    one reply comment answering each number. No finding is left unanswered. CI
    must be green again after the fixes.
-5. **The person merges.** Only Michael merges. Agents never merge or approve.
+5. **The PR is merged.** Michael merges, or the merger agent merges under
+   Michael's standing approval once the PR meets the readiness bar in
+   `docs/PROCESS.md` §5. No other agent merges, and no agent ever approves.
 
 ### Reviewer checklist
 

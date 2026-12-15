@@ -24,6 +24,7 @@ never holds two roles on the same PR (a developer never reviews its own PR).
 | **Lead developer** | `docs/CODING_STANDARDS.md` †, CI, tooling, lint, test harness; the "Lead developer review" in that file | Approve their own standards changes alone (ADR, see `docs/adr/README.md` †) |
 | **Developer** | One backlog item per PR, end to end: branch, code, tests, STATUS.md, answers to every finding | Review or merge their own PR |
 | **Independent reviewer** | One review lens on one PR (§2), with no access to the developer's reasoning | Approve, merge, push or edit the branch |
+| **Merger** (one named session, set by the project manager) | Merging PRs that meet the readiness bar (§5), under Michael's standing approval; keep-both resolution of doc conflicts; checking `main`'s CI after each merge | Merge a PR that misses the bar, resolve code or workflow conflicts itself (it sends them back to the developer), approve PRs |
 
 The leads are the authority for their area's checklist and for breaking a
 reviewer disagreement in their area (§3). Leads are briefed fresh for each
@@ -101,7 +102,7 @@ Lenses are what is checked; sessions are what costs credits.
    * Developer vs reviewer, or two reviewers who contradict each other: the lead for that area decides, with a short comment on the PR (engine lead for code and performance, art lead for assets, UX lead for UX, architect for structure, lead developer for standards and tooling).
    * The lead's call is final for the PR, unless it changes the design, a standard or scope: then the project manager puts it to Michael as one question with a recommendation, and the PR waits only on that point.
    * Michael's decision goes into STATUS.md **Key decisions** (and the GDD/PLAN, or an ADR for a standard).
-6. **Ready to merge** when CI is green, every `review:*` lens has posted, every finding has an answer, and no escalation is open. The project manager tells Michael; **only Michael merges.**
+6. **Ready to merge** when CI is green, every `review:*` lens has posted, every finding has an answer, and no escalation is open. It is then merged as described in §5: by the merger under Michael's standing approval, or by Michael.
 
 ---
 
@@ -139,7 +140,7 @@ An item moves to **Ready** when:
 
 An item is **Done** when:
 
-- [ ] Its PR(s) are merged by Michael.
+- [ ] Its PR(s) are merged (by Michael or by the merger under §5).
 - [ ] Acceptance criteria met and checked by a reviewer (tests, plus the game run for behaviour).
 - [ ] CI green; required review lenses posted; every finding answered.
 - [ ] Tests cover the new behaviour; Blender sources committed when assets changed.
@@ -200,3 +201,38 @@ Run `tools/github/setup_project.sh --dry-run` first to see what it would change.
 
 The repo setup (labels, milestones) is repeatable with
 `tools/github/setup_repo.sh`, which needs only repo access.
+
+---
+
+## 5. Merging (Michael's standing approval)
+
+On 2026-12-14 Michael gave a standing instruction: **merge every PR that is
+ready, without asking him each time.** The merger (§1) acts on it. Michael
+can revoke or narrow this at any time by saying so; from then on PRs wait
+for him again, and this section is updated to match.
+
+**A PR is ready only when all of these hold:**
+
+1. An independent reviewer has reviewed the latest version, or has
+   re-reviewed after the fixes; at minimum the merger has checked that each
+   fix the developer reported is on the branch.
+2. Every review finding has a reply on the PR (the fix, or the reason it
+   isn't fixed).
+3. No high or medium finding is left unresolved.
+4. CI is green on the final commit (`CI result` and every other check).
+5. There are no merge conflicts. Doc conflicts (STATUS, PLAN and similar)
+   the merger resolves by keeping both sides. Code, workflow or tooling
+   conflicts go back to the PR's developer, who merges `main` in.
+
+**How the merger merges:**
+
+* Squash merge only, with the PR title as the commit title (`<Scope>:
+  <summary> (#n)`, `docs/REPO.md` §5).
+* In the order the project manager gives, but a ready PR isn't held behind one
+  that isn't ready.
+* After each merge, wait for CI on `main`. If it turns red, stop merging and
+  report it.
+* Report each merge (PR number, method, `main`'s CI result) and each PR held
+  back, with the reason.
+* A PR that misses the bar is never merged, however it is asked for, except
+  by Michael himself.

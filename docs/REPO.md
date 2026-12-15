@@ -8,7 +8,7 @@ The repo has **one owner (Michael) and many agent contributors**. Agents work
 through Michael's GitHub account, so GitHub sees every agent as Michael, with
 admin rights. That shapes everything below: rules can stop *anyone* from
 pushing to `main` or merging red, but they cannot tell an agent from Michael.
-"Only Michael merges" stays a process rule (`docs/WORKFLOW.md`), backed by
+Who merges (Michael, or the merger under his standing approval, `docs/PROCESS.md` §5) stays a process rule, backed by
 these rules wherever GitHub can enforce it.
 
 ## 1. Repository settings
