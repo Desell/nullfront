@@ -19,10 +19,11 @@ or a client.
 ```
 main.tscn (systems/boot/main.gd)        composition root: builds and wires
 ├── Ship        scenes/ship/ship.tscn   the one ship interior, fixed at the origin
-│   ├── greybox (ShipGreybox)           shell generated from data/ship/ship_layout.tres
-│   ├── PowerGrid, breakers, valve...   Interactables, server-authoritative
+│   ├── Greybox     ShipGreybox         shell generated from data/ship/ship_layout.tres
+│   ├── PowerGrid                       circuits worked out from the breakers
 │   ├── Flight      ShipFlight          flight model, run on the server (ADR 0009)
-│   └── rooms: Bridge (Helm: HelmControl), Galley, Engineering, Cargo
+│   └── rooms: Bridge (Helm: HelmControl), Galley, Engineering (breakers,
+│       valve), Cargo; their controls are Interactables, server-authoritative
 ├── Exterior    ExteriorView            the universe, its own World3D in a SubViewport
 ├── Players     PlayerController × 1–4  one per peer, owned by that peer
 └── Hud         CanvasLayer             corner HUD, prompts, pause
