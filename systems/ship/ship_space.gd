@@ -8,17 +8,23 @@ extends Resource
 
 enum Side { NORTH, SOUTH, WEST, EAST }  # NORTH = -Z (bow), EAST = +X (starboard)
 
+## Stable content id (ADR 0004).
 @export var id: StringName
+## Name shown in the debug overlay.
 @export var display_name := ""
 ## Rooms count for "walked all 4 rooms"; corridors and crawlways don't.
 @export var is_room := false
 ## Floor footprint in metres: position = (min x, min z), size = (width x, depth z).
 @export var rect := Rect2()
 ## Floor to ceiling, in metres.
-@export var height := 3.0
+@export_range(0.5, 10.0, 0.1, "or_greater", "suffix:m") var height := 3.0
+## Palette entry (assets/materials/palette/palette.json) for the walls.
 @export var wall_color := "metal_grey"
+## Palette entry for the floor.
 @export var floor_color := "metal_grey"
+## Palette entry for the ceiling.
 @export var ceiling_color := "gunmetal"
+## Viewports cut into the walls.
 @export var windows: Array[ShipWindow] = []
 ## Sides that get a hatch in their doorway (put on corridors).
 @export var hatch_sides: Array[int] = []  # ShipSpace.Side values

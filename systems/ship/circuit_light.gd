@@ -4,9 +4,11 @@ extends Light3D
 ## emissive mesh (the lamp's bulb) dims with it.
 ##
 ## Owner: nobody; PowerGrid switches it from the breakers' replicated state.
+## GDD §3 (Engineering: power routing) and Appendix A (interior lighting).
 
 ## Id of the PowerCircuit it hangs on (data/ship/circuits/).
 @export var circuit_id: StringName = &"lights_bridge"
+## Emissive mesh shown only with power (optional).
 @export var bulb: GeometryInstance3D
 
 

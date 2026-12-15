@@ -8,18 +8,30 @@ extends Node3D
 ## never saved into the .tscn: change data/ship/ship_layout.tres to change the
 ## ship. Solid parts are merged into one mesh per palette colour per space,
 ## with box collision on the world layer.
+##
+## Owner: nobody; every peer builds the same shell from the layout data
+## (ADR 0004). GDD §3 (four rooms, single hull).
 
 signal space_entered(body: Node3D, space: ShipSpace)
 
 const HATCH_SCENE := "res://scenes/ship/hatch.tscn"
 const WINDOW_MATERIAL := "res://assets/materials/exterior_window.tres"
+## Physics layer bits: 1 "world" (static shell) and 2 "players"
+## (project.godot [layer_names]). The one source of truth for the players
+## layer; Ladder uses it too.
 const WORLD_LAYER := 1
 const PLAYERS_LAYER := 1 << 1
+## Gap between wall ribs, in metres.
 const RIB_SPACING := 2.4
+## Width of a wall rib, in metres.
 const RIB_WIDTH := 0.14
+## How far a rib stands off the wall, in metres.
 const RIB_DEPTH := 0.07
+## Gap between floor seams, in metres.
 const SEAM_SPACING := 1.5
+## Width of door and window frames, in metres.
 const FRAME_WIDTH := 0.16
+## Length of one hazard stripe on a door post, in metres.
 const STRIPE := 0.24
 
 @export var layout: ShipLayout:
@@ -28,6 +40,7 @@ const STRIPE := 0.24
 		if is_inside_tree():
 			rebuild()
 
+## Hatches built for the current layout.
 var hatches: Array[Hatch] = []
 
 # Per space, while building: colour name -> Array of [center, size]
@@ -448,7 +461,7 @@ func _space_volume(space: ShipSpace) -> Area3D:
 	area.add_child(shape)
 	area.body_entered.connect(
 		func(body: Node3D) -> void:
-			# Duck-typed (CODING_STANDARDS §1 exception): `ship` may not use
+			# Duck-typed (CODING_STANDARDS §3 exception, per §1): `ship` may not use
 			# `player` (ARCHITECTURE §4); PlayerController has enter_space().
 			if body.has_method("enter_space"):
 				body.enter_space(space)

@@ -13,14 +13,19 @@ extends Node3D
 ## Seconds an impact or breach message stays on the helm screen.
 const FLASH_TIME := 2.0
 
+## Builds the shell from the layout data.
 @export var greybox: ShipGreybox
+## Works out which circuits have power.
 @export var power_grid: PowerGrid
 ## The circuit that powers the thrusters (Engineering's drive breaker).
 @export var drive_circuit: StringName = &"drive"
+## The bridge helm (who flies).
 @export var helm: HelmControl
+## The flight model runner; its drive follows drive_circuit.
 @export var flight: ShipFlight
 ## The diegetic helm screen (green CRT text).
 @export var drive_screen: Label3D
+## Where new players appear.
 @export var spawn_point: Marker3D
 
 var _flash_left := 0.0

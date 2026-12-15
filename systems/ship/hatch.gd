@@ -4,14 +4,15 @@ extends ToggleInteractable
 ## slab is an AnimatableBody3D (it blocks players) that also sits on the
 ## interact layer so it can be used from either side.
 ##
-## Owner: the server (state `on` = open, ToggleInteractable).
+## Owner: the server (state `on` = open, ToggleInteractable). GDD §3.
 
 ## Seconds the door takes to open or close.
 const MOVE_TIME := 0.6
 
+## The sliding door slab.
 @export var door_body: AnimatableBody3D
 ## How far the door slides up when open, in metres.
-@export var open_lift := 2.5
+@export_range(0.0, 5.0, 0.05, "or_greater", "suffix:m") var open_lift := 2.5
 
 
 func _ready() -> void:

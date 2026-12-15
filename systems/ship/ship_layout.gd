@@ -2,11 +2,12 @@
 class_name ShipLayout
 extends Resource
 ## The whole ship interior as a list of spaces. Content: data/ship/ship_layout.tres.
-## Data (ADR 0004): read-only at runtime, the same on every peer.
+## Data (ADR 0004): read-only at runtime, the same on every peer. GDD §3.
 
+## Every room, corridor and crawlway.
 @export var spaces: Array[ShipSpace] = []
-## In metres.
-@export var wall_thickness := 0.2
+## Wall, floor and ceiling thickness, in metres.
+@export_range(0.05, 1.0, 0.01, "or_greater", "suffix:m") var wall_thickness := 0.2
 
 
 ## The space with that id, or null.
