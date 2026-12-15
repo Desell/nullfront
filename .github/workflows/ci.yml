@@ -180,11 +180,13 @@ jobs:
       # as the CPU allows. Fails on a failed step, a broken invariant, any
       # script error (boot included), a run that selects nothing, or a skipped
       # scenario that is not in the allowed-skip list (docs/QA.md §4).
+      # --watchdog 600: a hung run exits 3 with a report after 10 real minutes,
+      # well inside the job's 30-minute timeout (the default, 1800 s, is not).
       - name: QA bot runs (scenarios + monkey)
         run: |
           godot --headless --fixed-fps 60 --path . -s res://tools/godot/qa/play.gd -- \
             --scenarios res://tests/scenarios --tag ci --monkey 90 --seeds 1 \
-            --fail-on-skip --report "$RUNNER_TEMP/reports/qa/report.json"
+            --fail-on-skip --watchdog 600 --report "$RUNNER_TEMP/reports/qa/report.json"
       - name: Performance budgets (models, scenes, textures)
         run: godot --headless --path . -s res://tools/godot/check_budgets.gd
       - name: Install software Vulkan for profiling
