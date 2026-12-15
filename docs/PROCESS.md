@@ -61,12 +61,10 @@ label; a label still on the PR means the lens is required.
 | Process docs (`CLAUDE.md`, `docs/WORKFLOW.md`, `docs/PROCESS.md`) | `area:process` | `review:lead-dev` | This file |
 
 **Every PR also gets the base review** in `docs/WORKFLOW.md` (Reviewer
-checklist): CI read, tests run, the game run when behaviour changed, GDD
+checklist), except a trivial doc edit (§6), which gets no independent review: CI read, tests run, the game run when behaviour changed, GDD
 guardrails, STATUS.md. The first reviewer started on a PR does the base
 review as well as its own lens; when a PR changes behaviour, that reviewer
 also checks the linked item's acceptance criteria as QA.
-
-A trivial doc edit gets no independent review at all (§6).
 
 ### 2.1 Design-fidelity review (`review:design`)
 
@@ -138,7 +136,7 @@ An item is **Done** when:
 
 - [ ] Its PR(s) are merged by Michael.
 - [ ] Acceptance criteria met and checked by a reviewer (tests, plus the game run for behaviour).
-- [ ] CI green; required review lenses posted; every finding answered.
+- [ ] CI green; required review lenses posted; every finding answered. A trivial doc edit has no lenses; it has the §6 check instead.
 - [ ] Tests cover the new behaviour; Blender sources committed when assets changed.
 - [ ] `docs/STATUS.md` updated in the PR (written as after merge); GDD/PLAN updated if a decision changed them.
 - [ ] Follow-ups filed as new issues, not left in PR comments.
@@ -224,21 +222,30 @@ skipping a check that matters.
    searches (`grep`, `git log`) before it opens a file, and reads only the
    part it needs.
 2. **The cheapest model that fits.** Routine work runs on a cheaper, faster
-   model: reviews of `XS` and `S` PRs, doc fixes, STATUS.md updates, board
-   and label chores. Code, architecture, standards and `M` or larger PRs, and
-   any re-review of a high finding (§3.4), use the most capable model. The
-   project manager picks the model in the brief.
-3. **Independent review where it pays.** A PR that changes code, CI, tooling,
-   assets or a rule (`CLAUDE.md`, `docs/WORKFLOW.md`, this file,
-   `docs/CODING_STANDARDS.md`, `docs/ARCHITECTURE.md`, an ADR), or a design
-   doc (§2.1), gets its review lenses as in §2. A **trivial doc edit** does
-   not: typos, wording, links, formatting or a STATUS.md update that changes
-   no rule, design or behaviour. Its developer removes the `review:*` labels,
-   writes "Trivial doc edit, no independent review (PROCESS §6)" in the PR
-   body, and still needs green CI. If in doubt, it is not trivial.
-4. **Town hall: learn from rework.** Each town hall collects where effort was
-   lost to rework (PRs reopened or rewritten, findings that came back, briefs
-   that were missing a file or a decision, long CI fix loops). The project
-   manager turns each into an action point, a change to a brief, checklist or
-   rule with an owner, and records it in `docs/STATUS.md`. A rule change
-   follows the normal PR flow.
+   model: doc fixes, STATUS.md updates, board and label chores, and reviews
+   of `XS` and `S` PRs that touch no code, standards or architecture. Code,
+   architecture and standards work and their reviews, any `M` or larger PR,
+   and any re-review of a high finding (§3.4) use the most capable model.
+   When both fit, the most capable model wins. The project manager picks the
+   model in the brief.
+3. **Independent review where it pays.** A PR gets its review lenses as in
+   §2 unless it is a **trivial doc edit**: it touches only paths that
+   `.github/labeler.yml` gives no `review:*` label (such as
+   `docs/STATUS.md` or `README.md`), and changes no rule, design or
+   behaviour there (typos, wording, links, formatting, STATUS.md lines). Any
+   change to a rule, standard or design doc (`CLAUDE.md`, `docs/WORKFLOW.md`,
+   this file, `docs/CODING_STANDARDS.md`, `docs/ARCHITECTURE.md`, an ADR, the
+   GDD or PLAN) is never trivial, however small: those paths carry a
+   `review:*` label. If in doubt, it is not trivial.
+   * The developer writes "Trivial doc edit, no independent review (PROCESS
+     §6)" in the PR body. CI must still be green.
+   * The developer does not judge its own PR alone: before merging, whoever
+     merges (the merger or Michael) checks that the diff fits this rule and
+     says so on the PR. If it doesn't, the PR goes through §2 as usual.
+4. **Town hall: learn from rework.** The project manager holds a town hall
+   at each milestone end, or when Michael asks. It collects where effort was
+   lost to rework (PRs reopened or rewritten, findings that came back,
+   briefs that were missing a file or a decision, long CI fix loops) and
+   turns each into an action point: a change to a brief, checklist or rule,
+   with an owner. Action points go in `docs/STATUS.md` **Action points**
+   until done. A rule change follows the normal PR flow.
