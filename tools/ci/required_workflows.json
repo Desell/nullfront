@@ -1,0 +1,8 @@
+{
+  "_doc": "Workflows the rules rely on, checked by tools/ci/workflow_health.py (docs/REPO.md §3). per_pr_head: must have a run for every open PR's head commit. after_run: each completed run of the key workflow must be followed by a run of each listed workflow (workflow_run chains). ignore_runs_before: runs older than this are not checked (the labeler startup failures fixed by #51).",
+  "per_pr_head": ["ci.yml", "pr-title.yml", "board-trigger.yml"],
+  "after_run": {
+    "board-trigger.yml": ["labeler.yml", "board.yml"]
+  },
+  "ignore_runs_before": "2026-12-15T07:30:00Z"
+}
