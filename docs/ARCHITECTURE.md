@@ -136,6 +136,7 @@ Built network-aware from M1, wired for real in M7 (PLAN ground rules).
 | Player movement and look | The player's own peer | Transform replication in M7 |
 | Ship systems derived from interactables (power grid) | Nobody: computed from replicated state on every peer | — |
 | Ship pose in the universe, system clock, countdown, landing timer | Server (planned, M2/M7) | Replicated state |
+| Current star system | Server picks the seed (`Main` in M2, ADR 0010); every peer generates the same `StarSystem` from it | Seed replicated in M7 |
 | Cargo, carried objects, Bio-Core | Server (planned, M4/M6/M7) | Replicated state |
 | UI, camera, audio, local settings | Local peer only | Not replicated |
 

@@ -6,9 +6,12 @@ extends Node3D
 ## interaction already goes through the server-authoritative path that
 ## co-op (M7) will use.
 ##
-## Composition root (ADR 0008): wires the modules together. Owns no shared
-## state; spawns this peer's player (players for joining peers come with
-## M7). GDD §3 (1–4 players, solo-viable).
+## Composition root (ADR 0008): wires the modules together. Owns the seed
+## of the current star system (server-picked; replicated in M7) and the
+## StarSystem every peer generates from it (ADR 0010), until the clock
+## (#70) and jump (#76) settle its final owner. Spawns this peer's player
+## (players for joining peers come with M7). GDD §3 (1–4 players,
+## solo-viable).
 
 const BOOT_MESSAGE := "Nullfront booted"
 ## One crew member, spawned per peer.

@@ -218,3 +218,25 @@ func test_showing_no_system_clears_the_bodies() -> void:
 	universe.show_system(null)
 	var bodies: SystemBodies = universe.get_node("SystemBodies")
 	assert_eq(bodies.body_count(), 0)
+
+
+func test_planets_are_lit_from_the_star_not_from_one_direction() -> void:
+	# A directional light can't face every orbit: the star's own light sits
+	# at the star and reaches every planet, and the Sun leaves the bodies out.
+	var universe: Universe = add_child_autofree(UNIVERSE_SCENE.instantiate())
+	var system := StarSystemGenerator.generate(_rules(), SEED)
+	universe.show_system(system)
+	var bodies: SystemBodies = universe.get_node("SystemBodies")
+	var light := bodies.get_star_light()
+	assert_not_null(light, "the star has a light")
+	assert_almost_eq(light.global_position, system.star_position, Vector3.ONE * EPSILON_M)
+	assert_eq(light.light_cull_mask, SystemBodies.BODY_LAYER, "it lights only the bodies")
+	for planet: PlanetData in system.planets:
+		var node: MeshInstance3D = bodies.get_node("Planet_%s" % planet.id)
+		assert_eq(node.layers, SystemBodies.BODY_LAYER, "%s is on the body layer" % planet.id)
+		var far_side := planet.position.distance_to(system.star_position) + planet.radius_m
+		assert_gt(light.omni_range, far_side, "%s is inside the star light's reach" % planet.id)
+	var sun: DirectionalLight3D = universe.get_node("Sun")
+	assert_eq(sun.light_cull_mask & SystemBodies.BODY_LAYER, 0, "the Sun leaves the bodies out")
+	universe.show_system(null)
+	assert_null(bodies.get_star_light(), "no system, no star light")

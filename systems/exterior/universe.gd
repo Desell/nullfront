@@ -47,6 +47,7 @@ var _dust_material: ShaderMaterial
 
 
 func _ready() -> void:
+	_sun.light_cull_mask &= ~SystemBodies.BODY_LAYER
 	var rng := RandomNumberGenerator.new()
 	rng.seed = random_seed
 	_dust.multimesh = _scatter_box(rng, dust_count, dust_box, DUST_MIN_SIZE, DUST_MAX_SIZE)
@@ -69,8 +70,10 @@ func set_ship_state(ship: Transform3D, velocity: Vector3) -> void:
 	_backdrop.position = ship.origin * (1.0 - backdrop_parallax)
 
 
-## Shows `system`'s star and planets (null: none) and lights the universe
-## from its star, as seen from the arrival point.
+## Shows `system`'s star and planets (null: none). They are lit by the
+## star's own light (SystemBodies); the directional Sun lights the rest of
+## the universe near the ship (dust, asteroids) from the star's direction as
+## seen from the arrival point.
 func show_system(system: StarSystem) -> void:
 	_bodies.show_system(system)
 	if system and not system.star_position.is_zero_approx():
