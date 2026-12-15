@@ -10,9 +10,9 @@ has a backlog issue; none is implemented here.
 
 Sessions can't meet live, so the record spoke for most roles:
 
-* **All 22 PRs** (#1–#11, #40–#51): every review, re-review and answer,
+* **All 23 PRs** (#1–#11, #40–#51): every review, re-review and answer,
   how many rounds each took, and how long PRs sat.
-* **186 Actions runs**, read by workflow and result.
+* **The Actions runs** (186 when counted, about 07:25 UTC), read by workflow and result.
 * **All 28 issues** and the board labels.
 * `docs/PROCESS.md`, `docs/WORKFLOW.md`, `docs/STATUS.md`.
 * **Live input** from three role sessions, relayed by the project chat: the
@@ -26,13 +26,13 @@ represented by their reviews on the record.
 
 | | |
 |---|---|
-| PRs merged / open | 20 / 2 (#45 Dependabot, #51) |
-| Game PRs since M1 merged | 1 (#11), against 11 process, standards, CI and board PRs (#40–#51) |
+| PRs merged / open | 21 / 2 (#45 Dependabot, #51) |
+| Game PRs since M1 merged | 1 (#11), against 10 merged process, standards, CI and board PRs (#40–#44, #46–#50) and #51 open |
 | PRs with a second review round | 5: #7 (two parallel reviewers), #9 (UX lens added late), #11, #44, #50 |
 | PRs with three rounds | 1: #47 (merge rule) |
 | Longest wait | #46 ~9 h and #47 ~5 h (both needed Michael); #44 ~5 h (re-review not started for 4.5 h) |
 | Merge conflicts raised in reviews | `docs/STATUS.md` in #5, #6, #7, #8, #11, #40, #41, #47, #50; CI files between #43 and #44 |
-| `PR labels` workflow | 27 of 27 runs `startup_failure` (never worked until #51) |
+| `PR labels` workflow | every run `startup_failure` (27 when counted; it never worked before #51) |
 | CI runs cancelled by a newer push | 13 of 88 |
 | Open decisions waiting on Michael | 13 (#27–#39) |
 | Backlog items (`type:pbi`) | 0; only milestone epics, spikes and decisions |
@@ -69,7 +69,7 @@ represented by their reviews on the record.
    #44 sat about five hours; #40 depended on files that only existed in #42;
    #47 changed its bar after #50 was written, costing #50 a round. Merge
    order lives in PR bodies and drifts (#44's changed three times).
-3. **Silent failures.** The labeler never ran (27 startup failures), so the
+3. **Silent failures.** The labeler never ran (every run a startup failure), so the
    label-based routing and readiness rules checked nothing for hours, and
    nobody noticed until a reviewer of #50 looked. A run cancelled by the
    developer's own next push shows as a red `CI result` and wakes them for
@@ -89,7 +89,7 @@ represented by their reviews on the record.
 8. **Deferred findings live in STATUS prose, not issues.** The helm CRT
    restyle was deferred in #6 and again in #11; the duplicate door, absolute
    prop coordinates and floating origin are only in STATUS Next, although the
-   Definition of Done asks for issues.
+   Definition of Done (`docs/PROCESS.md` §4.3) asks for issues.
 9. **Review format varies.** `## Independent review`, GitHub reviews with
    inline threads (#48, #49) and `**Review: <lens>**` (from #47) all exist,
    so the merger has to read each comment to count lenses.
@@ -98,8 +98,8 @@ represented by their reviews on the record.
     full review rounds.
 11. **Michael is the bottleneck for decisions.** 13 decisions are open; ADR and
     merge-rule PRs waited 5–9 hours.
-12. **Process outweighs the game.** Since M1, one game PR against eleven
-    process and tooling PRs; process docs draw the most review rounds.
+12. **Process outweighs the game.** Since M1, one game PR against ten merged
+    process and tooling PRs (and #51 open); process docs draw the most review rounds.
 13. **CI changes can't be fully tested before merge.** `workflow_run` and
     board workflows run only from `main` (#49 fixed #48 after it merged), and
     threads can't read third-party action source, so #51's developer worked
