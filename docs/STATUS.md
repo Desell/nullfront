@@ -91,8 +91,8 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 ## Action points
 
 From town halls (`docs/PROCESS.md` §6): rework to avoid, each with an owner.
-December 2026 town hall (`docs/retro/2026-12-town-hall.md`), proposed and
-waiting for Michael's approval; one issue each, #52–#65:
+December 2026 town hall (`docs/retro/2026-12-town-hall.md`), approved by
+Michael on 2026-12-15; one issue each, #52–#65:
 
 * A1 #52 STATUS Done lines written by the merger, one file per decision (project manager, merger).
 * A2 #53 one merge-order list; briefs name overlapping PRs (project manager).
@@ -106,7 +106,7 @@ waiting for Michael's approval; one issue each, #52–#65:
 * A10 #61 pause and key-conflict invariants in the bot harness (QA lead).
 * A11 #62 split the rest of M2 into ready items (project manager).
 * A12 #63 digest of open decisions (project manager; Michael decides).
-* A13 #64 process budget until M2 ships (Michael decides).
+* A13 #64 process budget until M2 ships: decided, see Key decisions.
 * A14 #65 after-merge check for workflow changes, action source access (lead developer).
 
 ## Key decisions
@@ -143,3 +143,4 @@ waiting for Michael's approval; one issue each, #52–#65:
 | 2026-12-14 | In-system flight is its own `flight` module (domain layer): ship, exterior and ui may use it; it uses only art and interaction (ADR 0009) | Claude (M2); accepted by Michael with the merge of PR #11 |
 | 2026-12-14 | Standing merge approval: the merger agent squash-merges every PR that meets the readiness bar (every review lens posted, high findings re-reviewed, every finding answered, no open escalation, CI green, no conflicts) and checks `main` CI after each; ADR PRs and changes to the merge rule stay with Michael; revocable by Michael (`docs/PROCESS.md` §5). Merger: the session the project manager names for the role, currently the project thread "Merge ready pull requests" | Michael |
 | 2026-12-15 | Effort-saving rules (`docs/PROCESS.md` §6): narrow briefs, cheapest model that fits, trivial doc edits (STATUS.md outside Key decisions and Action points, README.md) get only a short independent trivial check on a cheap model, town hall turns rework into action points. Proposed by the project manager; Michael: "Yes add them" | Michael (rules); Claude (definitions, town hall cadence), open for review |
+| 2026-12-15 | Town hall action points A1–A14 approved; until M2 ships, no new process rules except those action points (A13). Proposed by the project manager; Michael: "Yes" | Michael |

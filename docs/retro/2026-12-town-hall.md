@@ -3,8 +3,9 @@
 *Held 2026-12-15 by the project manager, at Michael's request (`docs/PROCESS.md` §6 rule 4).*
 *Covers everything from the first commit to PR #51 (M0, M1 and the M2 flight core).*
 
-The action points below are **proposals until Michael approves them**. Each
-has a backlog issue; none is implemented here.
+Michael approved the action points as listed on 2026-12-15 ("Yes"),
+including A13: no new process rules except these action points until M2
+ships. Each has a backlog issue; none is implemented in this PR.
 
 ## How it was run
 
