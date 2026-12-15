@@ -12,8 +12,9 @@ signal changed(amount: float)
 ## Below this many kg the tank counts as empty (float rounding).
 const EMPTY_EPSILON := 1e-6
 
-## Tank size and propellant aboard, in kg.
+## Tank size, in kg.
 var capacity := 0.0
+## Propellant aboard, in kg.
 var amount := 0.0
 
 
@@ -27,6 +28,7 @@ func fraction() -> float:
 	return amount / capacity if capacity > 0.0 else 0.0
 
 
+## True when no propellant is left.
 func is_empty() -> bool:
 	return amount <= 0.0
 

@@ -5,7 +5,8 @@ extends RefCounted
 ## collision for M2: obstacles don't move and can't be pushed.
 ##
 ## Owner: whoever builds it (AsteroidField, from a seed, on every peer); it
-## is read-only once built, so every peer has the same field.
+## is read-only once built, so every peer has the same field. GDD §3
+## (real-time flight), ADR 0009.
 
 const NO_HIT := {"hit": false}
 ## Default grid cell edge, in metres.
@@ -14,10 +15,13 @@ const DEFAULT_CELL_SIZE := 200.0
 ## instead (cheaper for very long steps).
 const MAX_SWEEP_CELLS := 4096
 
+## Sphere centres (m), by obstacle index.
 var centers := PackedVector3Array()
+## Sphere radii (m), by obstacle index.
 var radii := PackedFloat32Array()
 ## Grid cell edge, in metres.
 var cell_size := DEFAULT_CELL_SIZE
+## Largest radius added so far (m).
 var max_radius := 0.0
 var _cells := {}  # Vector3i -> PackedInt32Array
 

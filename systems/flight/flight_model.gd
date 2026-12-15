@@ -24,62 +24,70 @@ enum AssistLinear {
 	FULL_STOP,
 }
 
+# Every number below is >= 0 (export ranges; no upper limit, no slider).
+
 @export_group("Mass")
 ## Ship without propellant. Propellant mass is added on top and burns off.
-@export var dry_mass_kg := 120000.0
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var dry_mass_kg := 120000.0
 ## Size of the box the inertia is computed from (x beam, y height, z length).
 @export var hull_size := Vector3(14.0, 9.0, 50.0)
 
 @export_group("Thrusters")
 ## Main engine, pushes the ship forward (bow first).
-@export var main_thrust_n := 2.4e6
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var main_thrust_n := 2.4e6
 ## Retro thrusters, push it backward.
-@export var retro_thrust_n := 0.8e6
-## RCS thrust each way along X (port/starboard) and Y (up/down).
-@export var lateral_thrust_n := 0.5e6
-@export var vertical_thrust_n := 0.5e6
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var retro_thrust_n := 0.8e6
+## RCS thrust each way along X (port/starboard), in N.
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var lateral_thrust_n := 0.5e6
+## RCS thrust each way along Y (up/down), in N.
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var vertical_thrust_n := 0.5e6
 ## Largest RCS torque about each body axis: x pitch, y yaw, z roll.
 @export var max_torque_nm := Vector3(9.0e6, 9.0e6, 2.2e6)
 
 @export_group("Propellant")
-## Tank size and the amount aboard at the start.
-@export var propellant_capacity_kg := 20000.0
-@export var propellant_start_kg := 20000.0
+## Tank size, in kg.
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var propellant_capacity_kg := 20000.0
+## Propellant aboard at the start, in kg.
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var propellant_start_kg := 20000.0
 ## Exhaust velocity: propellant used = thrust / this. Higher is more frugal.
-@export var exhaust_velocity_mps := 60000.0
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var exhaust_velocity_mps := 60000.0
 ## RCS lever arm: torque / arm = the thrust the RCS needs to make it.
-@export var rcs_lever_arm_m := 20.0
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var rcs_lever_arm_m := 20.0
 
 @export_group("Flight assist")
+## Flight assist is on when the ship starts.
 @export var assist_on_at_start := true
+## What assist does with velocity on axes the pilot doesn't touch.
 @export var assist_linear := AssistLinear.DRIFT_CANCEL
 ## Rotation rate assist holds at full stick (rad/s) about x pitch, y yaw, z roll.
 @export var assist_max_rate := Vector3(0.6, 0.6, 1.0)
 ## How quickly assist tries to close a rotation / velocity error (s). Real
 ## response is slower when the thrusters run out of authority.
-@export var assist_rotation_response_s := 0.25
-@export var assist_linear_response_s := 0.5
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var assist_rotation_response_s := 0.25
+## Same as assist_rotation_response_s, for velocity errors (s).
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var assist_linear_response_s := 0.5
 ## Assist won't thrust past this speed and brakes back to it (m/s); 0 = no cap.
 ## With assist off there is never a cap.
-@export var assist_max_speed_mps := 400.0
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var assist_max_speed_mps := 400.0
 
 @export_group("Limits")
 ## Hard cap on spin (rad/s), whatever hits the ship. Keeps the integrator
 ## stable after violent collisions; far above anything the RCS can reach.
-@export var max_spin_rate := 4.0
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var max_spin_rate := 4.0
 
 @export_group("Hull & collisions (placeholder)")
 ## Collision spheres of the hull in body space: xyz centre, w radius (m).
 @export var hull_spheres := PackedVector4Array(
 	[Vector4(0, 0, -20, 6.5), Vector4(0, 0, -8, 7.0), Vector4(0, 0, 5, 7.5), Vector4(0, 0, 18, 7.5)]
 )
-@export var hull_max := 100.0
+## Hull points when undamaged.
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var hull_max := 100.0
 ## Bounciness of a hit (0 = dead stop, 1 = perfect bounce).
 @export_range(0.0, 1.0) var restitution := 0.3
 ## Hits slower than this (m/s, along the contact normal) do no damage.
-@export var safe_impact_speed_mps := 2.0
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var safe_impact_speed_mps := 2.0
 ## Hull points lost per m/s above the safe speed.
-@export var damage_per_mps := 4.0
+@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var damage_per_mps := 4.0
 
 
 ## Principal moments of inertia of a solid box of `mass` kg (kg·m²).

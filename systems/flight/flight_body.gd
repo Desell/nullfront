@@ -25,15 +25,19 @@ const CONTACT_SKIN := 0.01
 ## the ObstacleField), point: Vector3 (world contact point)}.
 var last_impact := {}
 
+## The tuning data this body flies with.
 var model: FlightModel
+## The propellant tank (Jump Fuel), drawn by every thruster.
 var fuel: FuelTank
-## World-space position (m) and velocity (m/s) of the centre of mass.
+## World-space position of the centre of mass, in metres.
 var position := Vector3.ZERO
+## World-space velocity of the centre of mass, in m/s.
 var velocity := Vector3.ZERO
 ## World-from-body rotation.
 var orientation := Quaternion.IDENTITY
 ## Angular velocity in body axes (rad/s): x pitch, y yaw, z roll.
 var angular_velocity := Vector3.ZERO
+## Flight assist on (the computer holds rotation and cancels drift).
 var assist := true
 ## Hull points left, 0..model.hull_max (placeholder damage model).
 var hull := 100.0
@@ -43,10 +47,14 @@ var thrusters_powered := true
 ## torque the helm and assist can use. 1 = full authority. The effect itself
 ## (what sets it, how it varies) is M9.
 var steering_multiplier := 1.0
-## Telemetry from the last step, for the HUD and tests.
+## Telemetry from the last step, for the HUD and tests: thrust force in
+## body axes (N).
 var last_force_body := Vector3.ZERO
+## RCS torque of the last step in body axes (N·m).
 var last_torque_body := Vector3.ZERO
+## Propellant burned in the last step (kg).
 var last_fuel_used := 0.0
+## Steps taken since the start.
 var ticks := 0
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 ## the input map; tests and bots fill it in directly.
 ##
 ## Owner: the pilot's peer samples it; the server only trusts it after
-## from_array()/sanitized() (ADR 0002).
+## from_array()/sanitized() (ADR 0002). GDD §3 (Bridge / Helm), ADR 0009.
 
 ## Translation, each -1..1: x starboard, y up, z forward (bow).
 var thrust := Vector3.ZERO

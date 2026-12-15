@@ -21,9 +21,9 @@ const NO_INPUT_TICK := -1000000
 
 @export_group("Mouse stick")
 ## Stick deflection per pixel of mouse motion (full deflection = 1).
-@export var mouse_sensitivity := 0.006
+@export_range(0.0, 0.05, 0.0005, "or_greater") var mouse_sensitivity := 0.006
 ## Stick travel back to centre per second (0 = it stays where you leave it).
-@export var stick_recenter := 1.5
+@export_range(0.0, 10.0, 0.1, "or_greater") var stick_recenter := 1.5
 
 @export_group("Console")
 ## Lever on the console that follows forward / back thrust (optional).
@@ -36,7 +36,7 @@ const NO_INPUT_TICK := -1000000
 @export_group("Network")
 ## Server: the pilot's input counts as zero when nothing new arrived for this
 ## many physics ticks (lost packets, a frozen or disconnected client).
-@export var input_timeout_ticks := 30
+@export_range(1, 600, 1, "or_greater") var input_timeout_ticks := 30
 
 ## Set while a menu has the input (pause): no flight input is sampled.
 var input_suspended := false

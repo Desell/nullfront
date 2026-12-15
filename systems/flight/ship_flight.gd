@@ -22,6 +22,7 @@ const PHYSICS_PRIORITY := 10
 ## The bridge helm: who flies, and their input.
 @export var helm: HelmControl
 
+## The ship's rigid body and its state.
 var body: FlightBody
 ## Thrusters only fire while this is true. The ship sets it from its drive
 ## circuit (Ship wires the power grid; flight doesn't depend on ship).
