@@ -1,0 +1,1 @@
+PROCESS §6 rule 2 lists CI re-runs, formatter-only lint fixes and the merger's CI and label checks and clean merges as cheap-model work; the readiness-bar judgment and merge conflicts stay on the most capable model (PR #102).
