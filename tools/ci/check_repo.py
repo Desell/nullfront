@@ -27,7 +27,8 @@ Checks:
     for GDScript and shaders, spaces for Python, JSON, YAML and shell.
   * code patterns: no assert() as a network-authority guard, no hard-coded
     key names in prompt strings, no get_node("../") or
-    get_parent().get_parent() reaching up the tree.
+    get_parent().get_parent() reaching up the tree, no untyped for-loop
+    variables.
   * workflows (docs/REPO.md §3): no pull_request_target trigger (GitHub
     blocks it in public repos, so the workflow never starts), and every
     action is pinned to a full commit SHA.
@@ -92,6 +93,11 @@ KEY_IN_STRING = re.compile(
 )  # fmt: skip
 UPWARD_NODE_PATH = re.compile(r"""(get_node(?:_or_null)?\(\s*["']\.\./|\$["']?\.\./)""")
 DOUBLE_PARENT = re.compile(r"get_parent\(\)\s*\.\s*get_parent\(\)")
+# A for-loop variable with no type: "for x in" (typed is "for x: int in").
+# Line-based: it only sees a loop that starts its line (gdformat puts it
+# there), so it misses one-line forms such as "if c: for x in a: ..." and
+# would flag "for x in" at the start of a line inside a multi-line string.
+UNTYPED_FOR = re.compile(r"^\s*for\s+[A-Za-z_]\w*\s+in\b")
 # Any assert mentioning the server, multiplayer or authority, including
 # is_multiplayer_authority() (where \b would not match inside the word).
 AUTHORITY_ASSERT = re.compile(r"\bassert\s*\(.*(is_server|multiplayer|authority)")
@@ -439,6 +445,11 @@ def check_code_patterns(repo: Repo) -> list[str]:
                 problems.append(
                     f"{f}:{n}: assert() is stripped from release builds; guard authority with "
                     "push_error() + return (CODING_STANDARDS §6)"
+                )
+            if UNTYPED_FOR.search(line):
+                problems.append(
+                    f"{f}:{n}: type the loop variable, e.g. 'for id: StringName in ...' "
+                    "(CODING_STANDARDS §3)"
                 )
             if UPWARD_NODE_PATH.search(line) or DOUBLE_PARENT.search(line):
                 problems.append(
