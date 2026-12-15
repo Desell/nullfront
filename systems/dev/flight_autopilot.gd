@@ -18,15 +18,17 @@ const YAW_RATE := 0.3
 ## Pitch deflection as a share of the weave.
 const PITCH_SHARE := 0.5
 
-## The helm to fly from (set by scenes/dev/flight_range.tscn). The local
-## player takes it: Main spawns that player for this peer's id.
-@export var helm: HelmControl
+## The ship to fly (set by scenes/dev/flight_range.tscn); the autopilot
+## uses its helm. The local player takes it: Main spawns that player for
+## this peer's id.
+@export var ship: Ship
 ## Main engine share, 0..1.
 @export_range(0.0, 1.0, 0.05) var throttle := 0.6
 ## How hard it weaves (stick deflection), 0..1.
 @export_range(0.0, 1.0, 0.05) var weave := 0.5
 
 var _input := FlightInput.new()
+var _helm: HelmControl
 var _time := 0.0  # seconds flown
 
 
@@ -43,15 +45,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _start() -> void:
-	if helm == null:
-		push_error("%s: no helm set; the autopilot stays off" % name)
+	if ship == null or ship.helm == null:
+		push_error("%s: no ship (or ship without a helm) set; the autopilot stays off" % name)
 		set_physics_process(false)
 		return
-	helm.set_state({"pilot": multiplayer.get_unique_id()})
-	helm.input_override = _input
-	helm.pilot_changed.connect(
+	_helm = ship.helm
+	_helm.set_state({"pilot": multiplayer.get_unique_id()})
+	_helm.input_override = _input
+	_helm.pilot_changed.connect(
 		func(_pilot: int) -> void:
-			helm.input_override = null
+			_helm.input_override = null
 			set_physics_process(false),
 		CONNECT_ONE_SHOT
 	)

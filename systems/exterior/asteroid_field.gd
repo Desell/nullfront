@@ -15,23 +15,27 @@ const SIZE_BIAS := 2.5
 ## Smallest grid cell (m) for the ObstacleField.
 const MIN_CELL_SIZE := 100.0
 
+@export_group("Layout")
 ## Seed for the rock layout: same seed, same field on every peer.
 @export var random_seed := 7031
 ## Rocks to scatter (plus near_rocks).
 @export_range(0, 5000, 1, "or_greater") var count := 260
-## Field centre, relative to the universe origin (the ship starts at 0,0,0).
+## Field centre, relative to the universe origin (the ship starts at 0,0,0),
+## in metres.
 @export var field_center := Vector3(0, 0, -1600)
 ## Field radius, in metres.
 @export_range(0.0, 10000.0, 10.0, "or_greater", "suffix:m") var field_radius := 1400.0
 ## Flattening of the field along Y (1 = sphere, 0.3 = a belt-like slab).
 @export_range(0.05, 1.0) var flatten := 0.35
+@export_group("Rocks")
 ## Smallest rock radius, in metres.
 @export_range(0.1, 500.0, 0.1, "or_greater", "suffix:m") var min_radius := 6.0
 ## Largest rock radius, in metres.
 @export_range(0.1, 500.0, 0.1, "or_greater", "suffix:m") var max_radius := 70.0
 ## Nothing spawns within this distance (m) of the ship's start.
 @export_range(0.0, 5000.0, 10.0, "or_greater", "suffix:m") var clear_radius := 260.0
-## A few rocks placed close to the start so there is something to bump into.
+## A few rocks placed close to the start so there is something to bump into:
+## each is (x, y, z) centre and w drawn radius, in metres.
 @export var near_rocks := PackedVector4Array(
 	[Vector4(-60, 10, -420, 30), Vector4(90, -25, -650, 45), Vector4(0, 40, -900, 60)]
 )

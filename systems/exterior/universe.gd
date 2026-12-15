@@ -19,16 +19,19 @@ const FAR_STAR_MIN_SIZE := 8.0
 ## Largest far backdrop star, in metres.
 const FAR_STAR_MAX_SIZE := 26.0
 
+@export_group("Dust")
 ## Dust specks around the ship.
 @export_range(0, 20000, 1, "or_greater") var dust_count := 1800
 ## Edge of the wrapping cube the dust fills, in metres.
 @export_range(1.0, 5000.0, 1.0, "or_greater", "suffix:m") var dust_box := 600.0
+@export_group("Backdrop")
 ## Backdrop stars.
 @export_range(0, 20000, 1, "or_greater") var far_star_count := 900
 ## Radius of the backdrop sphere, in metres.
 @export_range(1.0, 30000.0, 10.0, "or_greater", "suffix:m") var far_radius := 15000.0
 ## How much the backdrop slides as the ship moves (0 = fixed sky).
 @export_range(0.0, 1.0, 0.001) var backdrop_parallax := 0.02
+@export_group("")
 ## Seed for the sky: same seed, same stars on every peer.
 @export var random_seed := 4242
 

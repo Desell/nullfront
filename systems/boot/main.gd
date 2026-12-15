@@ -7,7 +7,8 @@ extends Node3D
 ## co-op (M7) will use.
 ##
 ## Composition root (ADR 0008): wires the modules together. Owns no shared
-## state; spawns one player per peer. GDD §3 (1–4 players, solo-viable).
+## state; spawns this peer's player (players for joining peers come with
+## M7). GDD §3 (1–4 players, solo-viable).
 
 const BOOT_MESSAGE := "Nullfront booted"
 ## One crew member, spawned per peer.
