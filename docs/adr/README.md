@@ -21,7 +21,8 @@ why [ARCHITECTURE.md](../ARCHITECTURE.md) and
 
 Both roles are hats an agent session (or a person) wears for a task, set out
 in the session's task; they are not separate tools. Michael has the final
-say on everything and is the only one who merges.
+say on everything and is the only one who merges ADR PRs (other PRs:
+`docs/PROCESS.md` §5).
 
 * **Architect:** owns [ARCHITECTURE.md](../ARCHITECTURE.md),
   `tools/ci/architecture.json` and the ADRs about structure, networking,
