@@ -9,20 +9,25 @@ extends Node
 ## * the player stays inside the ship: in some space of the layout, or within
 ##   OUT_OF_BOUNDS_GRACE seconds of one (doorways sit between spaces)
 ## * the player never falls below the deck (FLOOR_LIMIT)
-## * pause stops all input (town hall A10, #61): while the tester has the game
-##   paused (set_paused, from QaBot.pause_changed), the player doesn't speed
-##   up, jump or start crouching, and the helm passes no stick, thrust or full
-##   stop to the ship. Physics keeps running, so slowing down and falling are
-##   fine; only what input would add is checked.
+## * pause stops movement and flight input (town hall A10, #61): while the
+##   tester has the game paused (set_paused, from QaBot.pause_changed), the
+##   player slows down (never keeps speed or speeds up), doesn't jump, and
+##   doesn't start or stop crouching; the helm passes no stick, thrust or full
+##   stop to the ship, and flight assist doesn't flip. Physics keeps running,
+##   so slowing down and falling are fine. Look and use are not checked
+##   (docs/QA.md §4, limits).
 
 const FLOOR_LIMIT := -1.5
 const OUT_OF_BOUNDS_GRACE := 1.0
 const EDGE_MARGIN := 0.6
-## Ticks after the pause key before the checks start: the key is an input
-## event, handled at the start of the next frame.
-const PAUSE_SETTLE_TICKS := 2
-## Speed (m/s) a paused player may gain in one tick: float noise from
-## move_and_slide, far below one tick of walking (ground_accel * walk_speed / 60).
+## Ticks after the pause before the checks start. QaBot flushes the pause key
+## before it reports the pause, so the game is paused by then; one tick lets
+## this tick's movement, sampled before the key, finish.
+const PAUSE_SETTLE_TICKS := 1
+## Speed (m/s) under which a paused player counts as stopped, and the float
+## noise allowed per tick. A paused player slows by at least
+## air_accel * crouch_speed / 60 = 0.09 m/s a tick, so a speed that doesn't
+## drop by more than this is input getting through.
 const PAUSE_SPEED_TOLERANCE := 0.01
 
 var main: Node
@@ -35,6 +40,7 @@ var _paused := false
 var _paused_ticks := 0
 var _last_velocity := Vector3.ZERO
 var _last_crouching := false
+var _last_assist := true
 
 
 func _init(main_scene: Node = null) -> void:
@@ -81,35 +87,57 @@ func _check_pause(player: PlayerController) -> void:
 	if _paused and _paused_ticks > PAUSE_SETTLE_TICKS:
 		var speed := Vector2(player.velocity.x, player.velocity.z).length()
 		var last_speed := Vector2(_last_velocity.x, _last_velocity.z).length()
-		if speed > last_speed + PAUSE_SPEED_TOLERANCE:
+		if speed > PAUSE_SPEED_TOLERANCE and speed > last_speed - PAUSE_SPEED_TOLERANCE:
 			_flag(
 				"moved_while_paused",
-				"player sped up while paused (%.2f -> %.2f m/s)" % [last_speed, speed]
+				"player kept moving while paused (%.2f -> %.2f m/s)" % [last_speed, speed]
 			)
 		if player.velocity.y > maxf(_last_velocity.y, 0.0) + PAUSE_SPEED_TOLERANCE:
 			_flag("jumped_while_paused", "player jumped while paused")
-		if player.is_crouching and not _last_crouching:
-			_flag("crouched_while_paused", "player started crouching while paused")
+		if player.is_crouching != _last_crouching:
+			_flag(
+				"crouched_while_paused",
+				(
+					"player %s crouching while paused"
+					% ("started" if player.is_crouching else "stopped")
+				)
+			)
 		var why := _pilot_input_while_paused()
 		if why != "":
 			_flag("flew_while_paused", "helm input reached the ship while paused: %s" % why)
 	_last_velocity = player.velocity
 	_last_crouching = player.is_crouching
+	_last_assist = _assist()
 
 
-## What the helm passes to the ship this tick, if anything ("" when nothing).
-## Read after ShipFlight has taken this tick's input (this node runs last),
-## so take_pilot_input() has no one-tick pulse left to consume here.
+## What the helm passed to the ship this tick, if anything ("" when nothing).
+## Read only: the helm's last received input is read as a property, never
+## through take_pilot_input(), which consumes the assist pulse (a watch must
+## not change what it watches). The assist pulse itself shows as a flip of
+## the ship's assist, checked here too.
 func _pilot_input_while_paused() -> String:
 	var helm: Node = main.ship.get("helm")  # by name: builds before M2 have none
 	if helm == null or int(helm.call("get_pilot")) == 0:
 		return ""
-	var input: RefCounted = helm.call("take_pilot_input")
+	if _assist() != _last_assist:
+		return "flight assist flipped"
+	# HelmControl has no public read-only accessor yet (follow-up #98).
+	var input := helm.get("_server_input") as RefCounted
+	if input == null:
+		return "QaWatch can't read the helm's input (HelmControl._server_input renamed?)"
 	var thrust: Vector3 = input.get("thrust")
 	var rotate: Vector3 = input.get("rotate")
 	if thrust != Vector3.ZERO or rotate != Vector3.ZERO or bool(input.get("full_stop")):
 		return "thrust %s, rotate %s, full stop %s" % [thrust, rotate, input.get("full_stop")]
 	return ""
+
+
+func _assist() -> bool:
+	var flight: Node = main.ship.get("flight")
+	if flight == null:
+		return true
+	var body: Object = flight.get("body")
+	return bool(body.get("assist")) if body else true
 
 
 func _inside_ship(pos: Vector3) -> bool:

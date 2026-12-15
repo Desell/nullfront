@@ -1,7 +1,8 @@
 extends GutTest
 ## No two actions read in the same input context share a binding (town hall
-## A10, #61; found by hand in #6 finding 3 and #11 finding 5). Contexts are in
-## tools/godot/qa/input_contexts.json; the checker is QaInputConflicts.
+## A10, #61). Contexts are in tools/godot/qa/input_contexts.json; the checker
+## is QaInputConflicts. Carry-over between contexts (E takes the helm and
+## rolls, #11 finding 5) is a different check, in test_helm_flight.gd.
 
 var data: Dictionary
 
@@ -13,6 +14,11 @@ func before_each() -> void:
 func test_contexts_file_loads() -> void:
 	assert_false(data.is_empty(), "%s parses" % QaInputConflicts.CONTEXTS_PATH)
 	assert_gt((data.get("contexts", {}) as Dictionary).size(), 0, "it lists contexts")
+
+
+func test_a_missing_contexts_file_is_an_error_not_silence() -> void:
+	assert_eq(QaInputConflicts.load_contexts("res://tests/no_such_contexts.json"), {})
+	assert_push_error("no contexts file at res://tests/no_such_contexts.json")
 
 
 func test_every_action_is_in_exactly_one_context() -> void:
@@ -37,6 +43,19 @@ func test_a_shared_key_in_one_context_is_found() -> void:
 		assert_string_contains(found[0], "on_foot")
 		assert_string_contains(found[0], "interact")
 		assert_string_contains(found[0], "flashlight")
+
+
+func test_a_modifier_binding_clashes_with_the_plain_key() -> void:
+	# Godot fires an action bound to E on Shift+E too.
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_E
+	key.shift_pressed = true
+	InputMap.action_add_event(&"flashlight", key)
+	var found := QaInputConflicts.conflicts(data)
+	InputMap.action_erase_event(&"flashlight", key)
+	assert_eq(found.size(), 1, str(found))
+	if found.size() == 1:
+		assert_string_contains(found[0], "interact and flashlight")
 
 
 func test_a_global_action_clashes_in_every_context() -> void:
@@ -81,11 +100,18 @@ func test_opposite_stick_directions_and_other_contexts_do_not_clash() -> void:
 	assert_eq(QaInputConflicts.conflicts(only_on_foot), [] as Array[String])
 
 
+func test_project_actions_are_the_projects_own() -> void:
+	var actions := QaInputConflicts.project_actions()
+	assert_has(actions, "pause")
+	assert_has(actions, "flight_roll_right")
+	assert_does_not_have(actions, "ui_accept", "Godot's built-in ui_* actions are left out")
+
+
 func test_an_unlisted_action_is_reported() -> void:
-	InputMap.add_action(&"qa_test_new_action")
-	var found := QaInputConflicts.unlisted_or_missing(data)
-	InputMap.erase_action(&"qa_test_new_action")
-	assert_eq(found, ["qa_test_new_action is in the input map but in no context"] as Array[String])
+	# A project action named ui_* (UX.md proposes UI back) must be placed too.
+	var actions: Array[String] = ["jump", "ui_leave_console"]
+	var found := QaInputConflicts.unlisted_or_missing(data, actions)
+	assert_eq(found, ["ui_leave_console is in the input map but in no context"] as Array[String])
 	var stale := {"global": ["no_such_action"], "contexts": {"a": ["jump", "jump"]}}
 	var problems := "\n".join(QaInputConflicts.unlisted_or_missing(stale))
 	assert_string_contains(problems, "no_such_action is listed but not in the input map")

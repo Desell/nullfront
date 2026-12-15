@@ -154,6 +154,29 @@ func test_watch_flags_on_foot_input_that_gets_through_the_pause() -> void:
 	assert_has(kinds, "crouched_while_paused")
 
 
+func test_watch_flags_walking_on_at_full_speed_through_a_broken_pause() -> void:
+	# Hold W, press Esc, keep holding: the speed never rises, it just doesn't drop.
+	bot.input.move = Vector2(0, 1)
+	await wait_physics_frames(60)
+	var at_pause := bot.player.global_position
+	assert_eq(await bot.pause(), "")
+	bot.player.input_suspended = false  # the pause doesn't reach the player
+	await wait_physics_frames(30)
+	bot.input.move = Vector2.ZERO
+	assert_gt(bot.player.global_position.distance_to(at_pause), 1.0, "the broken build walked on")
+	assert_has(_kinds(), "moved_while_paused")
+
+
+func test_watch_flags_standing_up_out_of_a_crouch_while_paused() -> void:
+	await bot.hold_input(Vector2.ZERO, 0.5, false, true)  # crouch, then let go of it...
+	bot.input.crouch = true
+	assert_eq(await bot.pause(), "")
+	bot.player.input_suspended = false  # ...on a build whose pause doesn't hold it
+	bot.input.crouch = false
+	await wait_physics_frames(5)
+	assert_has(_kinds(), "crouched_while_paused")
+
+
 func test_pause_stops_flight_input() -> void:
 	if not bot.has_flight():
 		pending("this build has no helm")
@@ -177,6 +200,23 @@ func test_watch_flags_flight_input_that_gets_through_the_pause() -> void:
 	assert_eq(await bot.pause(), "")
 	main.ship.helm.input_suspended = false
 	assert_eq(await bot.fly(Vector3(0, 0, 1), Vector3.ZERO, 0.5), "")
+	assert_has(_kinds(), "flew_while_paused")
+
+
+func test_watch_flags_an_assist_toggle_that_gets_through_the_pause() -> void:
+	if not bot.has_flight():
+		pending("this build has no helm")
+		return
+	assert_eq(await _go_to_helm(), "")
+	assert_eq(await bot.pause(), "")
+	var was_assist: bool = main.ship.flight.body.assist
+	main.ship.helm.input_suspended = false  # a build that lets the toggle key through
+	var toggle := FlightInput.new()
+	toggle.toggle_assist = true
+	main.ship.helm.input_override = toggle
+	await wait_physics_frames(3)
+	main.ship.helm.input_override = null
+	assert_ne(main.ship.flight.body.assist, was_assist, "the broken build flipped assist")
 	assert_has(_kinds(), "flew_while_paused")
 
 

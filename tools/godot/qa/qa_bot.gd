@@ -250,12 +250,17 @@ func hold_input(
 
 ## Presses and lets go of the pause key, as a person does (the game decides
 ## what pause means). Toggles `paused`. "" or why not.
+##
+## The key is flushed before the pause is reported: a parsed event otherwise
+## waits for the next frame, which can be several physics ticks away, and the
+## watch would check a game that hasn't paused yet.
 func press_pause() -> String:
 	for pressed_now: bool in [true, false]:
 		var event := InputEventAction.new()
 		event.action = &"pause"
 		event.pressed = pressed_now
 		Input.parse_input_event(event)
+		Input.flush_buffered_events()
 	paused = not paused
 	pause_changed.emit(paused)
 	await ticks(2)
