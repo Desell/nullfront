@@ -17,11 +17,11 @@ signal space_entered(body: Node3D, space: ShipSpace)
 const HATCH_SCENE := "res://scenes/ship/hatch.tscn"
 const WINDOW_MATERIAL := "res://assets/materials/exterior_window.tres"
 ## Physics layer bits: 1 "world" (static shell) and 2 "players"
-## (project.godot [layer_names]). The one source of truth for the players
-## layer; Ladder uses it too.
+## (project.godot [layer_names]). Meant as the one source of truth for the
+## players layer: Ladder switches to it in the player PR of #85 (#96).
 const WORLD_LAYER := 1
 const PLAYERS_LAYER := 1 << 1
-## Gap between wall ribs, in metres.
+## Gap between wall ribs and between ceiling beams, in metres.
 const RIB_SPACING := 2.4
 ## Width of a wall rib, in metres.
 const RIB_WIDTH := 0.14
@@ -29,7 +29,8 @@ const RIB_WIDTH := 0.14
 const RIB_DEPTH := 0.07
 ## Gap between floor seams, in metres.
 const SEAM_SPACING := 1.5
-## Width of door and window frames, in metres.
+## Width of a door frame's posts and lintel, in metres (window frames use
+## their own, thinner width in _window_frame()).
 const FRAME_WIDTH := 0.16
 ## Length of one hazard stripe on a door post, in metres.
 const STRIPE := 0.24

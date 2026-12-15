@@ -10,7 +10,7 @@ enum Side { NORTH, SOUTH, WEST, EAST }  # NORTH = -Z (bow), EAST = +X (starboard
 
 ## Stable content id (ADR 0004).
 @export var id: StringName
-## Name shown in the debug overlay.
+## Name shown in the debug overlay and in hatch prompts ("Hatch: <name>").
 @export var display_name := ""
 ## Rooms count for "walked all 4 rooms"; corridors and crawlways don't.
 @export var is_room := false
