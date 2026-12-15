@@ -27,6 +27,7 @@ Plan: `docs/PLAN.md`.
 * GDD design directions: Combat leaning (slower FPS) and Nothing proximity steering; PLAN updated (PR #4).
 * Process and board: `docs/PROCESS.md` (roles, review routing matrix, Definition of Ready/Done), issue and PR templates, labels, CODEOWNERS, PR auto-labelling by area and review lens; milestone issues #12–#23 (M0, M1 closed), stress tests #24–#26, decision issues #27–#39; board setup script `tools/github/setup_project.sh` (PR #40).
 * Effort-saving rules, `docs/PROCESS.md` §6: narrow briefs, the cheapest model that fits, a short trivial check instead of full review for trivial doc edits, town hall turns rework into action points (STATUS.md Action points) (PR #50).
+* December 2026 town hall (retrospective): what works, what hurts, themes and 14 action points with owners, `docs/retro/2026-12-town-hall.md`, issues #52–#65 (PR #66).
 * Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #8).
 * Logo made the graphic design standard: rules in `docs/BRANDING.md`, GDD Appendix A, CLAUDE.md (PR #9).
 * UX design guide: interaction principles, controls and rebinding, accessibility (measured contrast and colour-blind checks), screen flows and wireframes, open UX questions, in `docs/UX.md`; UX review checklist in `docs/WORKFLOW.md` (PR #10).
@@ -38,10 +39,12 @@ Plan: `docs/PLAN.md`.
 
 ## Next
 
-1. **M2, rest of the milestone (#14):** holo star map, system countdown, Time & Fuel
-   Planner screen, scans, fast travel (chunked time and fuel from the same
-   `FuelTank`), emergency jump lever. `ShipFlight` (ship pose, velocity,
-   fuel) and `HelmControl` are the hooks to build on.
+1. **M2, rest of the milestone (#14),** split into backlog items (build order in
+   #14): first #69 star system data, #71 console focus and #79 floating
+   origin; then #70 clock and countdown; then #72 star map, #73 planner, #74
+   scan, #78 helm CRT readout; then #75 fast travel, #76 jump; #77 QA bot
+   scenario last. `ShipFlight` (ship pose, velocity, fuel) and `HelmControl`
+   are the hooks to build on.
 2. **Verify the confirmed PC min-spec (#28)** (GTX 1060 6 GB / RX 580, 1080p at
    30–60 fps, `docs/PERFORMANCE.md` §1) by profiling on a real min-spec machine.
    Still open: Steam Deck, and whether any console tier (§8) is wanted. The
@@ -72,7 +75,7 @@ Plan: `docs/PLAN.md`.
 
 From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:decision` issue (#27–#39); close the issue when it's decided.
 
-1. CLAUDE.md cites "Section 5 (AI-First Production Guardrails)" and "Section 6 (Scope Guardrails)"; the GDD has Scope Guardrails as Section 5 and no AI-First section.
+1. ~~CLAUDE.md GDD section numbers~~ decided (below): CLAUDE.md cites Section 5 (Scope Guardrails) and Appendix A.
 2. ~~Godot version~~ decided (below). Renderer: Forward+ for now; PC min-spec decided (`docs/PERFORMANCE.md` §1); Steam Deck open.
 3. Networking backend (ENet vs Steam), host migration.
 4. Target platforms and min-spec: PC first, mobile out, consoles a maybe (decided by Michael); min-spec decided: GTX 1060 / RX 580, 1080p at 30–60 fps (`docs/PERFORMANCE.md` §1).
@@ -84,14 +87,30 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 10. ~~Cloud sessions can't push `.blend` files through LFS~~ resolved: `lfs.github.com` is reachable now; M1 pushed `prop_ship_interior_kit.blend` through LFS.
 11. The ship layout (rooms in a fore-to-aft line, room sizes, hatch placement) is Claude's greybox proposal, not a GDD decision. Review it in play before M5 builds systems into it.
 12. Drop ship docking: M1 only reserves a marked floor area in the cargo bay; how it docks is still open (PLAN Open Question 14).
-13. Caught by The Nothing / proximity steering (PLAN Q12): escape is real-time flying (decided below); still open: how control degrades, what "near" means, escape costs, what losing the ship means for the run.
+13. Caught by The Nothing / proximity steering (PLAN Q12): escape is real-time flying (decided below); still open: how control degrades, what "near" means, escape costs, what losing the ship means for the run. Deferred to M9 (decided below); in M2 the countdown at zero ends the run with a placeholder.
 14. Architecture questions the GDD doesn't settle (network backend, floating origin, session autoload, save format, Landing Zone loading, event bus, game clock): `docs/ARCHITECTURE.md` §9, A1–A8 (A2, where M2 flight code lives: ADR 0009, `systems/flight/`).
 15. Flight feel (docs/FLIGHT_MODEL.md): Newtonian with flight assist and every number in data is Claude's proposal; Michael to fly it and tune or redirect (default assist on with drift cancel, 400 m/s assist cap, mouse as a spring-back virtual stick).
 
 ## Action points
 
 From town halls (`docs/PROCESS.md` §6): rework to avoid, each with an owner.
-None yet.
+December 2026 town hall (`docs/retro/2026-12-town-hall.md`), approved by
+Michael on 2026-12-15; one issue each, #52–#65:
+
+* A1 #52 STATUS Done lines written by the merger, one file per decision (project manager, merger).
+* A2 #53 one merge-order list; briefs name overlapping PRs (project manager).
+* A3 #54 CI fails when a required workflow didn't start (lead developer).
+* A4 #55 re-review starts when a high finding is answered (project manager).
+* A5 #56 each process rule stated once (lead developer).
+* A6 #57 brief templates (project manager).
+* A7 #58 superseded CI runs not red (lead developer).
+* A8 #59 one review format (project manager, lead developer).
+* A9 #60 deferred findings filed as issues (project manager, developers).
+* A10 #61 pause and key-conflict invariants in the bot harness (QA lead).
+* A11 #62 split the rest of M2 into ready items (project manager).
+* A12 #63 digest of open decisions (project manager; Michael decides).
+* A13 #64 process budget until M2 ships: decided, see Key decisions.
+* A14 #65 after-merge check for workflow changes, action source access (lead developer).
 
 ## Key decisions
 
@@ -127,3 +146,7 @@ None yet.
 | 2026-12-14 | In-system flight is its own `flight` module (domain layer): ship, exterior and ui may use it; it uses only art and interaction (ADR 0009) | Claude (M2); accepted by Michael with the merge of PR #11 |
 | 2026-12-14 | Standing merge approval: the merger agent squash-merges every PR that meets the readiness bar (every review lens posted, high findings re-reviewed, every finding answered, no open escalation, CI green, no conflicts) and checks `main` CI after each; ADR PRs and changes to the merge rule stay with Michael; revocable by Michael (`docs/PROCESS.md` §5). Merger: the session the project manager names for the role, currently the project thread "Merge ready pull requests" | Michael |
 | 2026-12-15 | Effort-saving rules (`docs/PROCESS.md` §6): narrow briefs, cheapest model that fits, trivial doc edits (STATUS.md outside Key decisions and Action points, README.md) get only a short independent trivial check on a cheap model, town hall turns rework into action points. Proposed by the project manager; Michael: "Yes add them" | Michael (rules); Claude (definitions, town hall cadence), open for review |
+| 2026-12-15 | Town hall action points A1–A14 approved; until M2 ships, no new process rules except those action points (A13). Proposed by the project manager; Michael: "Yes" | Michael |
+| 2026-12-15 | Fast travel and the countdown: one system clock; real-time flying runs it at a fixed rate; fast travel between planets, scans and major repairs take fixed chunks; a jump is a lever plus a short real-time spool-up. Rate, chunks and spool-up are tuning data (start: 1 real min = 20 system min, 30 s spool-up). GDD §2 (#68) | Michael ("Yes on 1-3" to the decision digest, #63) |
+| 2026-12-15 | Caught by The Nothing: real rules deferred to M9; in M2 the countdown at zero ends the run with a placeholder "ship lost" screen (#36 stays open for M9) | Michael (decision digest, #63) |
+| 2026-12-15 | CLAUDE.md cites GDD Section 5 (Scope Guardrails) and Appendix A (Hard-Surface Only); no AI-First section is added (#27) | Michael (decision digest, #63) |
