@@ -230,10 +230,14 @@ merger role is recorded in `docs/STATUS.md` (Key decisions).
 
 1. **Reviewed.** At least one independent reviewer (§3.1) has reviewed the
    PR, and every lens it needs has posted: the base review plus every lens
-   the §2 routing matrix gives for the paths it changes. The matrix decides,
-   not the labels: a missing or removed `review:*` label doesn't remove a
-   lens. A PR that no independent reviewer has read is never merged by the
-   merger, whatever exemption it claims.
+   the §2 routing matrix gives for the paths it changes, every lens §2 has
+   the developer add by hand, and every `review:*` label on the PR. A missing
+   or removed label doesn't remove a lens the matrix gives. Since every
+   agent posts as Michael's account, the merger counts a lens as posted when
+   there is a `**Review: <lens>**` comment from a reviewer session that isn't
+   the PR's developer. The merger never merges a PR that no independent
+   reviewer has read, whatever exemption it claims (only Michael can waive
+   this, as in the last bullet below).
 2. **High findings closed.** Every high finding is either fixed and the fix
    confirmed by a reviewer's re-review (§3.4), on the head commit or one whose
    later changes are only `main` merged in; or answered "not fixed" and
