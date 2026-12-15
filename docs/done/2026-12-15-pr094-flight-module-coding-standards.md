@@ -1,0 +1,1 @@
+Flight module brought up to the coding standards with no behaviour change (audit #85): function order, typed loops, named constants, owner/GDD docs and units, export ranges, warning without a FlightModel (PR #94).

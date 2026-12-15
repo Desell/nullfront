@@ -3,24 +3,39 @@ extends RefCounted
 ## Static spheres the ship can hit (asteroids), with a uniform grid so a
 ## sweep only tests the few spheres near the ship's path. Placeholder
 ## collision for M2: obstacles don't move and can't be pushed.
+##
+## Owner: whoever builds it (AsteroidField, from a seed, on every peer); it
+## is read-only once built, so every peer has the same field. GDD §3
+## (real-time flight), ADR 0009.
 
 const NO_HIT := {"hit": false}
+## Default grid cell edge, in metres.
+const DEFAULT_CELL_SIZE := 200.0
+## A sweep that would visit more grid cells than this tests every sphere
+## instead (cheaper for very long steps).
+const MAX_SWEEP_CELLS := 4096
 
+## Sphere centres (m), by obstacle index.
 var centers := PackedVector3Array()
+## Sphere radii (m), by obstacle index.
 var radii := PackedFloat32Array()
-var cell_size := 200.0
+## Grid cell edge, in metres.
+var cell_size := DEFAULT_CELL_SIZE
+## Largest radius added so far (m).
 var max_radius := 0.0
 var _cells := {}  # Vector3i -> PackedInt32Array
 
 
-func _init(grid_cell_size := 200.0) -> void:
+func _init(grid_cell_size := DEFAULT_CELL_SIZE) -> void:
 	cell_size = maxf(grid_cell_size, 1.0)
 
 
+## Number of obstacles.
 func size() -> int:
 	return centers.size()
 
 
+## Adds a sphere (centre and radius in metres); returns its index.
 func add(center: Vector3, radius: float) -> int:
 	var index := centers.size()
 	centers.append(center)
@@ -28,9 +43,9 @@ func add(center: Vector3, radius: float) -> int:
 	max_radius = maxf(max_radius, radius)
 	var lo := _cell(center - Vector3.ONE * radius)
 	var hi := _cell(center + Vector3.ONE * radius)
-	for x in range(lo.x, hi.x + 1):
-		for y in range(lo.y, hi.y + 1):
-			for z in range(lo.z, hi.z + 1):
+	for x: int in range(lo.x, hi.x + 1):
+		for y: int in range(lo.y, hi.y + 1):
+			for z: int in range(lo.z, hi.z + 1):
 				var key := Vector3i(x, y, z)
 				# Packed arrays are values: append to a copy, then store it.
 				var bucket: PackedInt32Array = _cells.get(key, PackedInt32Array())
@@ -65,21 +80,21 @@ func sweep(from: Vector3, motion: Vector3, radius: float) -> Dictionary:
 	var best_t := INF
 	var best := -1
 	var span := hi - lo + Vector3i.ONE
-	if span.x * span.y * span.z > 4096:
+	if span.x * span.y * span.z > MAX_SWEEP_CELLS:
 		# A huge step (very high speed): fewer tests to just try every sphere.
-		for i in centers.size():
+		for i: int in centers.size():
 			var t := sweep_sphere(from, motion, radius, centers[i], radii[i])
 			if t < best_t:
 				best_t = t
 				best = i
 		return {"hit": true, "t": best_t, "index": best} if best >= 0 else NO_HIT
-	for x in range(lo.x, hi.x + 1):
-		for y in range(lo.y, hi.y + 1):
-			for z in range(lo.z, hi.z + 1):
+	for x: int in range(lo.x, hi.x + 1):
+		for y: int in range(lo.y, hi.y + 1):
+			for z: int in range(lo.z, hi.z + 1):
 				var key := Vector3i(x, y, z)
 				if not _cells.has(key):
 					continue
-				for i in _cells[key] as PackedInt32Array:
+				for i: int in _cells[key] as PackedInt32Array:
 					var t := sweep_sphere(from, motion, radius, centers[i], radii[i])
 					if t < best_t or (t == best_t and i < best):
 						best_t = t
@@ -118,9 +133,9 @@ func overlapping(center: Vector3, radius: float) -> PackedInt32Array:
 	var found := PackedInt32Array()
 	var lo := _cell(center - Vector3.ONE * radius)
 	var hi := _cell(center + Vector3.ONE * radius)
-	for x in range(lo.x, hi.x + 1):
-		for y in range(lo.y, hi.y + 1):
-			for z in range(lo.z, hi.z + 1):
+	for x: int in range(lo.x, hi.x + 1):
+		for y: int in range(lo.y, hi.y + 1):
+			for z: int in range(lo.z, hi.z + 1):
 				var key := Vector3i(x, y, z)
 				if not _cells.has(key):
 					continue
@@ -135,7 +150,7 @@ func overlapping(center: Vector3, radius: float) -> PackedInt32Array:
 ## Linear scan: for the debug HUD, not for per-tick use.
 func nearest_surface_distance(point: Vector3) -> float:
 	var best := INF
-	for i in centers.size():
+	for i: int in centers.size():
 		best = minf(best, point.distance_to(centers[i]) - radii[i])
 	return best
 
