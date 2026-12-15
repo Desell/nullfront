@@ -44,6 +44,25 @@ func test_a_clean_monkey_run_passes() -> void:
 	assert_string_contains(run["output"], "QA summary: 1 runs, 0 failed")
 
 
+func test_the_watchdog_counts_real_seconds_not_game_seconds() -> void:
+	# With --fixed-fps, 60 game seconds run in a few real ones: a 20 s
+	# watchdog must not fire (it did when it counted game time).
+	var run := _play(["--monkey", "60", "--seeds", "1", "--watchdog", "20"])
+	assert_eq(run["code"], 0, run["output"])
+	assert_false(run["output"].contains("watchdog"), "the watchdog stayed quiet")
+
+
+func test_the_watchdog_ends_a_run_that_takes_too_long() -> void:
+	var slow := _scenario_file(
+		{"name": "slow", "milestone": "M1", "steps": [{"do": "wait", "seconds": 3600}]}
+	)
+	var started := Time.get_ticks_msec()
+	var run := _play(["--scenarios", slow, "--watchdog", "2"])
+	assert_eq(run["code"], 3, run["output"])
+	assert_string_contains(run["output"], "QA FAIL  watchdog (2 s)")
+	assert_lt(Time.get_ticks_msec() - started, 30000, "it gave up after about 2 real seconds")
+
+
 func test_an_error_while_the_game_boots_fails_the_run() -> void:
 	var run := _play(["--main-scene", BOOT_ERROR_MAIN, "--monkey", "1", "--seeds", "1"])
 	assert_eq(run["code"], 1, "a boot error exits 1")

@@ -16,6 +16,7 @@ func before_each() -> void:
 	main.add_child(watch)
 	bot = QaBot.new(main)
 	main.add_child(bot)
+	bot.pause_changed.connect(watch.set_paused)
 	await wait_physics_frames(5)
 
 
@@ -116,6 +117,114 @@ func test_watch_flags_a_moving_interior() -> void:
 	var kinds := watch.violations.map(func(v: Dictionary) -> String: return v["kind"])
 	assert_has(kinds, "interior_moved")
 	main.ship.position.x -= 0.01
+
+
+func _kinds() -> Array:
+	return watch.violations.map(func(v: Dictionary) -> String: return v["kind"])
+
+
+func _go_to_helm() -> String:
+	for z: float in [-8.0, -16.0, -18.6]:
+		var why := await bot.walk_to(0, z)
+		if why != "":
+			return why
+	return await bot.take_helm()
+
+
+func test_pause_stops_walking_jumping_and_crouching() -> void:
+	await bot.hold_input(Vector2(0, 1), 0.5)
+	assert_eq(await bot.pause(), "")
+	await bot.hold_input(Vector2(0.3, 1), 1.5, true, true, true)
+	assert_eq(watch.violations, [] as Array[Dictionary], "nothing gets through the pause")
+	assert_almost_eq(bot.player.velocity.length(), 0.0, 0.05, "the player came to a stop")
+	assert_eq(await bot.resume(), "")
+	assert_eq(await bot.walk_to(0, -8), "", "the player walks again after resuming")
+
+
+func test_watch_flags_on_foot_input_that_gets_through_the_pause() -> void:
+	# Deliberately broken build (docs/QA.md §9), like #6 finding 1: the pause
+	# key doesn't reach the player.
+	assert_eq(await bot.pause(), "")
+	bot.player.input_suspended = false
+	await bot.hold_input(Vector2.ZERO, 0.2, false, false, true)  # crouching can't jump
+	await bot.hold_input(Vector2(0, 1), 0.5, false, true)
+	var kinds := _kinds()
+	assert_has(kinds, "moved_while_paused")
+	assert_has(kinds, "jumped_while_paused")
+	assert_has(kinds, "crouched_while_paused")
+
+
+func test_watch_flags_walking_on_at_full_speed_through_a_broken_pause() -> void:
+	# Hold W, press Esc, keep holding: the speed never rises, it just doesn't drop.
+	bot.input.move = Vector2(0, 1)
+	await wait_physics_frames(60)
+	var at_pause := bot.player.global_position
+	assert_eq(await bot.pause(), "")
+	bot.player.input_suspended = false  # the pause doesn't reach the player
+	await wait_physics_frames(30)
+	bot.input.move = Vector2.ZERO
+	assert_gt(bot.player.global_position.distance_to(at_pause), 1.0, "the broken build walked on")
+	assert_has(_kinds(), "moved_while_paused")
+
+
+func test_watch_flags_standing_up_out_of_a_crouch_while_paused() -> void:
+	await bot.hold_input(Vector2.ZERO, 0.5, false, true)  # crouch, then let go of it...
+	bot.input.crouch = true
+	assert_eq(await bot.pause(), "")
+	bot.player.input_suspended = false  # ...on a build whose pause doesn't hold it
+	bot.input.crouch = false
+	await wait_physics_frames(5)
+	assert_has(_kinds(), "crouched_while_paused")
+
+
+func test_pause_stops_flight_input() -> void:
+	if not bot.has_flight():
+		pending("this build has no helm")
+		return
+	assert_eq(await _go_to_helm(), "")
+	assert_eq(await bot.pause(), "")
+	assert_eq(await bot.fly(Vector3(1, 1, 1), Vector3(1, 1, 1), 1.0), "")
+	assert_eq(watch.violations, [] as Array[Dictionary], "no stick input reaches the ship")
+	assert_lt(main.exterior.speed, 1.0, "the ship didn't pick up speed")
+	assert_eq(await bot.resume(), "")
+	assert_eq(await bot.fly(Vector3(0, 0, 1), Vector3.ZERO, 1.0), "")
+	assert_gt(main.exterior.speed, 5.0, "and flies again after resuming")
+
+
+func test_watch_flags_flight_input_that_gets_through_the_pause() -> void:
+	# Deliberately broken build, like #11 finding 1: the helm keeps flying.
+	if not bot.has_flight():
+		pending("this build has no helm")
+		return
+	assert_eq(await _go_to_helm(), "")
+	assert_eq(await bot.pause(), "")
+	main.ship.helm.input_suspended = false
+	assert_eq(await bot.fly(Vector3(0, 0, 1), Vector3.ZERO, 0.5), "")
+	assert_has(_kinds(), "flew_while_paused")
+
+
+func test_watch_flags_an_assist_toggle_that_gets_through_the_pause() -> void:
+	if not bot.has_flight():
+		pending("this build has no helm")
+		return
+	assert_eq(await _go_to_helm(), "")
+	assert_eq(await bot.pause(), "")
+	var was_assist: bool = main.ship.flight.body.assist
+	main.ship.helm.input_suspended = false  # a build that lets the toggle key through
+	var toggle := FlightInput.new()
+	toggle.toggle_assist = true
+	main.ship.helm.input_override = toggle
+	await wait_physics_frames(3)
+	main.ship.helm.input_override = null
+	assert_ne(main.ship.flight.body.assist, was_assist, "the broken build flipped assist")
+	assert_has(_kinds(), "flew_while_paused")
+
+
+func test_pause_steps_refuse_a_double_pause_or_resume() -> void:
+	var report := await _run([{"do": "resume"}])
+	assert_string_contains(report["message"], "not paused")
+	report = await _run([{"do": "pause"}, {"do": "pause"}])
+	assert_string_contains(report["message"], "already paused")
 
 
 func test_error_log_catches_push_error() -> void:

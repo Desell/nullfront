@@ -16,6 +16,9 @@ extends Node
 ## Emitted on every press and release, so a recorder can capture taps.
 signal pressed(alt: bool)
 signal released(alt: bool)
+## Emitted when the bot presses the pause key: true paused, false resumed.
+## QaWatch listens, to check that nothing moves while paused.
+signal pause_changed(paused: bool)
 
 const ARRIVE := 0.35
 const WALK_TIMEOUT := 12.0
@@ -26,6 +29,8 @@ var player: PlayerController
 var input := PlayerInput.new()
 ## Interactables this bot used, by path relative to main (for coverage).
 var used: Dictionary = {}
+## True after the bot paused the game with the pause key (until it resumes).
+var paused := false
 
 
 func _init(main_scene: Node = null) -> void:
@@ -218,6 +223,56 @@ func use(target: Interactable, offset := Vector3.ZERO, hold_seconds := 0.0, alt 
 	released.emit(alt)
 	used[str(main.get_path_to(target))] = true
 	return ""
+
+
+## Holds raw on-foot input for a while (move -1..1, sprint, crouch; jump is
+## pressed again every tick) without walking anywhere: for checks like
+## "nothing moves while paused".
+func hold_input(
+	move: Vector2, duration: float, sprint := false, crouch := false, jump := false
+) -> void:
+	input.move = move
+	input.sprint = sprint
+	input.crouch = crouch
+	var elapsed := 0.0
+	while elapsed < duration:
+		input.jump = jump  # the player clears it each tick, like just_pressed
+		await get_tree().physics_frame
+		elapsed += get_physics_process_delta_time()
+	input.move = Vector2.ZERO
+	input.sprint = false
+	input.crouch = false
+	input.jump = false
+
+
+# --- pause ------------------------------------------------------------------
+
+
+## Presses and lets go of the pause key, as a person does (the game decides
+## what pause means). Toggles `paused`. "" or why not.
+##
+## The key is flushed before the pause is reported: a parsed event otherwise
+## waits for the next frame, which can be several physics ticks away, and the
+## watch would check a game that hasn't paused yet.
+func press_pause() -> String:
+	for pressed_now: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = &"pause"
+		event.pressed = pressed_now
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	paused = not paused
+	pause_changed.emit(paused)
+	await ticks(2)
+	return ""
+
+
+func pause() -> String:
+	return "already paused" if paused else await press_pause()
+
+
+func resume() -> String:
+	return "not paused" if not paused else await press_pause()
 
 
 # --- helm (M2) ----------------------------------------------------------------

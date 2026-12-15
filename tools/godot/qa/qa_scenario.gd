@@ -17,7 +17,9 @@ extends RefCounted
 ## or point), wait (seconds), expect (node + call/args or prop, then eq / ne /
 ## gt / lt / approx + tol), expect_all_rooms_visited, take_helm (offset),
 ## fly (thrust, rotate, seconds), leave_helm, replay (file; tick-exact only as
-## the first step, from spawn), teleport (x, z; setup only, not play). Node
+## the first step, from spawn), teleport (x, z; setup only, not play),
+## pause and resume (press the pause key), hold_input (move [x, y], sprint,
+## crouch, jump, seconds: raw on-foot input, no destination). Node
 ## paths are relative to the main scene. A step may carry "why": a sentence
 ## shown in the report.
 ##
@@ -36,7 +38,10 @@ const STEPS := [
 	"fly",
 	"leave_helm",
 	"replay",
-	"teleport"
+	"teleport",
+	"pause",
+	"resume",
+	"hold_input",
 ]
 
 var bot: QaBot
@@ -182,6 +187,20 @@ func _run_step(step: Dictionary) -> String:
 			)
 			bot.player.velocity = Vector3.ZERO
 			await bot.ticks(2)
+			return ""
+		"pause":
+			return await bot.pause()
+		"resume":
+			return await bot.resume()
+		"hold_input":
+			var move: Array = step.get("move", [0, 0])
+			await bot.hold_input(
+				Vector2(float(move[0]), float(move[1])),
+				float(step.get("seconds", 1.0)),
+				bool(step.get("sprint", false)),
+				bool(step.get("crouch", false)),
+				bool(step.get("jump", false))
+			)
 			return ""
 	return "unknown step '%s'" % step.get("do", "")
 
