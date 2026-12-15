@@ -27,6 +27,7 @@ Plan: `docs/PLAN.md`.
 * GDD design directions: Combat leaning (slower FPS) and Nothing proximity steering; PLAN updated (PR #4).
 * Process and board: `docs/PROCESS.md` (roles, review routing matrix, Definition of Ready/Done), issue and PR templates, labels, CODEOWNERS, PR auto-labelling by area and review lens; milestone issues #12–#23 (M0, M1 closed), stress tests #24–#26, decision issues #27–#39; board setup script `tools/github/setup_project.sh` (PR #40).
 * Effort-saving rules, `docs/PROCESS.md` §6: narrow briefs, the cheapest model that fits, a short trivial check instead of full review for trivial doc edits, town hall turns rework into action points (STATUS.md Action points) (PR #50).
+* December 2026 town hall (retrospective): what works, what hurts, themes and 14 action points with owners, `docs/retro/2026-12-town-hall.md`, issues #52–#65 (PR #NN).
 * Vector logo from Michael's draft: SVG full / mark / one-colour variants, glow as an optional separate file, PNG previews, `docs/BRANDING.md` (PR #8).
 * Logo made the graphic design standard: rules in `docs/BRANDING.md`, GDD Appendix A, CLAUDE.md (PR #9).
 * UX design guide: interaction principles, controls and rebinding, accessibility (measured contrast and colour-blind checks), screen flows and wireframes, open UX questions, in `docs/UX.md`; UX review checklist in `docs/WORKFLOW.md` (PR #10).
@@ -90,7 +91,23 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 ## Action points
 
 From town halls (`docs/PROCESS.md` §6): rework to avoid, each with an owner.
-None yet.
+December 2026 town hall (`docs/retro/2026-12-town-hall.md`), proposed and
+waiting for Michael's approval; one issue each, #52–#65:
+
+* A1 #52 STATUS Done lines written by the merger, one file per decision (project manager, merger).
+* A2 #53 one merge-order list; briefs name overlapping PRs (project manager).
+* A3 #54 CI fails when a required workflow didn't start (lead developer).
+* A4 #55 re-review starts when a high finding is answered (project manager).
+* A5 #56 each process rule stated once (lead developer).
+* A6 #57 brief templates (project manager).
+* A7 #58 superseded CI runs not red (lead developer).
+* A8 #59 one review format (project manager, lead developer).
+* A9 #60 deferred findings filed as issues (project manager, developers).
+* A10 #61 pause and key-conflict invariants in the bot harness (QA lead).
+* A11 #62 split the rest of M2 into ready items (project manager).
+* A12 #63 digest of open decisions (project manager; Michael decides).
+* A13 #64 process budget until M2 ships (Michael decides).
+* A14 #65 after-merge check for workflow changes, action source access (lead developer).
 
 ## Key decisions
 
