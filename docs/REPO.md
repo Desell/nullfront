@@ -123,12 +123,13 @@ and manual runs always run everything.
   cancelled (each gets its own concurrency group).
 
 **Security.**
-* `permissions: contents: read` at the top of every workflow; a job that needs
+* `permissions: contents: read` or less at the top of every workflow
+  (`board.yml` and `labeler.yml` use `permissions: {}`); a job that needs
   more says so on the job. Known exceptions that write: `release.yml`
   (`contents: write`, to create the draft release), `labeler.yml`
-  (`pull-requests: write` on its job, via `workflow_run` from `main`, which is
-  safe because it never checks out PR code and takes only the PR's number), and any QA job that comments a test
-  report on a PR (`pull-requests: write`, on that job only). Every new
+  (`pull-requests: write` on its job, via `workflow_run` from `main`, which
+  is safe because it never checks out PR code and takes only the PR's
+  number), and any QA job that comments a test report on a PR (`pull-requests: write`, on that job only). Every new
   exception is listed here. `board.yml` gives `GITHUB_TOKEN` no permissions
   at all; it writes to the project board with its own token (below).
 * No workflow uses `pull_request_target`: GitHub blocks it by default in

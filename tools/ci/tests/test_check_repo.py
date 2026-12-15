@@ -252,6 +252,10 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(len(self.check("      - uses: actions/checkout@v7\n")), 1)
         self.assertEqual(len(self.check("      - uses: actions/checkout@main # v7\n")), 1)
         self.assertEqual(len(self.check(f"    uses: 'actions/cache@{'c' * 39}'\n")), 1)
+        self.assertEqual(len(self.check("      - {uses: actions/checkout@v4, with: {a: 1}}\n")), 1)
+        self.assertEqual(
+            self.check(f"      - {{name: x, uses: actions/checkout@{'d' * 40}}}\n"), []
+        )
 
     def test_other_files_are_skipped(self):
         files = {".github/labeler.yml": "pull_request_target\n", "docs/a.md": "uses: x@v1\n"}

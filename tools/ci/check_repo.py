@@ -98,7 +98,8 @@ CLASS_NAME = re.compile(r"^class_name\s+(\w+)", re.M)
 EXTENDS_GUT = re.compile(r"^extends\s+GutTest\b", re.M)
 RES_PATH = re.compile(r"res://[\w./-]+")
 NODE_DECL = re.compile(r'^\[node name="([^"]+)"', re.M)
-WORKFLOW_USES = re.compile(r"^\s*(?:-\s+)?uses:\s*['\"]?([^\s'\"#]+)")
+# Block style (`- uses: x`) and flow style (`- {uses: x, with: ...}`).
+WORKFLOW_USES = re.compile(r"(?:^\s*(?:-\s+)?|[{,]\s*)uses:\s*['\"]?([^\s'\",}#]+)")
 PINNED_ACTION = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 
 
@@ -463,13 +464,14 @@ def check_workflows(repo: Repo) -> list[str]:
                     f"{f}:{n}: pull_request_target is blocked in public repos; trigger on "
                     "pull_request and do the writing in a workflow_run job (REPO §3)"
                 )
-            uses = WORKFLOW_USES.match(code)
-            if uses and not uses.group(1).startswith(("./", "docker://")):
-                if not PINNED_ACTION.match(uses.group(1)):
-                    problems.append(
-                        f"{f}:{n}: pin {uses.group(1)} to a full commit SHA with the "
-                        "version in a comment (REPO §3)"
-                    )
+            for uses in WORKFLOW_USES.finditer(code):
+                action = uses.group(1)
+                if action.startswith(("./", "docker://")) or PINNED_ACTION.match(action):
+                    continue
+                problems.append(
+                    f"{f}:{n}: pin {action} to a full commit SHA with the "
+                    "version in a comment (REPO §3)"
+                )
     return problems
 
 
