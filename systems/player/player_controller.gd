@@ -6,8 +6,18 @@ extends CharacterBody3D
 ## authority); other peers will get its transform replicated in M7. All
 ## motion is in the ship interior's own space, which never moves (see
 ## ExteriorView), so the floor under the player is perfectly still.
+## GDD §3 (first-person, physical controls).
 
-const PLAYERS_GROUP := &"players"
+## Ladder handling (CODING_STANDARDS §4: no magic numbers).
+## Push away from the rungs and up when jumping off, in m/s.
+const LADDER_JUMP_OFF_SPEED := 2.0
+const LADDER_JUMP_OFF_LIFT := 1.5
+## Looking further down than this (degrees) makes "forward" climb down.
+const LADDER_DESCEND_PITCH_DEGREES := -35.0
+## Sideways speed while on a ladder, in m/s.
+const LADDER_STRAFE_SPEED := 1.2
+## Squared length below which a wish direction counts as zero.
+const MIN_WISH_LENGTH_SQUARED := 0.0001
 
 @export_group("Speeds (m/s)")
 @export var walk_speed := 3.6
@@ -27,7 +37,8 @@ const PLAYERS_GROUP := &"players"
 
 @export_group("Look")
 @export var mouse_sensitivity := 0.0022
-@export var pad_look_speed := 2.6  # rad/s at full stick
+## Gamepad look speed at full stick, in rad/s.
+@export var pad_look_speed := 2.6
 @export var max_pitch_degrees := 88.0
 
 ## Network peer that controls this player (1 = host / solo).
@@ -42,7 +53,7 @@ var input_suspended := false
 var at_helm := false
 var is_crouching := false
 ## Ladder the player is touching, set by Ladder areas.
-var ladder: Node3D = null
+var ladder: Ladder = null
 ## Ship space (room, corridor) the player is in, and every room visited.
 var current_space: ShipSpace = null
 var visited_spaces: Array[StringName] = []
@@ -57,7 +68,7 @@ var _height := 1.8
 
 
 func _enter_tree() -> void:
-	add_to_group(PLAYERS_GROUP)
+	add_to_group(Interactable.PLAYERS_GROUP)
 	set_multiplayer_authority(peer_id)
 
 
@@ -65,34 +76,6 @@ func _ready() -> void:
 	_height = stand_height
 	_apply_height(stand_height)
 	camera.current = is_multiplayer_authority()
-
-
-## Called by ShipGreybox room volumes.
-func enter_space(space: ShipSpace) -> void:
-	current_space = space
-	if not visited_spaces.has(space.id):
-		visited_spaces.append(space.id)
-
-
-func get_eye_position() -> Vector3:
-	return camera.global_position
-
-
-func get_pitch() -> float:
-	return head.rotation.x
-
-
-func set_look(yaw: float, pitch: float) -> void:
-	rotation.y = yaw
-	var limit := deg_to_rad(max_pitch_degrees)
-	head.rotation.x = clampf(pitch, -limit, limit)
-
-
-func set_at_helm(flying: bool) -> void:
-	at_helm = flying
-	interactor.input_suspended = flying or input_suspended
-	if flying:
-		interactor.release_all()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -138,6 +121,38 @@ func _physics_process(delta: float) -> void:
 		input_override.jump = false  # a jump is one tick, like just_pressed
 
 
+## Called by ShipGreybox room volumes.
+func enter_space(space: ShipSpace) -> void:
+	current_space = space
+	if not visited_spaces.has(space.id):
+		visited_spaces.append(space.id)
+
+
+## World position of the camera (the player's eyes).
+func get_eye_position() -> Vector3:
+	return camera.global_position
+
+
+## Head pitch in radians (up is positive).
+func get_pitch() -> float:
+	return head.rotation.x
+
+
+## Sets body yaw and head pitch (radians); pitch is clamped to max_pitch_degrees.
+func set_look(yaw: float, pitch: float) -> void:
+	rotation.y = yaw
+	var limit := deg_to_rad(max_pitch_degrees)
+	head.rotation.x = clampf(pitch, -limit, limit)
+
+
+## Puts the player at the helm (no walking, use key freed) or back on foot.
+func set_at_helm(flying: bool) -> void:
+	at_helm = flying
+	interactor.input_suspended = flying or input_suspended
+	if flying:
+		interactor.release_all()
+
+
 func _move_on_foot(input: PlayerInput, delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
@@ -162,13 +177,13 @@ func _move_on_foot(input: PlayerInput, delta: float) -> void:
 func _move_on_ladder(input: PlayerInput) -> void:
 	if input.jump:
 		var away: Vector3 = ladder.global_transform.basis.z
-		velocity = away * 2.0 + Vector3.UP * 1.5
+		velocity = away * LADDER_JUMP_OFF_SPEED + Vector3.UP * LADDER_JUMP_OFF_LIFT
 		ladder = null
 		return
 	var climb := input.move.y
-	if head.rotation.x < deg_to_rad(-35.0):
+	if head.rotation.x < deg_to_rad(LADDER_DESCEND_PITCH_DEGREES):
 		climb = -climb
-	velocity = _wish_direction(input.move) * 1.2
+	velocity = _wish_direction(input.move) * LADDER_STRAFE_SPEED
 	velocity.y = climb * ladder_speed
 	if is_on_floor() and climb < 0.0:
 		velocity.y = 0.0
@@ -179,7 +194,7 @@ func _wish_direction(move: Vector2) -> Vector3:
 	dir.y = 0
 	return (
 		dir.normalized() * minf(move.length(), 1.0)
-		if dir.length_squared() > 0.0001
+		if dir.length_squared() > MIN_WISH_LENGTH_SQUARED
 		else Vector3.ZERO
 	)
 
