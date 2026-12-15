@@ -65,10 +65,12 @@ func _init(flight_model: FlightModel) -> void:
 	hull = model.hull_max
 
 
+## Dry mass plus propellant aboard, in kg.
 func mass() -> float:
 	return model.dry_mass_kg + fuel.amount
 
 
+## Principal moments of inertia for the current mass, in kg·m² (body axes).
 func inertia() -> Vector3:
 	return model.inertia_for_mass(mass())
 

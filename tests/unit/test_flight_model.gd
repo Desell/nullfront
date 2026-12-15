@@ -521,3 +521,14 @@ func test_nan_input_is_neutral_and_never_poisons_the_state() -> void:
 	)
 	_run(body, _in(Vector3(0, 0, 1)), 60)
 	assert_gt(body.forward_speed(), 0.0, "and still flies")
+
+
+func test_ship_flight_without_a_model_falls_back_to_the_defaults() -> void:
+	# ShipFlight warns (push_warning) and keeps flying with FlightModel's
+	# defaults, so a scene missing its data still runs.
+	var flight := ShipFlight.new()
+	add_child_autofree(flight)
+	assert_not_null(flight.body, "a body is built without a model")
+	assert_eq(flight.body.model.dry_mass_kg, FlightModel.new().dry_mass_kg, "default model")
+	flight.tick(1.0 / 60.0, FlightInput.new())
+	assert_true(flight.body.position.is_finite(), "it steps")

@@ -13,6 +13,10 @@ extends Resource
 ##
 ## Units are SI: kg, m, s, N, N·m. Body axes follow Godot: +X starboard,
 ## +Y up, -Z forward (the bow).
+##
+## Owner: data (ADR 0004), read-only at runtime and the same on every peer;
+## the server's FlightBody flies with it. GDD §3 (real-time flight), §4 (Jump
+## Fuel), ADR 0009.
 
 ## How flight assist treats velocity when the pilot gives no thrust on an axis.
 enum AssistLinear {
@@ -24,11 +28,12 @@ enum AssistLinear {
 	FULL_STOP,
 }
 
-# Every number below is >= 0 (export ranges; no upper limit, no slider).
+# Scalar numbers below have export ranges: >= 0 with no upper limit and no
+# slider, > 0 where the flight code divides by them. Vectors have none.
 
 @export_group("Mass")
 ## Ship without propellant. Propellant mass is added on top and burns off.
-@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var dry_mass_kg := 120000.0
+@export_range(0.001, 1.0, 0.001, "or_greater", "hide_slider") var dry_mass_kg := 120000.0
 ## Size of the box the inertia is computed from (x beam, y height, z length).
 @export var hull_size := Vector3(14.0, 9.0, 50.0)
 
@@ -50,9 +55,9 @@ enum AssistLinear {
 ## Propellant aboard at the start, in kg.
 @export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var propellant_start_kg := 20000.0
 ## Exhaust velocity: propellant used = thrust / this. Higher is more frugal.
-@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var exhaust_velocity_mps := 60000.0
+@export_range(0.001, 1.0, 0.001, "or_greater", "hide_slider") var exhaust_velocity_mps := 60000.0
 ## RCS lever arm: torque / arm = the thrust the RCS needs to make it.
-@export_range(0.0, 1.0, 0.001, "or_greater", "hide_slider") var rcs_lever_arm_m := 20.0
+@export_range(0.001, 1.0, 0.001, "or_greater", "hide_slider") var rcs_lever_arm_m := 20.0
 
 @export_group("Flight assist")
 ## Flight assist is on when the ship starts.
