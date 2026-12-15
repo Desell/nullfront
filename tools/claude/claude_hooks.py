@@ -13,10 +13,12 @@ macOS and cloud containers.
                                       run tools/lint.sh in that repository;
                                       exit 2 (block the push) if it fails.
     claude_hooks.py trim-tests        PreToolUse (Bash): rewrite a plain GUT
-                                      run to go through run-trimmed.
-    claude_hooks.py run-trimmed CMD   Run CMD, keep its full output in a log
-                                      file and print only script errors, the
-                                      GUT run summary and the log's path.
+                                      run to `CMD > LOG 2>&1; ... summarize`,
+                                      so the shell still runs CMD (aliases
+                                      and functions work) but only the summary
+                                      reaches Claude.
+    claude_hooks.py summarize LOG RC  Print script errors, the GUT run summary
+                                      and the log's path; exit with RC.
 
 Tests: tools/ci/tests/test_claude_hooks.py.
 """
@@ -99,12 +101,12 @@ def git_push_dirs(command: str, cwd: str) -> list[str]:
 # Characters a GUT command may contain to be rewritten: no shell operators,
 # redirects, expansions ($, `), globs or comments, so passing it on as
 # arguments runs exactly what the original would have.
-PLAIN_COMMAND = re.compile(r"^[A-Za-z0-9_./~=:,+@%\"' -]+$")
+PLAIN_COMMAND = re.compile(r"[A-Za-z0-9_./~=:,+@%\"' -]+")
 GUT_SCRIPT = re.compile(r"^(res://)?(.*/)?addons/gut/gut_cmdln\.gd$")
 
 
 def is_plain_gut_run(command: str) -> bool:
-    if not PLAIN_COMMAND.match(command):
+    if not PLAIN_COMMAND.fullmatch(command):
         return False
     commands = split_commands(command)
     if not commands or len(commands) != 1:
@@ -124,7 +126,11 @@ def read_hook_input() -> dict:
     except json.JSONDecodeError as error:
         print(f"claude_hooks: hook input is not JSON: {error}", file=sys.stderr)
         return {}
-    return data if isinstance(data, dict) else {}
+    if not isinstance(data, dict):
+        return {}
+    if not isinstance(data.get("tool_input"), dict):
+        data["tool_input"] = {}
+    return data
 
 
 def pinned_requirements(path: pathlib.Path) -> dict[str, str]:
@@ -151,14 +157,22 @@ def unmet_pins(pins: dict[str, str]) -> list[str]:
 
 def session_start(root: pathlib.Path) -> int:
     """Run tools/setup_dev.sh unless this clone is already set up."""
-    hooks_path = subprocess.run(
-        ["git", "config", "--get", "core.hooksPath"],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    ).stdout.strip()
-    unmet = unmet_pins(pinned_requirements(root / "tools" / "requirements-dev.txt"))
+    requirements = root / "tools" / "requirements-dev.txt"
+    if not requirements.is_file():
+        print(f"setup: skipped, no {requirements} (not a Nullfront checkout?)", file=sys.stderr)
+        return 0
+    try:
+        hooks_path = subprocess.run(
+            ["git", "config", "--get", "core.hooksPath"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+    except OSError as error:
+        print(f"setup: skipped, can't run git: {error}", file=sys.stderr)
+        return 0
+    unmet = unmet_pins(pinned_requirements(requirements))
     if not unmet and hooks_path == ".githooks":
         return 0
     reasons = unmet + ([] if hooks_path == ".githooks" else ["pre-commit hook off"])
@@ -179,6 +193,8 @@ LINT_NOISE = re.compile(
 def lint_before_push(data: dict) -> int:
     command = str(data.get("tool_input", {}).get("command", ""))
     cwd = str(data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    if not os.path.isdir(cwd):
+        cwd = os.getcwd()
     for where in git_push_dirs(command, cwd):
         top = subprocess.run(
             ["git", "rev-parse", "--show-toplevel"],
@@ -211,11 +227,15 @@ def trim_tests(data: dict) -> int:
     tool_input = data.get("tool_input", {})
     command = str(tool_input.get("command", ""))
     if is_plain_gut_run(command):
-        wrapper = f"python3 {shlex.quote(str(pathlib.Path(__file__).resolve()))} run-trimmed"
+        # One log per run, so overlapping runs don't mix their output.
+        handle, log = tempfile.mkstemp(prefix="nullfront-gut-", suffix=".log")
+        os.close(handle)
+        hooks = shlex.quote(str(pathlib.Path(__file__).resolve()))
+        rewritten = f"{command.strip()} > {shlex.quote(log)} 2>&1; python3 {hooks} summarize {shlex.quote(log)} $?"
         output = {
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
-                "updatedInput": {**tool_input, "command": f"{wrapper} {command}"},
+                "updatedInput": {**tool_input, "command": rewritten},
             }
         }
         print(json.dumps(output))
@@ -247,21 +267,20 @@ def summarize(text: str) -> str:
     return "\n".join(parts)
 
 
-def run_trimmed(args: list[str]) -> int:
-    if not args:
-        print("claude_hooks: run-trimmed needs a command", file=sys.stderr)
+def summarize_log(args: list[str]) -> int:
+    """Print the summary of a finished run's log; exit with the run's code."""
+    if len(args) != 2 or not args[1].lstrip("-").isdigit():
+        print("claude_hooks: summarize needs LOG and EXIT_CODE", file=sys.stderr)
         return 2
-    log = pathlib.Path(tempfile.gettempdir()) / "nullfront-gut-last.log"
-    with log.open("w", encoding="utf-8", errors="replace") as out:
-        try:
-            status = subprocess.run(args, stdout=out, stderr=subprocess.STDOUT, check=False)
-        except OSError as error:
-            print(f"claude_hooks: can't run {args[0]}: {error}", file=sys.stderr)
-            return 127
-    text = log.read_text(encoding="utf-8", errors="replace")
+    log = pathlib.Path(args[0])
+    try:
+        text = log.read_text(encoding="utf-8", errors="replace")
+    except OSError as error:
+        print(f"claude_hooks: can't read {log}: {error}", file=sys.stderr)
+        return 2
     print(summarize(text))
     print(f"Full output ({len(text.splitlines())} lines): {log}")
-    return status.returncode
+    return int(args[1])
 
 
 def main(argv: list[str]) -> int:
@@ -276,8 +295,8 @@ def main(argv: list[str]) -> int:
         return lint_before_push(read_hook_input())
     if name == "trim-tests":
         return trim_tests(read_hook_input())
-    if name == "run-trimmed":
-        return run_trimmed(args)
+    if name == "summarize":
+        return summarize_log(args)
     print(f"claude_hooks: unknown hook '{name}'", file=sys.stderr)
     return 2
 

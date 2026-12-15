@@ -58,8 +58,8 @@ label; a label still on the PR means the lens is required.
 | Blender sources, exports, materials, export tools (`art/`, `assets/models/`, `assets/materials/`, `tools/blender/`) | `area:art` | `review:asset` + `review:performance` | GDD Appendix A, `docs/BLENDER_PIPELINE.md`; `docs/PERFORMANCE.md` §6 |
 | UI, HUD, diegetic screens, branding (`scenes/ui/`, `systems/ui/`, `assets/branding/`, `docs/UX.md`, `docs/BRANDING.md`) | `area:ux` | `review:ux` | `docs/WORKFLOW.md` "UX review checklist", `docs/UX.md` |
 | Design docs (`docs/GDD.md`, `docs/PLAN.md`, `docs/art/`) | `area:design` | `review:design` | §2.1 below |
-| CI, tooling, repo config (`.github/`, `tools/ci/`, `tools/godot/`, `tools/perf/`, `tools/github/`, `tools/*.sh`, `addons/`, `.gutconfig.json`, `export_presets.cfg`, `.gitattributes`, `.gitignore`, `.godot-version`) | `area:tooling` | `review:lead-dev` | WORKFLOW Reviewer checklist, `docs/CODING_STANDARDS.md` "Lead developer review" |
-| Process docs (`CLAUDE.md`, `docs/WORKFLOW.md`, `docs/PROCESS.md`) | `area:process` | `review:lead-dev` | This file |
+| CI, tooling, repo config (`.github/`, `tools/ci/`, `tools/godot/`, `tools/perf/`, `tools/github/`, `tools/claude/`, `tools/*.sh`, `addons/`, `.gutconfig.json`, `export_presets.cfg`, `.gitattributes`, `.gitignore`, `.godot-version`) | `area:tooling` | `review:lead-dev` | WORKFLOW Reviewer checklist, `docs/CODING_STANDARDS.md` "Lead developer review" |
+| Process docs and Claude Code config (`CLAUDE.md`, `.claude/`, `docs/WORKFLOW.md`, `docs/PROCESS.md`) | `area:process` | `review:lead-dev` | This file |
 
 **Every PR also gets the base review** in `docs/WORKFLOW.md` (Reviewer
 checklist): CI read, tests run, the game run when behaviour changed, GDD

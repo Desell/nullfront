@@ -8,6 +8,7 @@ from __future__ import annotations
 import io
 import json
 import pathlib
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -124,7 +125,8 @@ class TrimTests(unittest.TestCase):
             with self.subTest(command=command):
                 rewritten = self.rewrite(command)
                 self.assertIsNotNone(rewritten)
-                self.assertTrue(rewritten.endswith(" run-trimmed " + command))
+                self.assertTrue(rewritten.startswith(command + " > "))
+                self.assertIn(" summarize ", rewritten)
 
     def test_leaves_everything_else_alone(self) -> None:
         for command in (
@@ -140,6 +142,8 @@ class TrimTests(unittest.TestCase):
             ";touch /tmp/x; godot -s res://addons/gut/gut_cmdln.gd",
             "x;godot -s res://addons/gut/gut_cmdln.gd",
             "echo godot -s res://addons/gut/gut_cmdln.gd",
+            "godot -s res://addons/gut/gut_cmdln.gd\nrm -rf x",
+            "godot -s res://addons/gut/gut_cmdln.gd\n",
         ):
             with self.subTest(command=command):
                 self.assertIsNone(self.rewrite(command))
@@ -178,15 +182,50 @@ class TrimTests(unittest.TestCase):
         self.assertIn("line 99", summary)
         self.assertNotIn("line 39\n", summary)
 
-    def test_run_trimmed_keeps_the_exit_code_and_the_full_log(self) -> None:
-        script = "print('= Run Summary'); print('Failing Tests 1'); raise SystemExit(3)"
-        out = io.StringIO()
-        with redirect_stdout(out):
-            status = claude_hooks.run_trimmed([sys.executable, "-c", script])
-        self.assertEqual(status, 3)
-        self.assertIn("Failing Tests 1", out.getvalue())
-        log = pathlib.Path(tempfile.gettempdir()) / "nullfront-gut-last.log"
-        self.assertIn("Failing Tests 1", log.read_text(encoding="utf-8"))
+    def test_rewritten_command_runs_in_the_shell_and_keeps_the_exit_code(self) -> None:
+        # godot as a shell function: the rewrite must still reach it.
+        rewritten = self.rewrite("godot --headless -s res://addons/gut/gut_cmdln.gd")
+        fake = 'godot() { echo "= Run Summary"; echo "Failing Tests 1"; return 3; }; '
+        result = subprocess.run(
+            ["bash", "-c", fake + rewritten], capture_output=True, text=True, check=False
+        )
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("Failing Tests 1", result.stdout)
+        log = result.stdout.rsplit(": ", 1)[1].strip()
+        self.assertIn("Failing Tests 1", pathlib.Path(log).read_text(encoding="utf-8"))
+        pathlib.Path(log).unlink()
+
+    def test_each_run_gets_its_own_log(self) -> None:
+        command = "godot -s res://addons/gut/gut_cmdln.gd"
+        first, second = self.rewrite(command), self.rewrite(command)
+        self.assertNotEqual(first, second)
+        for rewritten in (first, second):
+            pathlib.Path(shlex.split(rewritten.split(" > ", 1)[1])[0]).unlink()
+
+    def test_summarize_rejects_bad_arguments(self) -> None:
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(claude_hooks.summarize_log(["only-a-log"]), 2)
+            self.assertEqual(claude_hooks.summarize_log(["/no/such/log", "0"]), 2)
+
+
+class MalformedInput(unittest.TestCase):
+    def run_main(self, hook: str, stdin: str) -> int:
+        with (
+            mock.patch.object(sys, "stdin", io.StringIO(stdin)),
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(io.StringIO()),
+        ):
+            return claude_hooks.main([hook])
+
+    def test_hooks_survive_odd_input(self) -> None:
+        for stdin in ("not json", "[]", '{"tool_input": null}', '{"tool_input": "git push"}'):
+            for hook in ("lint-before-push", "trim-tests"):
+                with self.subTest(hook=hook, stdin=stdin):
+                    self.assertEqual(self.run_main(hook, stdin), 0)
+
+    def test_missing_cwd_falls_back_to_the_current_directory(self) -> None:
+        data = {"cwd": "/no/such/dir", "tool_input": {"command": "git status"}}
+        self.assertEqual(claude_hooks.lint_before_push(data), 0)
 
 
 class SessionStart(unittest.TestCase):
