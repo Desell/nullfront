@@ -17,8 +17,8 @@ signal space_entered(body: Node3D, space: ShipSpace)
 const HATCH_SCENE := "res://scenes/ship/hatch.tscn"
 const WINDOW_MATERIAL := "res://assets/materials/exterior_window.tres"
 ## Physics layer bits: 1 "world" (static shell) and 2 "players"
-## (project.godot [layer_names]). Meant as the one source of truth for the
-## players layer: Ladder switches to it in the player PR of #85 (#96).
+## (project.godot [layer_names]). The one source of truth for the players
+## layer; Ladder reads PLAYERS_LAYER from here.
 const WORLD_LAYER := 1
 const PLAYERS_LAYER := 1 << 1
 ## Gap between wall ribs and between ceiling beams, in metres.

@@ -26,7 +26,7 @@ const INTERACT_LAYER_BIT := 1 << 2
 ## Extra metres the server allows beyond interact_range, to absorb lag.
 const RANGE_TOLERANCE := 1.0
 ## Group every player node joins. The one source of truth for the group
-## name; PlayerController still has its own copy until the player PR of #85.
+## name; PlayerController joins it through this constant.
 const PLAYERS_GROUP := &"players"
 
 ## Verb shown in the HUD prompt, e.g. "Flip".
