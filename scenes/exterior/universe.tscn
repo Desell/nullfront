@@ -3,10 +3,9 @@
 [ext_resource type="Script" path="res://systems/exterior/universe.gd" id="1_uni"]
 [ext_resource type="Shader" path="res://assets/materials/star_field.gdshader" id="2_dust"]
 [ext_resource type="Material" path="res://assets/materials/palette/star_white.tres" id="3_star"]
-[ext_resource type="Material" path="res://assets/materials/palette/olive_khaki.tres" id="4_planet"]
 [ext_resource type="Material" path="res://assets/materials/palette/gunmetal.tres" id="5_moon"]
-[ext_resource type="Material" path="res://assets/materials/palette/metal_grey.tres" id="6_band"]
 [ext_resource type="Script" path="res://systems/exterior/asteroid_field.gd" id="7_rocks"]
+[ext_resource type="Script" path="res://systems/exterior/system_bodies.gd" id="8_bodies"]
 
 [sub_resource type="Environment" id="Environment_space"]
 background_mode = 1
@@ -27,27 +26,6 @@ shader_parameter/velocity = Vector3(0, 0, 0)
 shader_parameter/streak_seconds = 0.03
 shader_parameter/color = Color(0.913725, 0.933333, 0.94902, 1)
 shader_parameter/energy = 2.5
-
-[sub_resource type="SphereMesh" id="Mesh_planet"]
-material = ExtResource("4_planet")
-radius = 2400.0
-height = 4800.0
-radial_segments = 14
-rings = 8
-
-[sub_resource type="SphereMesh" id="Mesh_moon"]
-material = ExtResource("5_moon")
-radius = 420.0
-height = 840.0
-radial_segments = 8
-rings = 5
-
-[sub_resource type="TorusMesh" id="Mesh_ring"]
-material = ExtResource("6_band")
-inner_radius = 3300.0
-outer_radius = 3900.0
-rings = 24
-ring_segments = 3
 
 [node name="Universe" type="Node3D"]
 script = ExtResource("1_uni")
@@ -70,20 +48,9 @@ cast_shadow = 0
 material_override = ExtResource("3_star")
 cast_shadow = 0
 
-[node name="Planet" type="MeshInstance3D" parent="Backdrop"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5200, 1400, -9000)
-mesh = SubResource("Mesh_planet")
-cast_shadow = 0
-
-[node name="Ring" type="MeshInstance3D" parent="Backdrop/Planet"]
-transform = Transform3D(0.97, 0.24, 0, -0.24, 0.97, 0.1, 0.024, -0.1, 1, 0, 0, 0)
-mesh = SubResource("Mesh_ring")
-cast_shadow = 0
-
-[node name="Moon" type="MeshInstance3D" parent="Backdrop"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4200, -900, -7000)
-mesh = SubResource("Mesh_moon")
-cast_shadow = 0
+[node name="SystemBodies" type="Node3D" parent="."]
+script = ExtResource("8_bodies")
+star_material = ExtResource("3_star")
 
 [node name="Asteroids" type="Node3D" parent="."]
 script = ExtResource("7_rocks")

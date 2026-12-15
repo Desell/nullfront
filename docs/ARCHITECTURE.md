@@ -24,7 +24,8 @@ main.tscn (systems/boot/main.gd)        composition root: builds and wires
 │   ├── Flight      ShipFlight          flight model, run on the server (ADR 0009)
 │   └── rooms: Bridge (Helm: HelmControl), Galley, Engineering (breakers,
 │       valve), Cargo; their controls are Interactables, server-authoritative
-├── Exterior    ExteriorView            the universe, its own World3D in a SubViewport
+├── Exterior    ExteriorView            the universe, its own World3D in a SubViewport,
+│                                       showing the generated StarSystem (ADR 0010)
 ├── Players     PlayerController × 1–4  one per peer, owned by that peer
 └── Hud         CanvasLayer             corner HUD, prompts, pause
 ```
@@ -73,7 +74,8 @@ or a `res://systems/<other>/` path counts as a dependency.
 | domain | `flight` | Flight model (`FlightBody`, `FlightModel`), `ShipFlight`, helm, propellant, obstacles (ADR 0009) | `art`, `interaction` |
 | domain | `ship` | Ship layout data, greybox builder, power grid, breakers, hatches, helm screen | `art`, `interaction`, `flight` |
 | domain | `player` | First-person controller, input snapshot, ladders | `art`, `interaction`, `ship` (for `ShipSpace` data) |
-| domain | `exterior` | `ExteriorView`, universe, asteroid field | `art`, `flight` |
+| domain | `star_system` | Generated star systems: rules, biomes, `StarSystemGenerator`, planets, anomalies, countdown length (ADR 0010) | nothing |
+| domain | `exterior` | `ExteriorView`, universe, asteroid field, the system's star and planets (`SystemBodies`) | `art`, `flight`, `star_system` |
 | presentation | `ui` | HUD and menus | everything below it |
 | composition | `boot` | Builds the game, wires modules together | everything |
 | composition | `dev` | Dev-only scenes (test bay, flight range autopilot) | everything |

@@ -30,14 +30,18 @@ func test_every_data_resource_loads() -> void:
 
 ## Content with an `id` (circuits, ship spaces, and later items, biomes,
 ## merits/flaws) is looked up by it: every id is set and unique per type,
-## including ids on sub-resources such as the layout's spaces.
+## including ids on sub-resources such as the layout's spaces. A resource
+## that another file references (the biomes in the star system rules) is
+## the same loaded instance, so it is counted once, not as a duplicate.
 func test_ids_are_set_and_unique_per_type() -> void:
 	var seen: Dictionary = {}  # script path -> {id -> resource path}
+	var counted: Dictionary = {}  # Resource -> true
 	var checked := 0
 	for path in _files("res://data", ["tres", "res"]):
 		for res: Resource in _with_sub_resources(load(path)):
-			if not "id" in res or res.get_script() == null:
+			if not "id" in res or res.get_script() == null or counted.has(res):
 				continue
+			counted[res] = true
 			checked += 1
 			var kind: String = (res.get_script() as Script).resource_path
 			var id := str(res.get("id"))

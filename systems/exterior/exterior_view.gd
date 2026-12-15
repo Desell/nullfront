@@ -17,9 +17,12 @@ extends Node
 const PROCESS_PRIORITY := 100
 ## Exterior camera near clip plane, in metres.
 const CAMERA_NEAR := 0.5
-## Exterior camera far clip plane, in metres (the backdrop sits at
-## Universe.far_radius, 15 km).
-const CAMERA_FAR := 40000.0
+## Exterior camera far clip plane, in metres: past the backdrop at
+## Universe.far_radius (900 km), so a star system's planets (within 130 km
+## of the arrival point, data/star_systems/generation_rules.tres) are drawn
+## at their true positions. Godot's reversed-Z depth buffer keeps depth
+## precise over this range with CAMERA_NEAR at 0.5 m.
+const CAMERA_FAR := 1000000.0
 
 ## Universe scene to show outside (scenes/exterior/universe.tscn).
 @export var universe_scene: PackedScene

@@ -16,8 +16,16 @@ const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 ## Head pitch (degrees) the pilot gets when taking the helm: eyes on the screen.
 const HELM_PITCH_DEGREES := -2.0
 
+## Rules the star systems are generated from.
+@export var system_rules: StarSystemRules = preload("res://data/star_systems/generation_rules.tres")
+## Seed of the system the ship starts in. TODO(#76): the jump picks the next
+## seed; TODO(M7): the server sends it to joining peers.
+@export var system_seed := 1
+
 ## This peer's own player.
 var local_player: PlayerController
+## The star system the ship is in (null if its rules are broken).
+var current_system: StarSystem
 
 @onready var ship: Ship = $Ship
 @onready var exterior: ExteriorView = $Exterior
@@ -28,6 +36,9 @@ var local_player: PlayerController
 func _ready() -> void:
 	exterior.flight = ship.flight
 	ship.flight.obstacles = exterior.universe.get_obstacles() if exterior.universe else null
+	current_system = StarSystemGenerator.generate(system_rules, system_seed)
+	if exterior.universe:
+		exterior.universe.show_system(current_system)
 	ship.helm.pilot_changed.connect(_on_pilot_changed)
 	local_player = spawn_player(multiplayer.get_unique_id())
 	hud.bind(local_player, exterior, ship.flight, ship.helm)
