@@ -73,6 +73,7 @@ From `docs/PLAN.md` §6 (still open unless noted). Each open one is a `type:deci
 13. Caught by The Nothing / proximity steering (PLAN Q12): escape is real-time flying (decided, `docs/decisions/`); still open: how control degrades, what "near" means, escape costs, what losing the ship means for the run. Deferred to M9 (decided, `docs/decisions/`); in M2 the countdown at zero ends the run with a placeholder.
 14. Architecture questions the GDD doesn't settle (network backend, floating origin, session autoload, save format, Landing Zone loading, event bus, game clock): `docs/ARCHITECTURE.md` §9, A1–A8 (A2, where M2 flight code lives: ADR 0009, `systems/flight/`).
 15. Flight feel (docs/FLIGHT_MODEL.md): Newtonian with flight assist and every number in data is Claude's proposal; Michael to fly it and tune or redirect (default assist on with drift cancel, 400 m/s assist cap, mouse as a spring-back virtual stick).
+16. Agent sessions can't read third-party action repos (#65). The pinned actions' `action.yml` files are snapshotted in `tools/ci/actions/` (`docs/REPO.md` §3); Michael to decide whether the environment may also read public action repos read-only (for their code and READMEs).
 
 ## Action points
 
@@ -82,18 +83,18 @@ Michael on 2026-12-15; one issue each, #52–#65:
 
 * A1 #52 done (PR #84): Done lines and decisions are one file each (`docs/done/`, `docs/decisions/`); only the PM rewrites Next.
 * A2 #53 done (PR #84): merge-order list in issue #83, `docs/PROCESS.md` §4.7.
-* A3 #54 CI fails when a required workflow didn't start (lead developer).
+* A3 #54 done (PR #90): nightly Workflow health job, `docs/REPO.md` §3.
 * A4 #55 done (PR #84): `docs/PROCESS.md` §3.4.
 * A5 #56 each process rule stated once (lead developer).
 * A6 #57 brief templates (project manager).
-* A7 #58 superseded CI runs not red (lead developer).
+* A7 #58 done (PR #90): superseded runs pass `CI result` with a notice, `docs/REPO.md` §3.
 * A8 #59 done (PR #84): `docs/WORKFLOW.md` step 3.
 * A9 #60 deferred findings filed as issues (project manager, developers).
 * A10 #61 pause and key-conflict invariants in the bot harness (QA lead).
 * A11 #62 done (PR #66): #69–#79.
 * A12 #63 digest posted; Michael decided items 1–3, items 4–14 wait for him.
 * A13 #64 process budget until M2 ships: decided, `docs/decisions/2026-12-15-town-hall-action-points-a1-a14.md`.
-* A14 #65 after-merge check for workflow changes, action source access (lead developer).
+* A14 #65 done (PR #90): After-merge check (`docs/REPO.md` §8) and `action.yml` snapshots in `tools/ci/actions/`; read access to public action repos waits for Michael (Open questions 16).
 
 ## Key decisions
 
