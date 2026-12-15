@@ -92,7 +92,7 @@ Labels and milestones are a separate script, `tools/github/setup_repo.sh`
 |---|---|---|
 | `ci.yml` | PRs, pushes to `main`, nightly 03:17 UTC, manual | Changed paths → Repo checks, Standards lint (`tools/lint.sh`, every PR, incl. CI tool tests), Blender pipeline, Godot import/tests/QA bot runs/budgets/profile/boot/export → Test report comment (PRs) → **`CI result`** |
 | `pr-title.yml` | PR opened, edited, pushed | **`PR title`**: checks the title convention (§5) |
-| `nightly.yml` | nightly 03:41 UTC, manual | History audit (large blobs, repo size); **the slot for QA's nightly jobs**: `qa` (`docs/QA.md` §5) |
+| `nightly.yml` | nightly 03:41 UTC, manual | History audit (large blobs, repo size); Workflow health (below); **the slot for QA's nightly jobs**: `qa` (`docs/QA.md` §5) |
 | `release.yml` | tag `vX.Y.Z` | Builds and drafts a GitHub Release (§6) |
 | `labeler.yml` | `Board trigger` finished (`workflow_run`), so every PR change but Dependabot's | Adds area/review labels from the changed paths (`.github/labeler.yml`, `docs/PROCESS.md` §2) |
 | `board-trigger.yml` | PRs opened, edited, pushed, drafted, closed | Does nothing but name its run `... PR #N`, so `board.yml` hears about the PR (no permissions, no secrets) |
@@ -103,6 +103,26 @@ when each one passed or was skipped on purpose (a job the path filter asked
 for must have passed, not been skipped). Branch protection requires that
 one name, so jobs can be added, renamed or split in `ci.yml` without touching
 the ruleset. **When you add a job to `ci.yml`, add it to `result.needs`.**
+The decision is `tools/ci/ci_result.py`.
+
+**Superseded runs are not red.** A new push to a PR cancels that PR's older
+run. That old run's `CI result` then asks the API for the PR's head: if a
+newer commit replaced it, the check passes with a "Superseded" notice instead
+of failing, and the test report comment is left for the new run. Only the
+newest head's `CI result` counts, and branch protection only looks at that
+one. A job that failed before the cancel still fails the old head, and a run
+cancelled by hand (head unchanged) still fails.
+
+**Workflow health.** A workflow that never starts (`startup_failure`, e.g. a
+blocked trigger or invalid YAML) or never gets triggered shows no red check
+on any PR, so rules that rely on it check nothing (the labeler, #51). The
+nightly `Workflow health` job (`tools/ci/workflow_health.py`) fails when, in
+the last 24 hours, a run ended in `startup_failure`, an open PR head has no
+run of a workflow every PR head needs, or a `Board trigger` run was not
+followed by its `workflow_run` workflows. Which workflows count is data:
+`tools/ci/required_workflows.json`; add a workflow there when a rule starts
+to rely on it. The merger can check one PR before merging:
+`GH_TOKEN=$(gh auth token) python3 tools/ci/workflow_health.py --pr <n>`.
 
 **Path filtering without stuck checks.** The `Changed paths` job
 (`tools/ci/changed_paths.sh`) decides per PR: docs, Markdown, `.github/`
@@ -119,8 +139,9 @@ and manual runs always run everything.
   only changed assets. The key covers `project.godot`, every `.import`,
   `assets/` and addon scripts.
 * pip cache for `bpy`; LFS objects cached by the set of LFS file ids.
-* A new push to a PR cancels that PR's older run; runs on `main` are never
-  cancelled (each gets its own concurrency group).
+* A new push to a PR cancels that PR's older run (its `CI result` passes as
+  superseded, above); runs on `main` are never cancelled (each gets its own
+  concurrency group).
 
 **Security.**
 * `permissions: contents: read` or less at the top of every workflow
@@ -137,8 +158,25 @@ and manual runs always run everything.
   write runs on `workflow_run` after the permission-less `board-trigger.yml`
   (as `board.yml` and `labeler.yml` do).
 * Every action is pinned to a full commit SHA with the version in a comment.
-  `tools/ci/check_repo.py` enforces this and the rule above.
+  `tools/ci/check_repo.py` enforces this and the rule above, and one SHA per
+  action across all workflows.
   Dependabot (`.github/dependabot.yml`) bumps them weekly in one grouped PR.
+* **Action source for agents.** Agent sessions can't read other GitHub repos,
+  so each pinned action's `action.yml` (inputs, defaults, outputs, how it
+  runs) is snapshotted at its pinned SHA in `tools/ci/actions/<owner>/<repo>/`,
+  listed in `tools/ci/actions/pins.json`. Read it there instead of relying on
+  memory. `check_repo.py` fails when a pin has no snapshot at that SHA, so a
+  Dependabot bump needs `python3 tools/ci/vendor_actions.py` run and committed
+  on its branch (the diff then shows what changed in the action's interface).
+  **Owner: the lead developer.** When the weekly Dependabot `actions` PR
+  opens, the project manager briefs a lead-developer session with that PR and
+  explicit leave to push to its `dependabot/*` branch. The session runs the
+  script, commits the snapshots (`Deps: refresh action snapshots`), pushes,
+  and says on the PR what changed in each `action.yml`. Dependabot stops
+  rebasing a branch once someone else has pushed to it, so after that the
+  session merges `main` into it by hand when needed.
+  For an action's code or README, beyond `action.yml`, see the open question
+  in STATUS (read access to public action repos is Michael's call).
 * Checkouts use `persist-credentials: false` so later steps can't reuse the token.
 * Secrets live in **environments that only `main` may use**, never as plain
   repository secrets, so a workflow pushed on another branch can't read them.
@@ -274,3 +312,18 @@ it that way:
 Repo settings, rulesets and workflows go through the normal PR flow like code.
 Change the JSON or the workflow, explain why in the PR, and after merge the
 owner re-runs `tools/github/apply_repo_settings.sh`.
+
+**After-merge check.** Some workflows only ever run from `main`: anything on
+`workflow_run`, `issues`, `schedule` or `workflow_dispatch`, and any job that
+only runs on `push` to `main` (today `board.yml`, `labeler.yml`, `nightly.yml`,
+CI's nightly run and `release.yml`). A PR that changes one can't be fully tested
+before merge (#48 needed a fix, #49, found only after it merged). So:
+
+1. The developer adds an **After-merge check** section to the PR body naming
+   the first run after merge that exercises the change: the workflow, the
+   event that starts it (e.g. "the next PR push", "tonight's 03:41 UTC
+   nightly", "a manual dispatch") and what a good result looks like.
+2. After merging, the merger finds that run (or starts it, for a manual
+   dispatch) and reports its result and link in the merge report, the same
+   way as `main`'s CI result. A failed or missing run is reported like a red
+   `main`, and the PR's developer fixes it in a new PR.
