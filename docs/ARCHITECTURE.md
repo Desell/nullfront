@@ -98,8 +98,11 @@ Rules:
 
 ## 5. Scenes and nodes
 
-* **One root script per scene**, named after the scene (`ship.tscn` →
-  `systems/ship/ship.gd`, `class_name Ship`).
+* **One root script per scene**: either the scene's own class, named after
+  the scene (`ship.tscn` → `systems/ship/ship.gd`, `class_name Ship`), or a
+  reusable class named for what it does, which several scenes may share on
+  purpose (`valve.tscn` → `ValveInteractable`, `player.tscn` →
+  `PlayerController`).
 * **A scene works on its own.** It gets what it needs from outside through
   `@export` variables (set in the parent scene) or a `bind()`/`setup()` call
   from its parent, never by searching the tree upwards. **[checked]** for
