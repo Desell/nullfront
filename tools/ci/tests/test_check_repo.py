@@ -217,7 +217,7 @@ class CodePatternTest(unittest.TestCase):
         self.assertEqual(len(self.check("for i in 3:\n")), 1)
         self.assertEqual(self.check("\tfor node: Node in get_children():\n"), [])
         self.assertEqual(self.check('\tvar s := "for x in y"\n'), [])
-        # A commented-out loop is stripped with the other comments.
+        # A commented-out loop doesn't match: the pattern needs `for` first.
         self.assertEqual(self.check("\t# for x in old_list:\n"), [])
         self.assertEqual(self.check("\t## for x in old_list:\n"), [])
 

@@ -57,7 +57,8 @@ for-loop variables. `project.godot` turns untyped declarations (and unused,
 shadowed and unreachable code, ADR 0006) into errors, and CI compiles every
 script. Godot doesn't treat an untyped for-loop variable as an untyped
 declaration, so `tools/ci/check_repo.py` checks loops instead, in `systems/`
-and `addons/`.
+and `addons/`. The rule applies everywhere; checking `tests/` and
+`tools/godot/` too follows in #93 item 6.
 
 ```gdscript
 # Good
