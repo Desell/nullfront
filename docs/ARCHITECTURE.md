@@ -49,7 +49,7 @@ they go is listed under open questions (§9).
 | Folder | Holds | Owner | Rules |
 |---|---|---|---|
 | `systems/<module>/` | All game code (GDScript), one folder per module | Lead developer | Only `.gd` (+ `.uid`); scripts outside `tools/`, `tests/` and `addons/` live here. **[checked]** |
-| `scenes/<area>/` | `.tscn` scenes: `ship/`, `props/`, `player/`, `exterior/`, `ui/`, `dev/`, `stress/` | Lead developer | A scene's root script lives in the matching `systems/` module. Node names PascalCase, optional `_<id>` suffix. **[checked]** |
+| `scenes/<area>/` | `.tscn` scenes: `ship/`, `props/`, `player/`, `exterior/`, `ui/`, `dev/`, `stress/` | Lead developer | A scene's root script lives in the `systems/` module that owns its behaviour (§5). Node names PascalCase, optional `_<id>` suffix. **[checked]** |
 | `data/<domain>/` | Content as `.tres` Resources | Designer / lead developer | Never code. One folder per domain (`ship/`, later `items/`, `biomes/`...). |
 | `assets/models/<category>/` | Exported `.glb` (+ `.import`) | Art pipeline | Category prefix: `ship_`, `prop_`, `crew_`, `equip_`, `terrain_`, `world_`, `fx_`, `test_`. **[checked]** |
 | `assets/materials/` | Shaders, palette materials (generated from `palette.json`) | Art pipeline | Generated files are never edited by hand (CI checks drift). |
