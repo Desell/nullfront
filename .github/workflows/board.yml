@@ -9,29 +9,33 @@ name: Board
 # stay OFF because this workflow does their job with more columns and they
 # would race it: "Item added to project" and "Pull request linked to issue".
 #
+# PR changes arrive through board-trigger.yml (a plain pull_request workflow
+# with no permissions) and workflow_run, because GitHub blocks
+# pull_request_target by default in public repos.
+#
 # Security (docs/REPO.md §3):
 # * The token is a classic PAT with only the `project` scope, stored as a
 #   secret of the `project-board` environment, which only `main` may use. A
 #   workflow pushed on any other branch can't read it.
-# * pull_request_target runs this file and the script from main, never the
-#   PR's code, so a PR (even from a fork) can't change what runs with the
-#   token. The only PR data used is its node id, draft flag and state, read
-#   from the event file by the script; no PR text reaches a shell.
+# * workflow_run and issues run this file and the script from main, never a
+#   PR's code. The only PR data used is its number, taken from the trigger's
+#   run name; the PR's state is read from the API. No PR text reaches a shell.
 # * GITHUB_TOKEN gets no permissions; the checkout is public and anonymous.
 
 on:
   issues:
     types: [opened, reopened, closed]
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, converted_to_draft, edited, synchronize, closed]
+  workflow_run:
+    workflows: [Board trigger]
+    types: [completed]
   workflow_dispatch: # manual sweep: give every item without a Status one
 
 permissions: {}
 
-# One run at a time per issue/PR, in event order; the board is small, so runs
-# for different items may overlap safely.
+# Runs for one issue or PR don't overlap. A newer run may replace a queued
+# one; that is fine because each run reads the current state.
 concurrency:
-  group: board-${{ github.event.issue.number || github.event.pull_request.number || 'sweep' }}
+  group: board-${{ github.event.issue.number || github.event.workflow_run.display_title || 'sweep' }}
   cancel-in-progress: false
 
 jobs:
@@ -54,5 +58,7 @@ jobs:
           PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
           PROJECT_OWNER: ${{ github.repository_owner }}
           PROJECT_TITLE: Nullfront
-          MODE: ${{ github.event_name == 'workflow_dispatch' && 'sweep' || 'event' }}
+          MODE: >-
+            ${{ github.event_name == 'issues' && 'issue'
+            || github.event_name == 'workflow_run' && 'pr' || 'sweep' }}
         run: python3 tools/github/board_sync.py "$MODE"

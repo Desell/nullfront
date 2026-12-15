@@ -1,36 +1,40 @@
 """Keeps the Nullfront project board in step with issues and pull requests.
 
-Run by .github/workflows/board.yml on issue and pull request events. It
-replaces the project's built-in workflows (docs/PROCESS.md §4.4), which can
-only be switched on by hand in the project settings.
+Run by .github/workflows/board.yml. It works alongside the project's
+built-in workflows (docs/PROCESS.md §4.4) and adds what they can't do: the
+In progress / In review split for PRs and the issues they close.
 
-What it does (the rules live in plan_moves(), the tests in
+Rules (in plan_issue() and plan_pr(); tests in
 tools/ci/tests/test_board_sync.py):
 
 * issue opened ........................ add to the board, Status Backlog if empty
 * issue reopened ...................... Backlog
 * issue closed (any reason) ........... Done
-* PR opened/reopened as a draft ....... add; PR and its open linked issues In progress
-* PR opened or ready for review ....... add; PR and its open linked issues In review
-* PR converted to draft ............... PR and its open linked issues In progress
-* PR edited or pushed ................. same as opened, so a "Closes #N" added later counts
-* PR merged ........................... PR and its linked issues Done
-* PR closed without merging ........... PR Done; its open linked issues back to Backlog
+* open draft PR ....................... PR and its open linked issues In progress
+* open ready PR ....................... PR and its open linked issues In review
+* merged PR ........................... PR and its linked issues Done
+* PR closed without merging ........... PR Done; its open linked issues back to
+                                        Backlog unless another open PR closes them
 * every run, and the manual "sweep" ... any board item with no Status gets one
-                                        (Done if closed or merged, else Backlog), which
-                                        covers items added to the board by hand
+                                        (Done if closed or merged, else Backlog),
+                                        which covers items added by hand
 
+A PR's columns come from its state when the script runs, not from which event
+fired, so runs that arrive late or get skipped can't leave a card behind.
 "Linked issues" are the ones the PR will close: "Closes #N" in the body, or
-linked in the PR's Development sidebar. A closed issue is only ever moved to
+linked in the PR's Development sidebar. A closed issue only ever moves to
 Done, never out of it, except by being reopened.
 
 Usage:
-  board_sync.py event   reads GITHUB_EVENT_NAME and GITHUB_EVENT_PATH
-  board_sync.py sweep   only gives every item without a Status one
+  board_sync.py issue    issue event: GITHUB_EVENT_PATH holds the payload
+  board_sync.py pr       workflow_run event of the "Board trigger" workflow,
+                         whose run name ends with the PR number ("... PR #12")
+  board_sync.py sweep    only give every item without a Status one
 
 Environment: PROJECT_TOKEN (classic PAT with the `project` scope, see
-docs/REPO.md §3), PROJECT_OWNER (user login), PROJECT_TITLE (board title).
-Standard library only, so the workflow needs no install step.
+docs/REPO.md §3), PROJECT_OWNER (user login), PROJECT_TITLE (board title),
+GITHUB_REPOSITORY (owner/name). Standard library only, so the workflow needs
+no install step.
 """
 
 from __future__ import annotations
@@ -38,6 +42,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -53,55 +58,53 @@ IN_REVIEW = "In review"
 DONE = "Done"
 STATUSES = (BACKLOG, "Ready", IN_PROGRESS, IN_REVIEW, DONE)
 
-# Targets of a move: the event's own issue/PR, or the issues a PR links.
+# Targets of a move: the issue/PR itself, or the issues a PR links.
 SELF = "self"
 LINKED = "linked"
+
+PR_NUMBER = re.compile(r"PR #(\d+)\s*$")
 
 
 @dataclass(frozen=True)
 class Move:
-    """One change to the board that an event asks for."""
+    """One change to the board."""
 
     target: str  # SELF or LINKED
     status: str
     only_if_empty: bool = False  # keep a Status someone already set
     open_only: bool = False  # skip closed issues (LINKED only)
+    unless_other_open_pr: bool = False  # skip issues another open PR closes (LINKED only)
 
 
-def plan_moves(event_name: str, payload: dict[str, Any]) -> list[Move]:
-    """Returns the board moves an event asks for; [] for events we ignore."""
-    action = payload.get("action", "")
-    if event_name == "issues":
-        if action == "opened":
-            return [Move(SELF, BACKLOG, only_if_empty=True)]
-        if action == "reopened":
-            return [Move(SELF, BACKLOG)]
-        if action == "closed":
-            return [Move(SELF, DONE)]
-        return []
-    if event_name not in ("pull_request", "pull_request_target"):
-        return []
-    pr = payload.get("pull_request") or {}
+def plan_issue(action: str) -> list[Move]:
+    """The board moves for an `issues` event action; [] for ones we ignore."""
+    if action == "opened":
+        return [Move(SELF, BACKLOG, only_if_empty=True)]
+    if action == "reopened":
+        return [Move(SELF, BACKLOG)]
     if action == "closed":
-        if pr.get("merged"):
-            return [Move(SELF, DONE), Move(LINKED, DONE)]
-        return [Move(SELF, DONE), Move(LINKED, BACKLOG, open_only=True)]
-    if pr.get("state") != "open":
-        return []  # e.g. the body of a closed PR edited later
-    if action in ("opened", "reopened", "ready_for_review", "converted_to_draft"):
-        status = IN_PROGRESS if pr.get("draft") else IN_REVIEW
-        return [Move(SELF, status), Move(LINKED, status, open_only=True)]
-    if action in ("edited", "synchronize"):
-        # Re-asserts the same columns; only the linked issues can be new.
-        status = IN_PROGRESS if pr.get("draft") else IN_REVIEW
-        return [Move(SELF, status, only_if_empty=True), Move(LINKED, status, open_only=True)]
+        return [Move(SELF, DONE)]
     return []
 
 
-def subject_id(event_name: str, payload: dict[str, Any]) -> str:
-    """The GraphQL node id of the event's issue or PR ("" if none)."""
-    key = "issue" if event_name == "issues" else "pull_request"
-    return str((payload.get(key) or {}).get("node_id", ""))
+def plan_pr(state: str, draft: bool) -> list[Move]:
+    """The board moves for a PR in GraphQL state OPEN, CLOSED or MERGED."""
+    if state == "MERGED":
+        return [Move(SELF, DONE), Move(LINKED, DONE)]
+    if state == "CLOSED":
+        return [
+            Move(SELF, DONE),
+            Move(LINKED, BACKLOG, open_only=True, unless_other_open_pr=True),
+        ]
+    status = IN_PROGRESS if draft else IN_REVIEW
+    return [Move(SELF, status), Move(LINKED, status, open_only=True)]
+
+
+def pr_number_from_run(payload: dict[str, Any]) -> int:
+    """The PR number from a workflow_run event's run name; 0 if absent."""
+    title = str((payload.get("workflow_run") or {}).get("display_title", ""))
+    match = PR_NUMBER.search(title)
+    return int(match.group(1)) if match else 0
 
 
 class BoardError(Exception):
@@ -196,15 +199,40 @@ class Board:
             {"p": self.project_id, "i": item_id, "f": self.field_id, "o": self.options[status]},
         )
 
-    def linked_issues(self, pr_id: str) -> list[dict[str, Any]]:
-        """Issues the PR will close: [{id, number, state}]."""
+    def pull_request(self, repo: str, number: int) -> dict[str, Any]:
+        """The PR now: {id, state, isDraft, linked: [{id, number, state, openPrs}]}."""
+        owner, name = repo.split("/", 1)
         data = self.send(
-            """query($pr: ID!) { node(id: $pr) { ... on PullRequest {
-              closingIssuesReferences(first: 50) { nodes { id number state } } } } }""",
-            {"pr": pr_id},
+            """query($o: String!, $n: String!, $pr: Int!) {
+              repository(owner: $o, name: $n) { pullRequest(number: $pr) {
+                id state isDraft
+                closingIssuesReferences(first: 50) { nodes { id number state
+                  closedByPullRequestsReferences(first: 20, includeClosedPrs: false) {
+                    nodes { number state } } } } } } }""",
+            {"o": owner, "n": name, "pr": number},
         )
-        refs = (data.get("node") or {}).get("closingIssuesReferences") or {}
-        return [n for n in refs.get("nodes", []) if n]
+        pr = (data.get("repository") or {}).get("pullRequest")
+        if not pr:
+            raise BoardError(f"{repo} has no pull request #{number}")
+        linked = []
+        for issue in (pr.get("closingIssuesReferences") or {}).get("nodes", []):
+            if not issue:
+                continue
+            prs = (issue.get("closedByPullRequestsReferences") or {}).get("nodes", [])
+            linked.append(
+                {
+                    "id": issue["id"],
+                    "number": issue["number"],
+                    "state": issue["state"],
+                    "openPrs": [p["number"] for p in prs if p and p["state"] == "OPEN"],
+                }
+            )
+        return {
+            "id": pr["id"],
+            "state": pr["state"],
+            "isDraft": bool(pr["isDraft"]),
+            "linked": linked,
+        }
 
     def items_without_status(self) -> list[tuple[str, str]]:
         """Every (item id, content state) on the board whose Status is empty.
@@ -244,28 +272,39 @@ def move(board: Board, item_id: str, status: str, only_if_empty: bool, label: st
     print(f"move  {label}: {current or '(none)'} -> {status}")
 
 
-def apply_event(board: Board, event_name: str, payload: dict[str, Any]) -> None:
-    moves = plan_moves(event_name, payload)
-    content_id = subject_id(event_name, payload)
-    if not moves or not content_id:
-        print(f"skip  {event_name}/{payload.get('action', '')}: nothing to do")
+def apply_issue_event(board: Board, payload: dict[str, Any]) -> None:
+    issue = payload.get("issue") or {}
+    moves = plan_issue(str(payload.get("action", "")))
+    if not moves or not issue.get("node_id"):
+        print(f"skip  issues/{payload.get('action', '')}: nothing to do")
         return
-    number = (payload.get("issue") or payload.get("pull_request") or {}).get("number", "?")
-    item_id = board.add(content_id)
-    linked = board.linked_issues(content_id) if any(m.target == LINKED for m in moves) else []
+    item_id = board.add(issue["node_id"])
     for m in moves:
+        move(board, item_id, m.status, m.only_if_empty, f"#{issue.get('number', '?')}")
+
+
+def apply_pr(board: Board, repo: str, number: int) -> None:
+    pr = board.pull_request(repo, number)
+    item_id = board.add(pr["id"])
+    for m in plan_pr(pr["state"], pr["isDraft"]):
         if m.target == SELF:
-            move(board, item_id, m.status, m.only_if_empty, f"#{number}")
+            move(board, item_id, m.status, m.only_if_empty, f"PR #{number}")
             continue
-        for issue in linked:
+        for issue in pr["linked"]:
+            label = f"#{issue['number']} (closed by PR #{number})"
             if m.open_only and issue["state"] != "OPEN":
                 continue
-            issue_item = board.add(issue["id"])
-            move(board, issue_item, m.status, m.only_if_empty, f"#{issue['number']} (linked)")
+            others = [n for n in issue["openPrs"] if n != number]
+            if m.unless_other_open_pr and others:
+                print(f"keep  {label}: still closed by open PR #{others[0]}")
+                continue
+            move(board, board.add(issue["id"]), m.status, m.only_if_empty, label)
 
 
 def sweep(board: Board) -> None:
     for item_id, state in board.items_without_status():
+        if board.status_of(item_id):  # set meanwhile by another run
+            continue
         status = BACKLOG if state == "OPEN" else DONE
         board.set_status(item_id, status)
         print(f"sweep {item_id}: (none) -> {status}")
@@ -273,7 +312,7 @@ def sweep(board: Board) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("mode", choices=["event", "sweep"])
+    parser.add_argument("mode", choices=["issue", "pr", "sweep"])
     args = parser.parse_args(argv)
     env = os.environ
     token = env.get("PROJECT_TOKEN", "")
@@ -286,13 +325,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         board = Board(http_transport(token), env["PROJECT_OWNER"], env["PROJECT_TITLE"])
-        if args.mode == "event":
+        if args.mode != "sweep":
             with open(env["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
                 payload = json.load(f)
-            apply_event(board, env["GITHUB_EVENT_NAME"], payload)
+            if args.mode == "issue":
+                apply_issue_event(board, payload)
+            else:
+                number = pr_number_from_run(payload)
+                if not number:
+                    raise BoardError("no 'PR #<n>' at the end of the triggering run's name")
+                apply_pr(board, env["GITHUB_REPOSITORY"], number)
         sweep(board)
     except (BoardError, KeyError, OSError) as error:
-        print(f"::error::board sync failed: {error}", file=sys.stderr)
+        print(f"::error::board sync failed: {error!r}", file=sys.stderr)
         return 1
     return 0
 

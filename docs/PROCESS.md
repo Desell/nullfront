@@ -167,10 +167,11 @@ grouped by Milestone) and Roadmap (by Milestone). Link a PR to its issue with
 `Closes #N` so merging closes the issue and moves it to Done.
 
 **Cards move by themselves** (`.github/workflows/board.yml`, rules in
-`tools/github/board_sync.py`): new issues and PRs land in Backlog; a draft
-PR and the issues it closes go to In progress, a ready PR and its issues to
-In review; merging moves both to Done; closing a PR without merging sends its
-open issues back to Backlog; a reopened issue goes to Backlog. Only Backlog →
+`tools/github/board_sync.py`): new issues land in Backlog; a draft PR and
+the issues it closes go to In progress, a ready PR and its issues to In
+review; merging moves both to Done; closing a PR without merging moves it to
+Done and sends its open issues back to Backlog (unless another open PR closes
+them); a reopened issue goes to Backlog. Only Backlog →
 Ready (grooming) stays a manual move. Anything added to the board by hand
 without a Status gets one on the next run, or with **Actions → Board → Run
 workflow**.

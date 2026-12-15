@@ -95,7 +95,8 @@ Labels and milestones are a separate script, `tools/github/setup_repo.sh`
 | `nightly.yml` | nightly 03:41 UTC, manual | History audit (large blobs, repo size); **the slot for QA's nightly jobs**: `qa` (`docs/QA.md` §5) |
 | `release.yml` | tag `vX.Y.Z` | Builds and drafts a GitHub Release (§6) |
 | `labeler.yml` | PRs (from `docs/PROCESS.md`) | Adds area/review labels |
-| `board.yml` | issues and PRs opened, changed, closed; manual | Moves cards on the project board (`docs/PROCESS.md` §4.4, `tools/github/board_sync.py`) |
+| `board-trigger.yml` | PRs opened, edited, pushed, drafted, closed | Does nothing but name its run `... PR #N`, so `board.yml` hears about the PR (no permissions, no secrets) |
+| `board.yml` | issues opened/closed/reopened, `Board trigger` finished (`workflow_run`), manual | Moves cards on the project board (`docs/PROCESS.md` §4.4, `tools/github/board_sync.py`) |
 
 **One required check.** `CI result` needs every other CI job and passes only
 when each one passed or was skipped on purpose (a job the path filter asked
@@ -142,10 +143,10 @@ and manual runs always run everything.
     `project` scope (GitHub's fine-grained tokens can't reach a user-owned
     project). That scope lets it read and change **every** GitHub Project the
     owner has, and nothing else: no code, no settings, no other repo data
-    beyond what is public. `board.yml` runs from `main` on
-    `pull_request_target`, checks out only `tools/github/board_sync.py` from
-    `main`, and reads just ids and states from the event, so a PR can't change
-    what runs with the token. `tools/github/apply_repo_settings.sh` creates
+    beyond what is public. `board.yml` runs from `main` (on `issues` and
+    `workflow_run`, never `pull_request_target`), checks out only
+    `tools/github/board_sync.py` from `main`, and takes nothing from a PR
+    but its number, so a PR can't change what runs with the token. `tools/github/apply_repo_settings.sh` creates
     the environment and its `main`-only rule; the owner adds the secret:
     1. <https://github.com/settings/tokens/new> (Settings → Developer settings
        → Personal access tokens → **Tokens (classic)**). Note
