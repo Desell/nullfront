@@ -1,0 +1,1 @@
+GUT trimming hook leaves the test command in the shell, so a `godot` alias or function works; hooks survive malformed input; PROCESS §2 lists `.claude/` and `tools/claude/` (PR #106, re-review fixes from #104).
