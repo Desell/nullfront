@@ -1,4 +1,5 @@
-# Michael is the only merger (docs/WORKFLOW.md). Review lenses by path are in
+# Michael owns everything. Merging: Michael, or the merger agent under his
+# standing approval (docs/PROCESS.md §5). Review lenses by path are in
 # docs/PROCESS.md §2 and are applied as labels by .github/labeler.yml; agent
 # reviewers are sessions, not GitHub accounts, so they can't be listed here.
 * @Desell

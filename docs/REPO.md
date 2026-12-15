@@ -22,7 +22,7 @@ Applied by `tools/github/apply_repo_settings.sh` (owner runs it, see §2).
 | Squash commit message | the PR's commit messages | Keeps the small commits' detail in one place |
 | Delete branch on merge | on | No stale `claude/*` branches |
 | "Update branch" button | on | Bring a PR up to date with `main` in one click |
-| Auto-merge | off | Michael merges by hand |
+| Auto-merge | off | PRs are merged by hand: by the merger under Michael's standing approval, or by Michael (`docs/PROCESS.md` §5) |
 | Wiki | off | Docs live in `docs/` |
 | Default `GITHUB_TOKEN` | read-only; workflows can't approve PRs | Least privilege; each workflow asks for what it needs |
 | Secret scanning + push protection | on (already on) | Blocks known token formats at push time |

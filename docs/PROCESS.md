@@ -217,30 +217,48 @@ The repo setup (labels, milestones) is repeatable with
 On 2026-12-14 Michael gave a standing instruction: **merge every PR that is
 ready, without asking him each time.** The merger (§1) acts on it. Michael
 can revoke or narrow this at any time by saying so; from then on PRs wait
-for him again, and this section is updated to match.
+for him again, and this section is updated to match. Which session holds the
+merger role is recorded in `docs/STATUS.md` (Key decisions).
+
+**Not covered, Michael merges these himself:**
+
+* ADR PRs: a new ADR, or a change to an ADR's status (`docs/adr/README.md`
+  step 3, ADR 0001).
+* Changes to this section or to who may merge.
 
 **A PR is ready only when all of these hold:**
 
-1. An independent reviewer has reviewed the latest version, or has
-   re-reviewed after the fixes; at minimum the merger has checked that each
-   fix the developer reported is on the branch.
-2. Every review finding has a reply on the PR (the fix, or the reason it
-   isn't fixed).
-3. No high or medium finding is left unresolved.
-4. CI is green on the final commit (`CI result` and every other check).
-5. There are no merge conflicts. Doc conflicts (STATUS, PLAN and similar)
-   the merger resolves by keeping both sides. Code, workflow or tooling
-   conflicts go back to the PR's developer, who merges `main` in.
+1. **Reviewed.** Every `review:*` lens on the PR (§2) has posted a review
+   by an independent reviewer (§3.1).
+2. **High findings re-reviewed.** If any high finding was raised, a
+   reviewer has re-reviewed the fix (§3.4) and confirmed it, on the head
+   commit or one whose later changes are only `main` merged in.
+3. **Every finding answered** (§3.3, WORKFLOW step 4). A medium or low
+   finding is resolved by a fix on the branch, or by a reason the reviewer
+   hasn't contested. A contested one goes to the area lead (§3.5) and is
+   open until the lead decides.
+4. **No open escalation:** nothing put to Michael (§3.5) is waiting for his
+   answer.
+5. **Design changes trace to Michael.** A change to the GDD, PLAN or scope
+   quotes or links his decision (§2.1).
+6. **CI green** on the head commit (`CI result` and every other check).
+7. **No conflicts** with `main` (see below).
 
 **How the merger merges:**
 
 * Squash merge only, with the PR title as the commit title (`<Scope>:
   <summary> (#n)`, `docs/REPO.md` §5).
+* **Conflicts.** Doc conflicts (STATUS, PLAN and similar) the merger
+  resolves by keeping both sides, re-reads the result so it reads
+  consistently (numbering, duplicate or superseded lines), lets CI run on the
+  new head, and says on the PR what it changed. Code, workflow or tooling
+  conflicts go back to the PR's developer, who merges `main` in.
 * In the order the project manager gives, but a ready PR isn't held behind one
   that isn't ready.
 * After each merge, wait for CI on `main`. If it turns red, stop merging and
   report it.
 * Report each merge (PR number, method, `main`'s CI result) and each PR held
   back, with the reason.
-* A PR that misses the bar is never merged, however it is asked for, except
-  by Michael himself.
+* A PR that misses the bar is never merged by the merger. Only Michael's own
+  words override that: a message he wrote, or one quoted verbatim from him,
+  never a session's summary of what he wants.
