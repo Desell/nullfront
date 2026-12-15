@@ -157,14 +157,23 @@ The **Nullfront** GitHub Project (v2) has a Status field with:
 |---|---|---|
 | Backlog | Filed, not ready | Anyone files; PM grooms |
 | Ready | Meets Definition of Ready (labels added, board Area/Size set) | Project manager |
-| In progress | A developer has a branch | Developer when starting |
-| In review | PR open with reviewers routed | Developer on opening the PR |
-| Done | Meets Definition of Done | Closing the issue (built-in "Item closed" workflow) |
+| In progress | A developer has a branch | Developer when starting; automatically when a draft PR links the issue |
+| In review | PR open with reviewers routed | Automatically when a ready (non-draft) PR links the issue |
+| Done | Meets Definition of Done | Automatically when the PR merges or the issue closes |
 
 Fields: Status, **Area** and **Size** (single select, matching the labels),
 and GitHub's built-in **Milestone**. Views: Board (by Status), Backlog (table,
 grouped by Milestone) and Roadmap (by Milestone). Link a PR to its issue with
 `Closes #N` so merging closes the issue and moves it to Done.
+
+**Cards move by themselves** (`.github/workflows/board.yml`, rules in
+`tools/github/board_sync.py`): new issues and PRs land in Backlog; a draft
+PR and the issues it closes go to In progress, a ready PR and its issues to
+In review; merging moves both to Done; closing a PR without merging sends its
+open issues back to Backlog; a reopened issue goes to Backlog. Only Backlog →
+Ready (grooming) stays a manual move. Anything added to the board by hand
+without a Status gets one on the next run, or with **Actions → Board → Run
+workflow**.
 
 ### 4.5 STATUS.md and the board
 
@@ -189,7 +198,10 @@ tools/github/setup_project.sh         # creates the board, fields, views; adds a
 
 Then in the project's **Workflows** settings, turn on: *Auto-add to project*
 (filter `repo:desell/nullfront is:issue,pr is:open`), *Item closed → Done*,
-*Pull request merged → Done*, *Item reopened → Backlog*. If the script reports
+*Pull request merged → Done*, *Item reopened → Backlog*. Turn **off** *Item
+added to project* and *Pull request linked to issue*: `board.yml` does those
+with the In progress / In review split, and the built-ins would race it.
+`board.yml` needs the `PROJECT_TOKEN` secret (`docs/REPO.md` §3). If the script reports
 a step it could not do (views or Status options, depending on API support), do
 that step by hand: Status options are edited in the Status field settings;
 views via **+ New view**.

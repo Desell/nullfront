@@ -95,6 +95,7 @@ Labels and milestones are a separate script, `tools/github/setup_repo.sh`
 | `nightly.yml` | nightly 03:41 UTC, manual | History audit (large blobs, repo size); **the slot for QA's nightly jobs**: `qa` (`docs/QA.md` §5) |
 | `release.yml` | tag `vX.Y.Z` | Builds and drafts a GitHub Release (§6) |
 | `labeler.yml` | PRs (from `docs/PROCESS.md`) | Adds area/review labels |
+| `board.yml` | issues and PRs opened, changed, closed; manual | Moves cards on the project board (`docs/PROCESS.md` §4.4, `tools/github/board_sync.py`) |
 
 **One required check.** `CI result` needs every other CI job and passes only
 when each one passed or was skipped on purpose (a job the path filter asked
@@ -127,14 +128,33 @@ and manual runs always run everything.
   (`pull-requests: write`, via `pull_request_target`, which is safe only
   because it never checks out PR code), and any QA job that comments a test
   report on a PR (`pull-requests: write`, on that job only). Every new
-  exception is listed here.
+  exception is listed here. `board.yml` gives `GITHUB_TOKEN` no permissions
+  at all; it writes to the project board with its own token (below).
 * Every action is pinned to a full commit SHA with the version in a comment.
   Dependabot (`.github/dependabot.yml`) bumps them weekly in one grouped PR.
 * Checkouts use `persist-credentials: false` so later steps can't reuse the token.
-* No secrets are used by CI today. If one is ever needed (signing, a store
-  upload), use an environment secret on a protected environment, only in a
-  `push`/`tag` workflow, never in a `pull_request_target` job that checks out
-  PR code.
+* Secrets live in **environments that only `main` may use**, never as plain
+  repository secrets, so a workflow pushed on another branch can't read them.
+  A secret is never used in a `pull_request_target` job that checks out or
+  runs PR code. Today there is one:
+  * **`PROJECT_TOKEN`** in the `project-board` environment, used only by
+    `board.yml`. It is a *classic* personal access token with only the
+    `project` scope (GitHub's fine-grained tokens can't reach a user-owned
+    project). That scope lets it read and change **every** GitHub Project the
+    owner has, and nothing else: no code, no settings, no other repo data
+    beyond what is public. `board.yml` runs from `main` on
+    `pull_request_target`, checks out only `tools/github/board_sync.py` from
+    `main`, and reads just ids and states from the event, so a PR can't change
+    what runs with the token. `tools/github/apply_repo_settings.sh` creates
+    the environment and its `main`-only rule; the owner adds the secret:
+    1. <https://github.com/settings/tokens/new> (Settings → Developer settings
+       → Personal access tokens → **Tokens (classic)**). Note
+       `nullfront board`, expiration 1 year, tick only **project**.
+    2. `gh secret set PROJECT_TOKEN --env project-board -R desell/nullfront`
+       and paste it (or repo Settings → Environments → `project-board` →
+       Add environment secret).
+    3. When it expires the Board runs fail with an HTTP 401; make a new one
+       and repeat step 2.
 * Untrusted text (PR titles) reaches scripts through `env:`, never `${{ }}`
   pasted into `run:`.
 

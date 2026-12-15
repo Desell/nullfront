@@ -1,0 +1,58 @@
+name: Board
+
+# Moves cards on the "Nullfront" project board as issues and PRs change, so
+# nobody has to drag them (docs/PROCESS.md §4.4). Rules and tests:
+# tools/github/board_sync.py, tools/ci/tests/test_board_sync.py.
+#
+# Works alongside the project's built-in workflows (Auto-add, Item closed,
+# Pull request merged, Item reopened), which agree with it. Two built-ins must
+# stay OFF because this workflow does their job with more columns and they
+# would race it: "Item added to project" and "Pull request linked to issue".
+#
+# Security (docs/REPO.md §3):
+# * The token is a classic PAT with only the `project` scope, stored as a
+#   secret of the `project-board` environment, which only `main` may use. A
+#   workflow pushed on any other branch can't read it.
+# * pull_request_target runs this file and the script from main, never the
+#   PR's code, so a PR (even from a fork) can't change what runs with the
+#   token. The only PR data used is its node id, draft flag and state, read
+#   from the event file by the script; no PR text reaches a shell.
+# * GITHUB_TOKEN gets no permissions; the checkout is public and anonymous.
+
+on:
+  issues:
+    types: [opened, reopened, closed]
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, converted_to_draft, edited, synchronize, closed]
+  workflow_dispatch: # manual sweep: give every item without a Status one
+
+permissions: {}
+
+# One run at a time per issue/PR, in event order; the board is small, so runs
+# for different items may overlap safely.
+concurrency:
+  group: board-${{ github.event.issue.number || github.event.pull_request.number || 'sweep' }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync board
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: project-board
+      deployment: false # use the secret without logging a deployment on every PR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: tools/github/board_sync.py
+          sparse-checkout-cone-mode: false
+      - name: Move cards
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_OWNER: ${{ github.repository_owner }}
+          PROJECT_TITLE: Nullfront
+          MODE: ${{ github.event_name == 'workflow_dispatch' && 'sweep' || 'event' }}
+        run: python3 tools/github/board_sync.py "$MODE"

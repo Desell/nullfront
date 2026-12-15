@@ -164,4 +164,5 @@ done
 URL=$(gh project view "$NUMBER" --owner "$OWNER" --format json | jq -r .url)
 echo
 echo "Board: $URL"
-manual "Project settings > Workflows: turn on Auto-add to project (repo:$REPO is:issue,pr is:open), Item closed -> Done, Pull request merged -> Done, Item reopened -> Backlog"
+manual "Project settings > Workflows: turn on Auto-add to project (repo:$REPO is:issue,pr is:open), Item closed -> Done, Pull request merged -> Done, Item reopened -> Backlog; turn OFF Item added to project and Pull request linked to issue (.github/workflows/board.yml does them)"
+manual "add the PROJECT_TOKEN secret for .github/workflows/board.yml (docs/REPO.md section 3)"
