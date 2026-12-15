@@ -45,7 +45,8 @@ from pathlib import PurePosixPath
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
-VENDORED = ("addons/gut/",)
+# Third-party code and snapshots, kept as their authors wrote them.
+VENDORED = ("addons/gut/", "tools/ci/actions/")
 SNAKE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 PASCAL = re.compile(r"^([A-Z][a-z0-9]*)+$")
 # PascalCase, optionally followed by _<data id> (e.g. Breaker_lights_galley).
@@ -101,6 +102,9 @@ NODE_DECL = re.compile(r'^\[node name="([^"]+)"', re.M)
 # Block style (`- uses: x`) and flow style (`- {uses: x, with: ...}`).
 WORKFLOW_USES = re.compile(r"(?:^\s*(?:-\s+)?|[{,]\s*)uses:\s*['\"]?([^\s'\",}#]+)")
 PINNED_ACTION = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
+VERSION_COMMENT = re.compile(r"#\s*(\S+)")
+# action.yml snapshots of the pinned actions (tools/ci/vendor_actions.py).
+ACTION_PINS = "tools/ci/actions/pins.json"
 
 
 @dataclass
@@ -450,28 +454,94 @@ def check_code_patterns(repo: Repo) -> list[str]:
     return problems
 
 
-def check_workflows(repo: Repo) -> list[str]:
-    problems = []
+@dataclass
+class Pin:
+    sha: str
+    version: str  # from the trailing comment, "" when there is none
+    where: str  # first file:line that pins it
+
+
+def workflow_lines(repo: Repo):
+    """(file, line number, code without its comment, comment) per workflow line."""
     for f in repo.files:
         if not f.startswith(".github/workflows/") or ext_of(f) not in ("yml", "yaml"):
             continue
         for n, line in enumerate(repo.text(f).splitlines(), 1):
             if line.lstrip().startswith("#"):
                 continue
-            code = line.split(" #", 1)[0]
-            if "pull_request_target" in code:
-                problems.append(
-                    f"{f}:{n}: pull_request_target is blocked in public repos; trigger on "
-                    "pull_request and do the writing in a workflow_run job (REPO §3)"
-                )
-            for uses in WORKFLOW_USES.finditer(code):
-                action = uses.group(1)
-                if action.startswith(("./", "docker://")) or PINNED_ACTION.match(action):
-                    continue
+            code, _, comment = line.partition(" #")
+            yield f, n, code, comment
+
+
+def workflow_pins(repo: Repo) -> dict[str, Pin]:
+    """Every SHA-pinned third-party action, by name (owner/repo[/path])."""
+    pins: dict[str, Pin] = {}
+    for f, n, code, comment in workflow_lines(repo):
+        for uses in WORKFLOW_USES.finditer(code):
+            ref = uses.group(1)
+            if PINNED_ACTION.match(ref):
+                action, sha = ref.rsplit("@", 1)
+                version = VERSION_COMMENT.match("#" + comment)
+                pins.setdefault(action, Pin(sha, version.group(1) if version else "", f"{f}:{n}"))
+    return pins
+
+
+def check_workflows(repo: Repo) -> list[str]:
+    problems = []
+    seen: dict[str, Pin] = {}
+    for f, n, code, _comment in workflow_lines(repo):
+        if "pull_request_target" in code:
+            problems.append(
+                f"{f}:{n}: pull_request_target is blocked in public repos; trigger on "
+                "pull_request and do the writing in a workflow_run job (REPO §3)"
+            )
+        for uses in WORKFLOW_USES.finditer(code):
+            action = uses.group(1)
+            if action.startswith(("./", "docker://")):
+                continue
+            if not PINNED_ACTION.match(action):
                 problems.append(
                     f"{f}:{n}: pin {action} to a full commit SHA with the "
                     "version in a comment (REPO §3)"
                 )
+                continue
+            name, sha = action.rsplit("@", 1)
+            first = seen.setdefault(name, Pin(sha, "", f"{f}:{n}"))
+            if first.sha != sha:
+                problems.append(
+                    f"{f}:{n}: {name} is pinned to {sha[:7]} here but {first.sha[:7]} at "
+                    f"{first.where}; use one SHA per action (REPO §3)"
+                )
+    return problems + check_action_snapshots(repo)
+
+
+def check_action_snapshots(repo: Repo) -> list[str]:
+    """Each pinned action has its action.yml snapshot at the pinned SHA."""
+    pins = workflow_pins(repo)
+    files = set(repo.files)
+    if not pins and ACTION_PINS not in files:
+        return []
+    fix = "run python3 tools/ci/vendor_actions.py (REPO §3)"
+    try:
+        manifest = json.loads(repo.text(ACTION_PINS) if ACTION_PINS in files else "{}")
+    except json.JSONDecodeError as err:
+        return [f"{ACTION_PINS}: not valid JSON ({err}); {fix}"]
+    problems = []
+    for action, pin in sorted(pins.items()):
+        entry = manifest.get(action)
+        if not isinstance(entry, dict):
+            problems.append(f"{pin.where}: {action} has no action.yml snapshot; {fix}")
+        elif entry.get("sha") != pin.sha:
+            problems.append(
+                f"{pin.where}: {action} is pinned to {pin.sha[:7]} but its snapshot is from "
+                f"{str(entry.get('sha'))[:7]}; {fix}"
+            )
+        elif entry.get("file") not in files:
+            problems.append(
+                f"{ACTION_PINS}: {action} snapshot {entry.get('file')} is missing; {fix}"
+            )
+    for action in sorted(set(manifest) - set(pins)):
+        problems.append(f"{ACTION_PINS}: {action} is no longer used by any workflow; {fix}")
     return problems
 
 

@@ -1,0 +1,1 @@
+UX design guide: interaction principles, controls and rebinding, accessibility (measured contrast and colour-blind checks), screen flows and wireframes, open UX questions, in `docs/UX.md`; UX review checklist in `docs/WORKFLOW.md` (PR #10).

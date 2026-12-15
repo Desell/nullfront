@@ -22,4 +22,4 @@ body:
       description: Options and a recommendation, if any. Agents propose; Michael decides.
   - type: markdown
     attributes:
-      value: "When decided: add a row to STATUS.md Key decisions (and the GDD/PLAN or an ADR), then close this issue with a link."
+      value: "When decided: add a file in docs/decisions/ (and update the GDD/PLAN or add an ADR), then close this issue with a link."
