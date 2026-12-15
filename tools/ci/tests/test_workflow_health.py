@@ -136,6 +136,37 @@ class ChainTest(unittest.TestCase):
         self.assertEqual(wh.broken_chains(runs, self.AFTER, SINCE, NOW), [])
 
 
+class FakeApi(wh.Api):
+    """Serves a fixed number of runs, capped like GitHub's filtered queries."""
+
+    def __init__(self, count: int, cap: int = 1000) -> None:
+        super().__init__("o/r", "")
+        self.count = count
+        self.cap = cap
+
+    def get(self, path: str) -> dict:
+        page = int(path.rsplit("page=", 1)[1])
+        served = min(self.count, self.cap)
+        n = max(0, min(100, served - (page - 1) * 100))
+        return {"total_count": self.count, "workflow_runs": [run("ci.yml")] * n}
+
+
+class TruncationTest(unittest.TestCase):
+    def test_all_runs_listed(self):
+        api = FakeApi(250)
+        runs = api.pages("actions/runs?created=x", "workflow_runs")
+        self.assertEqual(len(runs), 250)
+        self.assertEqual(wh.truncated(len(runs), api.total), [])
+
+    def test_capped_list_is_reported(self):
+        api = FakeApi(1400)
+        runs = api.pages("actions/runs?created=x", "workflow_runs")
+        self.assertEqual(len(runs), 1000)
+        problems = wh.truncated(len(runs), api.total)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("1000 of 1400", problems[0])
+
+
 class ConfigTest(unittest.TestCase):
     def test_config_names_real_workflows(self):
         with open(wh.CONFIG, encoding="utf-8") as fh:

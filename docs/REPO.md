@@ -168,6 +168,13 @@ and manual runs always run everything.
   memory. `check_repo.py` fails when a pin has no snapshot at that SHA, so a
   Dependabot bump needs `python3 tools/ci/vendor_actions.py` run and committed
   on its branch (the diff then shows what changed in the action's interface).
+  **Owner: the lead developer.** When the weekly Dependabot `actions` PR
+  opens, the project manager briefs a lead-developer session with that PR and
+  explicit leave to push to its `dependabot/*` branch. The session runs the
+  script, commits the snapshots (`Deps: refresh action snapshots`), pushes,
+  and says on the PR what changed in each `action.yml`. Dependabot stops
+  rebasing a branch once someone else has pushed to it, so after that the
+  session merges `main` into it by hand when needed.
   For an action's code or README, beyond `action.yml`, see the open question
   in STATUS (read access to public action repos is Michael's call).
 * Checkouts use `persist-credentials: false` so later steps can't reuse the token.

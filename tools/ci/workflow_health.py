@@ -42,9 +42,6 @@ SETTLE = timedelta(minutes=20)
 CHAIN_EARLY = timedelta(minutes=2)
 CHAIN_LATE = timedelta(minutes=15)
 
-# GitHub returns at most this many results for a filtered runs query.
-RUNS_CAP = 1000
-
 Run = dict  # a workflow run as the REST API returns it
 
 
@@ -138,6 +135,7 @@ class Api:
     def __init__(self, repo: str, token: str) -> None:
         self.repo = repo
         self.token = token
+        self.total = 0
 
     def get(self, path: str) -> dict | list:
         req = urllib.request.Request(f"{API}/repos/{self.repo}/{path}")
@@ -149,16 +147,30 @@ class Api:
             return json.load(resp)
 
     def pages(self, path: str, key: str | None = None) -> list:
-        """Every item, page by page (per_page=100), never trusting one page."""
+        """Every item, page by page (per_page=100), never trusting one page.
+        With a key, also sets self.total to the response's total_count."""
         items: list = []
         sep = "&" if "?" in path else "?"
         for page in range(1, 101):
             data = self.get(f"{path}{sep}per_page=100&page={page}")
             batch = data[key] if key else data
+            if key:
+                self.total = int(data.get("total_count", 0))
             items += batch
             if len(batch) < 100:
                 return items
         return items
+
+
+def truncated(listed: int, total: int) -> list[str]:
+    """GitHub returns at most 1,000 runs for a filtered query, newest first, so
+    the oldest part of the window can be dropped without an error."""
+    if total <= listed:
+        return []
+    return [
+        f"the runs list returned {listed} of {total} runs (GitHub's cap for a filtered "
+        "query), so the oldest were not checked: run with a smaller --hours"
+    ]
 
 
 def main() -> int:
@@ -187,11 +199,7 @@ def main() -> int:
             problems += startup_failures(runs, since)
             problems += broken_chains(runs, config["after_run"], since, now)
             checked.append(f"{len(runs)} runs since {stamp}")
-            if len(runs) >= RUNS_CAP:
-                problems.append(
-                    f"the runs list stopped at GitHub's {RUNS_CAP}-result cap, so older runs "
-                    "were not checked: run more often or with a smaller --hours"
-                )
+            problems += truncated(len(runs), api.total)
         for pr in prs:
             sha = pr["head"]["sha"]
             head_runs = api.pages(f"actions/runs?head_sha={sha}", "workflow_runs")

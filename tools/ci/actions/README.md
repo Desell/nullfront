@@ -7,4 +7,6 @@ other GitHub repos) can see its inputs, defaults, outputs and how it runs.
 
 Don't edit these by hand. Refresh them after any pin changes (a Dependabot
 bump, a new action): `python3 tools/ci/vendor_actions.py`. `tools/ci/check_repo.py`
-fails while a pin has no snapshot at its SHA. Rules: `docs/REPO.md` §3.
+fails while a pin has no snapshot at its SHA. The script owns the `<owner>/`
+folders and `pins.json` and rewrites them; other files here (this README) are
+kept. Rules and who runs it on Dependabot PRs: `docs/REPO.md` §3.
