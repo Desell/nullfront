@@ -4,6 +4,7 @@ extends Resource
 ## One box-shaped space of the ship interior: a room, corridor or crawlway.
 ## Floors sit at y = 0. Spaces that touch share an opening (a doorway) as tall
 ## as the lower of the two; one space must cover the other's whole side there.
+## Data (ADR 0004): read-only at runtime, the same on every peer. GDD §3.
 
 enum Side { NORTH, SOUTH, WEST, EAST }  # NORTH = -Z (bow), EAST = +X (starboard)
 
@@ -13,6 +14,7 @@ enum Side { NORTH, SOUTH, WEST, EAST }  # NORTH = -Z (bow), EAST = +X (starboard
 @export var is_room := false
 ## Floor footprint in metres: position = (min x, min z), size = (width x, depth z).
 @export var rect := Rect2()
+## Floor to ceiling, in metres.
 @export var height := 3.0
 @export var wall_color := "metal_grey"
 @export var floor_color := "metal_grey"

@@ -2,13 +2,16 @@
 class_name ShipLayout
 extends Resource
 ## The whole ship interior as a list of spaces. Content: data/ship/ship_layout.tres.
+## Data (ADR 0004): read-only at runtime, the same on every peer.
 
 @export var spaces: Array[ShipSpace] = []
+## In metres.
 @export var wall_thickness := 0.2
 
 
+## The space with that id, or null.
 func get_space(id: StringName) -> ShipSpace:
-	for space in spaces:
+	for space: ShipSpace in spaces:
 		if space.id == id:
 			return space
 	return null
@@ -16,14 +19,15 @@ func get_space(id: StringName) -> ShipSpace:
 
 func rooms() -> Array[ShipSpace]:
 	var result: Array[ShipSpace] = []
-	for space in spaces:
+	for space: ShipSpace in spaces:
 		if space.is_room:
 			result.append(space)
 	return result
 
 
+## The space that contains a point (interior space), or null.
 func space_at(point: Vector3) -> ShipSpace:
-	for space in spaces:
+	for space: ShipSpace in spaces:
 		if space.contains_point(point):
 			return space
 	return null
@@ -34,7 +38,7 @@ func space_at(point: Vector3) -> ShipSpace:
 func openings(space: ShipSpace, side: ShipSpace.Side) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var eps := 0.01
-	for other in spaces:
+	for other: ShipSpace in spaces:
 		if other == space:
 			continue
 		var touching := false

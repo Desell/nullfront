@@ -6,6 +6,12 @@ extends Node3D
 ##
 ## Wires the ship's controls to what they drive. All of it reacts to
 ## replicated interactable state, so it behaves the same on every peer.
+##
+## Owner: nobody; it holds no shared state of its own. The interactables
+## (server) and ShipFlight (server) own what it shows.
+
+## Seconds an impact or breach message stays on the helm screen.
+const FLASH_TIME := 2.0
 
 @export var greybox: ShipGreybox
 @export var power_grid: PowerGrid
@@ -13,6 +19,7 @@ extends Node3D
 @export var drive_circuit: StringName = &"drive"
 @export var helm: HelmControl
 @export var flight: ShipFlight
+## The diegetic helm screen (green CRT text).
 @export var drive_screen: Label3D
 @export var spawn_point: Marker3D
 
@@ -21,6 +28,9 @@ var _flash_left := 0.0
 @onready var _string_lights: Node3D = $Galley/StringLights
 @onready var _floodlights: Node3D = $Cargo/Floodlights
 @onready var _coolant_gauge: Label3D = $Engineering/CoolantGauge
+@onready var _string_button: PressInteractable = $Galley/StringLightsButton
+@onready var _floodlight_switch: HoldInteractable = $Cargo/FloodlightSwitch
+@onready var _coolant_valve: ValveInteractable = $Engineering/CoolantValve
 
 
 func _ready() -> void:
@@ -32,15 +42,12 @@ func _ready() -> void:
 	)
 	# Derived from the button's replicated press count, so every peer (and a
 	# late joiner) agrees: even = on.
-	var string_button := $Galley/StringLightsButton as PressInteractable
-	string_button.state_changed.connect(
+	_string_button.state_changed.connect(
 		func(state: Dictionary) -> void: _string_lights.visible = int(state["presses"]) % 2 == 0
 	)
-	($Cargo/FloodlightSwitch as HoldInteractable).toggled.connect(
-		func(on: bool) -> void: _floodlights.visible = on
-	)
-	_floodlights.visible = ($Cargo/FloodlightSwitch as HoldInteractable).is_on()
-	($Engineering/CoolantValve as ValveInteractable).opening_changed.connect(
+	_floodlight_switch.toggled.connect(func(on: bool) -> void: _floodlights.visible = on)
+	_floodlights.visible = _floodlight_switch.is_on()
+	_coolant_valve.opening_changed.connect(
 		func(opening: float) -> void: _coolant_gauge.text = "COOLANT %d%%" % roundi(opening * 100.0)
 	)
 	flight.impact.connect(
@@ -49,6 +56,11 @@ func _ready() -> void:
 				_flash_screen("IMPACT  -%d HULL" % ceili(damage))
 	)
 	flight.hull_breached.connect(func() -> void: _flash_screen("HULL BREACHED\nTHRUST OFFLINE"))
+
+
+func _process(delta: float) -> void:
+	_flash_left = maxf(_flash_left - delta, 0.0)
+	update_helm_screen()
 
 
 ## Updates the helm screen (diegetic, green CRT): speed, fuel, hull, assist.
@@ -75,16 +87,11 @@ func update_helm_screen() -> void:
 	)
 
 
-func _flash_screen(text: String) -> void:
-	drive_screen.text = text
-	_flash_left = 2.0
-
-
-func _process(delta: float) -> void:
-	_flash_left = maxf(_flash_left - delta, 0.0)
-	update_helm_screen()
-
-
 ## Every room / corridor of the layout.
 func get_layout() -> ShipLayout:
 	return greybox.layout
+
+
+func _flash_screen(text: String) -> void:
+	drive_screen.text = text
+	_flash_left = FLASH_TIME

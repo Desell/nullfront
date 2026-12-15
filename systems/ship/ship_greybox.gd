@@ -39,14 +39,38 @@ func _ready() -> void:
 
 
 func rebuild() -> void:
-	for child in get_children():
+	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
 	hatches.clear()
 	if layout == null:
 		return
-	for space in layout.spaces:
+	for space: ShipSpace in layout.spaces:
 		_build_space(space)
+
+
+## Appends an axis-aligned box (12 triangles, outward faces) to a SurfaceTool.
+static func add_box(st: SurfaceTool, center: Vector3, size: Vector3) -> void:
+	var h := size / 2
+	var faces: Array[Array] = [  # [normal, u, v]
+		[Vector3.RIGHT, Vector3.UP, Vector3.BACK],
+		[Vector3.LEFT, Vector3.UP, Vector3.FORWARD],
+		[Vector3.UP, Vector3.BACK, Vector3.RIGHT],
+		[Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT],
+		[Vector3.BACK, Vector3.UP, Vector3.LEFT],
+		[Vector3.FORWARD, Vector3.UP, Vector3.RIGHT],
+	]
+	for face: Array in faces:
+		var n: Vector3 = face[0]
+		var u: Vector3 = face[1]
+		var v: Vector3 = face[2]
+		var o := center + n * h
+		var du := u * h
+		var dv := v * h
+		var quad: Array[Vector3] = [o - du - dv, o - du + dv, o + du + dv, o + du - dv]
+		st.set_normal(n)
+		for idx: int in [0, 1, 2, 0, 2, 3]:  # clockwise = front face in Godot
+			st.add_vertex(quad[idx])
 
 
 func _build_space(space: ShipSpace) -> void:
@@ -70,7 +94,7 @@ func _build_space(space: ShipSpace) -> void:
 	_floor_seams(space)
 	_ceiling_beams(space)
 
-	var panes: Array = []
+	var panes: Array[Array] = []  # [center: Vector3, size: Vector3]
 	for side: ShipSpace.Side in [
 		ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
 	]:
@@ -80,7 +104,7 @@ func _build_space(space: ShipSpace) -> void:
 	if not panes.is_empty():
 		root.add_child(_window_mesh(panes))
 	root.add_child(_space_volume(space))
-	for side in space.hatch_sides:
+	for side: int in space.hatch_sides:
 		_add_hatch(root, space, side as ShipSpace.Side)
 
 
@@ -142,12 +166,14 @@ func _side_size(f: Dictionary, length: float, h: float, depth: float) -> Vector3
 	return along.abs() * length + Vector3.UP * h + (Vector3.ONE - along.abs() - Vector3.UP) * depth
 
 
-func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, panes: Array) -> void:
+func _build_wall(
+	body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, panes: Array[Array]
+) -> void:
 	var f := _side_frame(space, side)
 	var t := layout.wall_thickness
 	var h := space.height
-	var holes: Array = []  # {from, to, y0, y1, kind}
-	for opening in layout.openings(space, side):
+	var holes: Array[Dictionary] = []  # {from, to, y0, y1, kind}
+	for opening: Dictionary in layout.openings(space, side):
 		holes.append(
 			{
 				"from": opening["from"],
@@ -157,7 +183,7 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 				"kind": "door"
 			}
 		)
-	for window in space.windows:
+	for window: ShipWindow in space.windows:
 		if window.side == side:
 			holes.append(
 				{
@@ -181,13 +207,13 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 		cuts.append(clampf(hole["to"], a0, a1))
 	cuts.sort()
 
-	for i in cuts.size() - 1:
+	for i: int in cuts.size() - 1:
 		var from := cuts[i]
 		var to := cuts[i + 1]
 		if to - from < 0.001:
 			continue
 		var mid := (from + to) / 2
-		var spans: Array = [[0.0, h]]
+		var spans: Array[Array] = [[0.0, h]]  # [y0, y1] pairs
 		for hole: Dictionary in holes:
 			if mid > hole["from"] and mid < hole["to"]:
 				spans = [[0.0, hole["y0"]], [hole["y1"], h]]
@@ -206,7 +232,7 @@ func _build_wall(body: StaticBody3D, space: ShipSpace, side: ShipSpace.Side, pan
 
 	# Ribs on the inside of the wall, kept clear of the holes.
 	var n := int(floor((float(f["a1"]) - float(f["a0"])) / RIB_SPACING))
-	for k in range(1, n + 1):
+	for k: int in range(1, n + 1):
 		var a := float(f["a0"]) + (float(f["a1"]) - float(f["a0"])) * k / (n + 1)
 		var clear := true
 		for hole: Dictionary in holes:
@@ -260,7 +286,7 @@ func _door_frame(space: ShipSpace, f: Dictionary, hole: Dictionary) -> void:
 
 
 func _window_frame(
-	body: StaticBody3D, _space: ShipSpace, f: Dictionary, hole: Dictionary, panes: Array
+	body: StaticBody3D, _space: ShipSpace, f: Dictionary, hole: Dictionary, panes: Array[Array]
 ) -> void:
 	var from: float = hole["from"]
 	var to: float = hole["to"]
@@ -313,7 +339,7 @@ func _ceiling_beams(space: ShipSpace) -> void:
 	var along_x := r.size.x >= r.size.y  # beams cross the short way
 	var length := r.size.x if along_x else r.size.y
 	var n := int(floor(length / RIB_SPACING))
-	for k in range(1, n + 1):
+	for k: int in range(1, n + 1):
 		var a := (r.position.x if along_x else r.position.y) + length * k / (n + 1)
 		if along_x:
 			_detail(
@@ -372,7 +398,7 @@ func _merge_boxes(_space: ShipSpace) -> MeshInstance3D:
 	return instance
 
 
-func _window_mesh(panes: Array) -> MeshInstance3D:
+func _window_mesh(panes: Array[Array]) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for pane: Array in panes:
@@ -383,30 +409,6 @@ func _window_mesh(panes: Array) -> MeshInstance3D:
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.material_override = load(WINDOW_MATERIAL)
 	return instance
-
-
-## Appends an axis-aligned box (12 triangles, outward faces) to a SurfaceTool.
-static func add_box(st: SurfaceTool, center: Vector3, size: Vector3) -> void:
-	var h := size / 2
-	var faces := [
-		[Vector3.RIGHT, Vector3.UP, Vector3.BACK],
-		[Vector3.LEFT, Vector3.UP, Vector3.FORWARD],
-		[Vector3.UP, Vector3.BACK, Vector3.RIGHT],
-		[Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT],
-		[Vector3.BACK, Vector3.UP, Vector3.LEFT],
-		[Vector3.FORWARD, Vector3.UP, Vector3.RIGHT],
-	]
-	for face: Array in faces:
-		var n: Vector3 = face[0]
-		var u: Vector3 = face[1]
-		var v: Vector3 = face[2]
-		var o := center + n * h
-		var du := u * h
-		var dv := v * h
-		var quad := [o - du - dv, o - du + dv, o + du + dv, o + du - dv]
-		st.set_normal(n)
-		for idx: int in [0, 1, 2, 0, 2, 3]:  # clockwise = front face in Godot
-			st.add_vertex(quad[idx])
 
 
 # --- Hatches and volumes ----------------------------------------------------
@@ -446,6 +448,8 @@ func _space_volume(space: ShipSpace) -> Area3D:
 	area.add_child(shape)
 	area.body_entered.connect(
 		func(body: Node3D) -> void:
+			# Duck-typed (CODING_STANDARDS §1 exception): `ship` may not use
+			# `player` (ARCHITECTURE §4); PlayerController has enter_space().
 			if body.has_method("enter_space"):
 				body.enter_space(space)
 			space_entered.emit(body, space)
