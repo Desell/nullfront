@@ -94,6 +94,9 @@ KEY_IN_STRING = re.compile(
 UPWARD_NODE_PATH = re.compile(r"""(get_node(?:_or_null)?\(\s*["']\.\./|\$["']?\.\./)""")
 DOUBLE_PARENT = re.compile(r"get_parent\(\)\s*\.\s*get_parent\(\)")
 # A for-loop variable with no type: "for x in" (typed is "for x: int in").
+# Line-based: it only sees a loop that starts its line (gdformat puts it
+# there), so it misses one-line forms such as "if c: for x in a: ..." and
+# would flag "for x in" at the start of a line inside a multi-line string.
 UNTYPED_FOR = re.compile(r"^\s*for\s+[A-Za-z_]\w*\s+in\b")
 # Any assert mentioning the server, multiplayer or authority, including
 # is_multiplayer_authority() (where \b would not match inside the word).

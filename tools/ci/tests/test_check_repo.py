@@ -209,7 +209,6 @@ class CodePatternTest(unittest.TestCase):
             "\tvar n := get_parent()\n"
             "\tfor i: int in 3:\n"
             "\t\tpass\n"
-            "\t# for x in old_list: a comment is fine\n"
         )
         self.assertEqual(self.check(body), [])
 
@@ -218,6 +217,19 @@ class CodePatternTest(unittest.TestCase):
         self.assertEqual(len(self.check("for i in 3:\n")), 1)
         self.assertEqual(self.check("\tfor node: Node in get_children():\n"), [])
         self.assertEqual(self.check('\tvar s := "for x in y"\n'), [])
+        # A commented-out loop is stripped with the other comments.
+        self.assertEqual(self.check("\t# for x in old_list:\n"), [])
+        self.assertEqual(self.check("\t## for x in old_list:\n"), [])
+
+    def test_untyped_for_loop_scope(self):
+        files = {
+            "addons/nullfront_pipeline/a.gd": "for x in 3:\n\tpass\n",
+            "tests/unit/test_a.gd": "for x in 3:\n\tpass\n",
+            "addons/gut/a.gd": "for x in 3:\n\tpass\n",
+        }
+        problems = check_repo.check_code_patterns(repo(files))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("addons/nullfront_pipeline/a.gd"))
 
     def test_authority_assert(self):
         self.assertEqual(len(self.check("\tassert(multiplayer.is_server())\n")), 1)

@@ -55,7 +55,9 @@ Units always go in the name or the doc comment: `turn_rate` with
 Everything is typed: variables, constants, parameters, return values and
 for-loop variables. `project.godot` turns untyped declarations (and unused,
 shadowed and unreachable code, ADR 0006) into errors, and CI compiles every
-script.
+script. Godot doesn't treat an untyped for-loop variable as an untyped
+declaration, so `tools/ci/check_repo.py` checks loops instead, in `systems/`
+and `addons/`.
 
 ```gdscript
 # Good
@@ -65,7 +67,8 @@ func is_powered(circuit_id: StringName) -> bool:
 	for id: StringName in _powered:
 		...
 
-# Bad: untyped; does not compile here
+# Bad: untyped; the first two lines don't compile here, the loop fails
+# tools/lint.sh
 var powered = {}
 func is_powered(circuit_id):
 	for id in powered:
