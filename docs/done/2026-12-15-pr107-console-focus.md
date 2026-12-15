@@ -1,0 +1,1 @@
+M2 console focus: use a console to move the camera to its screen, drive it with keyboard, mouse or gamepad, leave with F / B; reusable CrtScreen base, one user at a time shown to the crew, Star map and Time & Fuel Planner placeholder consoles on the bridge (PR #107).
