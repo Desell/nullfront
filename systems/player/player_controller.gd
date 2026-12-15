@@ -8,9 +8,9 @@ extends CharacterBody3D
 ## ExteriorView), so the floor under the player is perfectly still.
 ## GDD §3 (first-person, physical controls).
 
-## Ladder handling (CODING_STANDARDS §4: no magic numbers).
-## Push away from the rungs and up when jumping off, in m/s.
+## Speed away from the rungs when jumping off a ladder, in m/s.
 const LADDER_JUMP_OFF_SPEED := 2.0
+## Upward speed when jumping off a ladder, in m/s.
 const LADDER_JUMP_OFF_LIFT := 1.5
 ## Looking further down than this (degrees) makes "forward" climb down.
 const LADDER_DESCEND_PITCH_DEGREES := -35.0
@@ -20,26 +20,39 @@ const LADDER_STRAFE_SPEED := 1.2
 const MIN_WISH_LENGTH_SQUARED := 0.0001
 
 @export_group("Speeds (m/s)")
-@export var walk_speed := 3.6
-@export var sprint_speed := 6.0
-@export var crouch_speed := 1.8
-@export var ladder_speed := 2.4
-@export var jump_velocity := 4.2
-@export var ground_accel := 14.0
-@export var air_accel := 3.0
+## Walking speed, in m/s.
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var walk_speed := 3.6
+## Sprinting speed (forward only), in m/s.
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var sprint_speed := 6.0
+## Crouched speed, in m/s.
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var crouch_speed := 1.8
+## Climbing speed on a ladder, in m/s.
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var ladder_speed := 2.4
+## Upward speed of a jump, in m/s.
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var jump_velocity := 4.2
+## How fast horizontal speed reaches the wished speed on the floor, per
+## second, scaled by that speed (so m/s² = accel × speed).
+@export_range(0.0, 50.0, 0.5, "or_greater") var ground_accel := 14.0
+## The same in the air (less control while falling).
+@export_range(0.0, 50.0, 0.5, "or_greater") var air_accel := 3.0
 
 @export_group("Body (m)")
-@export var stand_height := 1.8
-@export var crouch_height := 1.1
-## Eyes sit this far below the top of the capsule.
-@export var eye_drop := 0.14
-@export var crouch_blend_speed := 10.0
+## Capsule height standing, in metres.
+@export_range(0.5, 3.0, 0.01, "or_greater", "suffix:m") var stand_height := 1.8
+## Capsule height crouched, in metres.
+@export_range(0.5, 3.0, 0.01, "or_greater", "suffix:m") var crouch_height := 1.1
+## Eyes sit this far below the top of the capsule, in metres.
+@export_range(0.0, 0.5, 0.01, "suffix:m") var eye_drop := 0.14
+## Crouch / stand blend speed: share of the stand-to-crouch travel per second.
+@export_range(0.0, 50.0, 0.5, "or_greater") var crouch_blend_speed := 10.0
 
 @export_group("Look")
-@export var mouse_sensitivity := 0.0022
+## Radians of turn per pixel of mouse motion.
+@export_range(0.0, 0.02, 0.0001, "or_greater") var mouse_sensitivity := 0.0022
 ## Gamepad look speed at full stick, in rad/s.
-@export var pad_look_speed := 2.6
-@export var max_pitch_degrees := 88.0
+@export_range(0.0, 10.0, 0.1, "or_greater", "suffix:rad/s") var pad_look_speed := 2.6
+## Largest look angle up or down, in degrees.
+@export_range(0.0, 89.0, 0.5, "suffix:°") var max_pitch_degrees := 88.0
 
 ## Network peer that controls this player (1 = host / solo).
 var peer_id := 1
@@ -51,15 +64,17 @@ var input_suspended := false
 ## True while this player flies the ship from the helm: no walking or
 ## looking around, and the use key is free (the helm keys take over).
 var at_helm := false
+## True while crouched (or stuck crouched under a low ceiling).
 var is_crouching := false
 ## Ladder the player is touching, set by Ladder areas.
 var ladder: Ladder = null
-## Ship space (room, corridor) the player is in, and every room visited.
+## Ship space (room, corridor) the player is in.
 var current_space: ShipSpace = null
+## Ids of every space visited (for the walkthrough check).
 var visited_spaces: Array[StringName] = []
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-var _height := 1.8
+var _height := 1.8  # current capsule height (m), blends between the two
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera

@@ -5,7 +5,8 @@ extends CanvasLayer
 ## debug overlay (F3) and a pause panel (Esc).
 ##
 ## Owner: the local peer only; it reads game state and owns none (UI never
-## owns game state, CODING_STANDARDS §7).
+## owns game state, CODING_STANDARDS §7). GDD Appendix A (UI: small corner
+## HUD), docs/UX.md.
 
 ## Pixels the stick marker moves from the centre at full deflection.
 const STICK_MARKER_RANGE := 90.0
@@ -14,12 +15,16 @@ const NEAREST_REFRESH := 0.25
 ## Opacity of the centre dot when nothing usable is under it.
 const DOT_IDLE_ALPHA := 0.45
 
+## The local player: its target, prompts and debug position.
 var player: PlayerController
+## For the ship speed in the debug overlay.
 var exterior: ExteriorView
+## For the flight debug panel (optional).
 var flight: ShipFlight
+## For the stick marker and pause (optional).
 var helm: HelmControl
-var _nearest := INF
-var _nearest_age := 0.0
+var _nearest := INF  # metres to the nearest rock, from the last scan
+var _nearest_age := 0.0  # seconds until the next scan
 
 @onready var _dot: Label = %Dot
 @onready var _prompt: Label = %Prompt

@@ -4,11 +4,15 @@ extends RefCounted
 ## map, or a test / bot fills it in directly.
 ##
 ## Owner: the local peer; never sent as is (movement is the player's own).
+## GDD §3 (first-person).
 
 ## x = right, y = forward, each -1..1.
 var move := Vector2.ZERO
+## Jump this tick (one tick, like just_pressed).
 var jump := false
+## Crouch held.
 var crouch := false
+## Sprint held.
 var sprint := false
 
 

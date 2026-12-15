@@ -5,6 +5,7 @@ extends Area3D
 ## where the climber stands.
 ##
 ## Owner: nobody; it only tells the touching player (local physics).
+## GDD §3 (ship interior: crawlway, catwalk and ladder).
 
 
 func _ready() -> void:
