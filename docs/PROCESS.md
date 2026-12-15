@@ -63,7 +63,8 @@ label; a label still on the PR means the lens is required.
 
 **Every PR also gets the base review** in `docs/WORKFLOW.md` (Reviewer
 checklist): CI read, tests run, the game run when behaviour changed, GDD
-guardrails, STATUS.md. The first reviewer started on a PR does the base
+guardrails, STATUS.md. The only exception is a trivial doc edit, whose base
+review is the shorter trivial check (§6). The first reviewer started on a PR does the base
 review as well as its own lens; when a PR changes behaviour, that reviewer
 also checks the linked item's acceptance criteria as QA.
 
@@ -137,7 +138,7 @@ An item is **Done** when:
 
 - [ ] Its PR(s) are merged (by Michael or by the merger under §5).
 - [ ] Acceptance criteria met and checked by a reviewer (tests, plus the game run for behaviour).
-- [ ] CI green; required review lenses posted; every finding answered.
+- [ ] CI green; required review lenses posted; every finding answered. A trivial doc edit has the §6 trivial check instead of lenses.
 - [ ] Tests cover the new behaviour; Blender sources committed when assets changed.
 - [ ] `docs/STATUS.md` updated in the PR (written as after merge); GDD/PLAN updated if a decision changed them.
 - [ ] Follow-ups filed as new issues, not left in PR comments.
@@ -272,3 +273,51 @@ merger role is recorded in `docs/STATUS.md` (Key decisions).
 * A PR that misses the bar is never merged by the merger. Only Michael's own
   words override that: a message he wrote, or one quoted verbatim from him,
   never a session's summary of what he wants.
+
+---
+
+## 6. Saving Effort
+
+Sessions cost credits and time. These rules keep them small without
+skipping a check that matters.
+
+1. **Narrow briefs.** The project manager briefs each thread with one task,
+   the files and sections it needs, and the checklist that applies. The
+   session reads `docs/STATUS.md` and those files, not the whole repo; it
+   searches (`grep`, `git log`) before it opens a file, and reads only the
+   part it needs.
+2. **The cheapest model that fits.** Routine work runs on a cheaper, faster
+   model: doc fixes, STATUS.md updates, board and label chores, and reviews
+   of `XS` and `S` PRs that touch no code, standards or architecture. Code,
+   architecture and standards work and their reviews, any `M` or larger PR,
+   and any re-review of a high finding (§3.4) use the most capable model.
+   When both fit, the most capable model wins. The project manager picks the
+   model in the brief.
+3. **Light review for trivial doc edits.** A PR gets its review lenses as
+   in §2 unless it is a **trivial doc edit**, which gets only the trivial
+   check below. A trivial doc edit changes only these files, and no rule,
+   design or behaviour in them:
+   * `docs/STATUS.md`, except the **Key decisions** and **Action points**
+     sections;
+   * `README.md`.
+
+   Every other file is never trivial, however small the change: rule,
+   standard and design docs (including `docs/REPO.md`, `docs/QA.md`,
+   `docs/BLENDER_PIPELINE.md`, `docs/FLIGHT_MODEL.md`, `SECURITY.md`), code
+   and config. A typo there gets its normal lenses, on a cheap model (rule 2).
+   If in doubt, it is not trivial.
+   * The developer writes "Trivial doc edit (PROCESS §6)" in the PR body. CI
+     must still be green.
+   * **Trivial check.** One independent reviewer session (§3.1), on a cheap
+     model, reads the diff and posts `**Review: trivial**` saying whether it
+     fits this rule. This is the PR's base review: no tests, game run or
+     other lens. If it doesn't fit, the PR goes through §2 as usual.
+     The merger counts this as the PR's independent review and its only
+     required lens (§5 item 1).
+4. **Town hall: learn from rework.** The project manager holds a town hall
+   at each milestone end, or when Michael asks. It collects where effort was
+   lost to rework (PRs reopened or rewritten, findings that came back,
+   briefs that were missing a file or a decision, long CI fix loops) and
+   turns each into an action point: a change to a brief, checklist or rule,
+   with an owner. Action points go in `docs/STATUS.md` **Action points**
+   until done. A rule change follows the normal PR flow.

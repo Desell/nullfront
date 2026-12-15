@@ -21,7 +21,9 @@ every lens this PR needs, including any the paths miss. Size: XS / S / M / L.
 - [ ] **Design fidelity** (`docs/GDD.md`, `docs/PLAN.md`, `docs/art/`): docs/PROCESS.md §2.1
 - [ ] **Lead dev** (CI, tooling, `.github/`, `addons/`, process docs)
 
-Every PR also gets the base review (docs/WORKFLOW.md, Reviewer checklist).
+Every PR also gets the base review (docs/WORKFLOW.md, Reviewer checklist),
+or, for a trivial doc edit (docs/PROCESS.md §6), the shorter trivial check:
+then write "Trivial doc edit (PROCESS §6)" here.
 
 ## Developer checklist
 
