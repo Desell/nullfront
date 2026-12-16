@@ -427,9 +427,7 @@ func _build_outline_walls(body: StaticBody3D, space: ShipSpace) -> void:
 		var out := Vector2(dir.y, -dir.x)  # clockwise outline: left of the edge is outside
 		var mid := (a + b) / 2 + out * t / 2
 		var size := Vector3(a.distance_to(b) + 2 * t, space.height, t)
-		_collider(
-			body, Vector3(mid.x, space.height / 2, mid.y), size, atan2(-dir.y, dir.x)
-		)
+		_collider(body, Vector3(mid.x, space.height / 2, mid.y), size, atan2(-dir.y, dir.x))
 
 
 ## The modelled look of a room: its Shell, with the window material on its Glass.
