@@ -147,6 +147,7 @@ docs/                      GDD, plan, status, workflow, pipeline, standards, adr
 | flashlight | L | D-pad up |
 | pause | Esc | Start |
 | debug_overlay | F3 | — |
+| debug_free_camera (dev) | F4 | — |
 | debug_quit (dev) | F10 | — |
 
 At the bridge helm (take it with interact, M2), the `flight_*` actions fly the

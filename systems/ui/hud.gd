@@ -104,6 +104,10 @@ func bind(
 
 
 ## Opens or closes the pause panel and suspends or restores input.
+func is_paused() -> bool:
+	return _pause.visible
+
+
 func set_paused(paused: bool) -> void:
 	# The ship keeps running (co-op can't pause the world); only input stops.
 	_pause.visible = paused

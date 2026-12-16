@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://systems/ship/ship.gd" id="1"]
 [ext_resource type="Script" path="res://systems/ship/ship_greybox.gd" id="2"]
+[ext_resource type="Script" path="res://systems/ship/ship_hull.gd" id="60_hull"]
 [ext_resource type="Resource" path="res://data/ship/ship_layout.tres" id="3"]
 [ext_resource type="Script" path="res://systems/ship/power_grid.gd" id="4"]
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_console_bank.glb" id="5"]
@@ -389,6 +390,9 @@ planner = NodePath("Bridge/Planner")
 [node name="Greybox" type="Node3D" parent="."]
 script = ExtResource("2")
 layout = ExtResource("3")
+
+[node name="Hull" type="Node3D" parent="."]
+script = ExtResource("60_hull")
 
 [node name="PowerGrid" type="Node" parent="."]
 script = ExtResource("4")

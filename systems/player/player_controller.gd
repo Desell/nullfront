@@ -35,7 +35,7 @@ const CONSOLE_CONFIRM := &"ui_accept"
 ## passed on, not sent to the screen. Must match the "global" list in
 ## tools/godot/qa/input_contexts.json (test_console.gd checks it).
 const CONSOLE_PASS_THROUGH: Array[StringName] = [
-	&"pause", &"debug_overlay", &"debug_reset_ship", &"debug_quit"
+	&"pause", &"debug_overlay", &"debug_free_camera", &"debug_reset_ship", &"debug_quit"
 ]
 
 @export_group("Speeds (m/s)")

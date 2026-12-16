@@ -3,6 +3,7 @@
   "global": [
     "pause",
     "debug_overlay",
+    "debug_free_camera",
     "debug_reset_ship",
     "debug_quit"
   ],
