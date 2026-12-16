@@ -76,13 +76,12 @@ Checked on export by `tools/blender/nullfront_export.py` (refuses to export) and
 
 | Prefix | Triangles | Surfaces | Materials | Why |
 |---|---|---|---|---|
-| `ship_room_` room set piece | 30,000 | 24 | 24 | One unique, detailed interior (cabin, bridge, galley), built once and never repeated. Props are merged into one mesh per palette material, so surfaces stay at one per colour. Raised from the 6,000 / 12 / 8 kit limit (Dec 16, 2026) so a room can carry the detail in the target images; a room is a few draw calls and a few tens of thousands of triangles, far under the per-scene budget (§4). Listed before `ship_` because the first matching prefix wins. |
-| `ship_` modular kit | 6,000 | 12 | 8 | Repeated hundreds of times, but identical pieces are instanced, so surfaces matter more than triangles: the scene budget (§4) is what limits how many fit. |
-| `prop_` | 6,000 | 24 | 12 | Mostly one-off hero props (helm console) with moving child parts. |
-| `crew_` | 8,000 | 12 | 8 | Up to 4 on screen, plus displays. |
-| `equip_` | 3,000 | 8 | 6 | Held in first person, close to camera. |
+| `ship_` hull, rooms and kit | 60,000 | uncapped | uncapped | **Decided (Dec 16, 2026, Michael):** visual models are not limited by material or surface counts, so the ship can match the concept art's detail and colour. The material and surface numbers are set to 1,000 only so the checker keeps its fields; they are not meant to bind. What still bounds the cost is the triangle cap and the per-scene and per-frame budgets (§4, §5), which are the frame-time sanity check. |
+| `prop_` | 40,000 | uncapped | uncapped | Mostly one-off hero props (helm console) with moving child parts. |
+| `crew_` | 40,000 | uncapped | uncapped | Up to 4 on screen, plus displays. |
+| `equip_` | 20,000 | uncapped | uncapped | Held in first person, close to camera. |
 | `terrain_` kit pieces | 5,000 | 4 | 4 | Rocks/cliffs scattered by the hundreds; use MultiMesh. |
-| `world_` | 10,000 | 10 | 8 | Large set pieces (rig platforms, cranes); need LODs. |
+| `world_` | 100,000 | uncapped | uncapped | Large set pieces (rig platforms, cranes); need LODs. |
 | `fx_` | 1,500 | 2 | 2 | Storm debris, lightning meshes; many at once. |
 | `test_` | 1,000 | 4 | 4 | Pipeline test assets. |
 | anything else | 5,000 | 8 | 8 | |
@@ -105,7 +104,7 @@ The MVP kit in PR #5 fits: its largest are `prop_helm_console` (2,060 triangles,
 | `scenes/exterior/` (space view, The Nothing) | 600,000 | 2,000 | 16 (2) | 1 | 32 | 1,500 | 200,000 | 24,000 |
 | `scenes/props/` (one interactable) | 20,000 | 40 | 4 (1) | 1 | 4 | 16 | 200,000 | 15,000 |
 
-Unique materials ≤ 48 (32 in `scenes/exterior/`) and mesh instances ≤ 2,000 per scene. The two draw-call numbers measure different things: this static estimate counts every mesh surface once, while the rendered count (§5) adds depth and shadow passes and merges instances of a shared mesh. Trust the rendered count (§5) for what a frame costs; the static one is an early guard against heavy content that needs no renderer. The `scenes/ship/`, `scenes/exterior/` and `scenes/props/` rows apply as soon as M1 creates those folders. Landing Zones are procedural, so their static scene is small; they are held to the per-frame budgets (§5) by the profiler and the ST1 stress test (PLAN).
+Unique materials: no limit (lifted Dec 16, 2026, see §3) and mesh instances ≤ 2,000 per scene. The two draw-call numbers measure different things: this static estimate counts every mesh surface once, while the rendered count (§5) adds depth and shadow passes and merges instances of a shared mesh. Trust the rendered count (§5) for what a frame costs; the static one is an early guard against heavy content that needs no renderer. The `scenes/ship/`, `scenes/exterior/` and `scenes/props/` rows apply as soon as M1 creates those folders. Landing Zones are procedural, so their static scene is small; they are held to the per-frame budgets (§5) by the profiler and the ST1 stress test (PLAN).
 
 ## 5. Per-frame budgets (what one frame draws)
 

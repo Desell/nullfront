@@ -11,7 +11,11 @@ Reproduce: `xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s res://tools
 - **Palette:** greenish-grey panels, dark gunmetal floor plates, plus new entries `panel_light`, `teal_paint`, `rust_orange`, `glass_teal`, `leaf_green`, `cream_plastic`, `blue_cloth`, `wood_brown`, `book_red`, `book_blue`.
 
 ## Budget
-The old 8-material, 12-surface, 6,000-triangle limit was the repeated modular-kit budget (docs/PERFORMANCE.md §3), not a technical limit. Models named `ship_room_*` now get 24 materials, 24 surfaces and 30,000 triangles. See that file for the numbers.
+Material and surface caps for visual models (`ship_`, `prop_`, `crew_`, `equip_`, `world_`) are lifted (Dec 16, 2026, Michael); the per-scene and per-frame budgets in docs/PERFORMANCE.md stay as the frame-time sanity check.
+
+## Third pass: moodier light and edge wear
+- Blender marks every bevel face in a `wear` vertex colour (exported as `COLOR_0` by `nullfront_export.py`); `painted_flat.gdshader` chips those edges to bright metal and rust in noisy patches.
+- Light: SDFGI plus SSIL and SSAO for soft bounce and contact shadow, two teal spot lights from the tubes, a warm bunk lamp, lower ambient. Large-scale warm/cool drift keeps flat panels from reading as one colour.
 
 ## Where it still falls short
-Detail is hand-placed boxes, so it reads as blocky next to painted-in detail: soft items (blanket, pillow) are coarse, there is no real baked ambient occlusion, edge wear or fine panel texture, and light is flat per face. The next step for that is a baked AO and wear pass, not more boxes.
+Still hand-placed boxes: soft items are coarse, panels have no fine surface texture or decals, and the global light is dynamic rather than baked. The remaining gap to the concept is texture and decal detail on panels (labels, scratches, stencils) and softer smoothed shading on soft items.

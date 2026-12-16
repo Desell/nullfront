@@ -14,6 +14,7 @@ uniform float paint_strength : hint_range(0.0, 0.5) = 0.16;
 uniform float dirt_height = 0.7;
 uniform float dirt_strength : hint_range(0.0, 1.0) = 0.35;
 uniform float grime_strength : hint_range(0.0, 1.0) = 0.4;
+uniform float wear_strength : hint_range(0.0, 1.0) = 0.9;
 
 varying vec3 world_pos;
 
@@ -49,6 +50,13 @@ void fragment() {
 	float grime = clamp(drip * 0.8 + scuff * 0.5, 0.0, 1.0) * grime_strength;
 	vec3 col = albedo.rgb * (1.0 + paint) * (1.0 - dirt * 0.5);
 	col = mix(col, col * vec3(0.55, 0.5, 0.42), grime);
+	// Large-scale warm/cool drift so flat panels are never one colour.
+	col *= mix(vec3(0.94, 1.0, 1.03), vec3(1.05, 1.0, 0.93), vnoise(world_pos * 0.9));
+	// Edge wear: bevel faces (vertex colour red, from Blender) chip to bright metal and rust.
+	float chip = smoothstep(0.3, 0.6, vnoise(world_pos * 13.0));
+	float wear = COLOR.r * chip * wear_strength;
+	vec3 rust = vec3(0.6, 0.33, 0.14);
+	col = mix(col, mix(col * 1.4 + 0.04, rust, step(0.55, vnoise(world_pos * 21.0))), wear);
 	if (emission_energy > 0.0) {
 		col = albedo.rgb;
 	}

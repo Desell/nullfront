@@ -40,9 +40,13 @@ class Acc:
         self.b: dict[str, bmesh.types.BMesh] = {}
 
     def add(self, mat: str, bm, bevel: float) -> None:
+        """Merges a part into the material's mesh. Bevel faces get vertex colour 1 (edge wear
+        mask, read by painted_flat.gdshader); everything else gets 0."""
+        layer = bm.loops.layers.color.new("wear")
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        worn = set()
         if bevel > 0:
-            bmesh.ops.bevel(
+            res = bmesh.ops.bevel(
                 bm,
                 geom=list(bm.edges),
                 offset=bevel,
@@ -51,6 +55,11 @@ class Acc:
                 profile=0.5,
                 clamp_overlap=True,
             )
+            worn = set(res["faces"])
+        for f in bm.faces:
+            v = 1.0 if f in worn else 0.0
+            for loop in f.loops:
+                loop[layer] = (v, v, v, 1.0)
         me = bpy.data.meshes.new("tmp")
         bm.to_mesh(me)
         bm.free()

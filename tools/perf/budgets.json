@@ -4,13 +4,12 @@
   "assets": {
     "_doc": "One exported model (.glb), by the category prefix of its file name. triangles: all meshes in the file, children included. surfaces: mesh surfaces, about one draw call each (plus one per shadow pass). materials: distinct materials.",
     "default": { "triangles": 5000, "surfaces": 8, "materials": 8 },
-    "ship_room_": { "triangles": 30000, "surfaces": 24, "materials": 24 },
-    "ship_": { "triangles": 6000, "surfaces": 12, "materials": 8 },
-    "prop_": { "triangles": 6000, "surfaces": 24, "materials": 12 },
-    "crew_": { "triangles": 8000, "surfaces": 12, "materials": 8 },
-    "equip_": { "triangles": 3000, "surfaces": 8, "materials": 6 },
+    "ship_": { "triangles": 60000, "surfaces": 1000, "materials": 1000 },
+    "prop_": { "triangles": 40000, "surfaces": 1000, "materials": 1000 },
+    "crew_": { "triangles": 40000, "surfaces": 1000, "materials": 1000 },
+    "equip_": { "triangles": 20000, "surfaces": 1000, "materials": 1000 },
     "terrain_": { "triangles": 5000, "surfaces": 4, "materials": 4 },
-    "world_": { "triangles": 10000, "surfaces": 10, "materials": 8 },
+    "world_": { "triangles": 100000, "surfaces": 1000, "materials": 1000 },
     "fx_": { "triangles": 1500, "surfaces": 2, "materials": 2 },
     "test_": { "triangles": 1000, "surfaces": 4, "materials": 4 }
   },
@@ -19,7 +18,7 @@
     "default": {
       "triangles": 800000,
       "draw_calls": 3000,
-      "materials": 48,
+      "materials": 1000,
       "mesh_instances": 2000,
       "lights": 48,
       "shadow_lights": 6,
@@ -39,7 +38,7 @@
     "res://scenes/exterior/": {
       "triangles": 600000,
       "draw_calls": 2000,
-      "materials": 32,
+      "materials": 1000,
       "lights": 16,
       "shadow_lights": 2,
       "rigid_bodies": 32,

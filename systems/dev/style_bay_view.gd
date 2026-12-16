@@ -9,8 +9,8 @@ const PAINTED := preload("res://assets/materials/painted_flat.gdshader")
 const INK := preload("res://assets/materials/ink_outline.gdshader")
 const BAY := preload("res://assets/models/ship/ship_room_style_bay.glb")
 
-var _cam: Camera3D
-var _ink: MeshInstance3D
+var cam: Camera3D
+var ink: MeshInstance3D
 var _bay: Node3D
 var _painted := true
 var _yaw := 0.0
@@ -27,8 +27,11 @@ func _ready() -> void:
 	env.background_color = Color(0.06, 0.08, 0.11)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.5, 0.58, 0.54)
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.sdfgi_enabled = true
+	env.sdfgi_use_occlusion = true
+	env.ssil_enabled = true
 	env.ssao_enabled = true
 	env.ssao_radius = 0.6
 	env.ssao_intensity = 2.0
@@ -36,29 +39,44 @@ func _ready() -> void:
 	env.glow_intensity = 0.6
 	we.environment = env
 	add_child(we)
-	_add_omni(Vector3(0, 3.0, 0.4), Color(0.55, 1.0, 0.9), 2.4, 6.0, true)
-	_add_omni(Vector3(0.5, 1.9, 0.5), Color(1.0, 0.7, 0.4), 0.8, 3.5, false)
+	_add_spot(Vector3(-0.9, 3.1, 0.45), Color(0.5, 1.0, 0.9), 6.0)
+	_add_spot(Vector3(1.45, 3.1, 0.45), Color(0.5, 1.0, 0.9), 5.0)
+	_add_omni(Vector3(1.4, 1.15, 0.45), Color(1.0, 0.68, 0.35), 1.6, 2.2, true)
+	_add_omni(Vector3(-0.45, 2.05, 0.4), Color(1.0, 0.7, 0.4), 0.7, 3.0, false)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-40, 25, 0)
 	fill.light_energy = 0.35
 	fill.light_color = Color(0.75, 0.82, 1.0)
 	add_child(fill)
-	_cam = Camera3D.new()
-	_cam.position = Vector3(0.0, 1.7, 4.5)
-	_cam.fov = 70.0
-	add_child(_cam)
-	_ink = MeshInstance3D.new()
+	cam = Camera3D.new()
+	cam.position = Vector3(0.0, 1.7, 4.5)
+	cam.fov = 70.0
+	add_child(cam)
+	ink = MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2, 2)
 	quad.flip_faces = true
-	_ink.mesh = quad
-	_ink.extra_cull_margin = 16384.0
+	ink.mesh = quad
+	ink.extra_cull_margin = 16384.0
 	var mat := ShaderMaterial.new()
 	mat.shader = INK
-	_ink.material_override = mat
-	_ink.visible = false
-	_cam.add_child(_ink)
+	ink.material_override = mat
+	ink.visible = false
+	cam.add_child(ink)
 	_apply_look()
+
+
+func _add_spot(pos: Vector3, color: Color, energy: float) -> void:
+	var light := SpotLight3D.new()
+	light.position = pos
+	light.rotation_degrees = Vector3(-90, 0, 0)
+	light.light_color = color
+	light.light_energy = energy
+	light.spot_range = 5.0
+	light.spot_angle = 75.0
+	light.spot_attenuation = 0.6
+	light.shadow_enabled = true
+	add_child(light)
 
 
 func _add_omni(pos: Vector3, color: Color, energy: float, range_m: float, shadow: bool) -> void:
@@ -79,10 +97,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_TAB:
-				_ink.visible = not _ink.visible
+				ink.visible = not ink.visible
 			KEY_P:
-				_painted = not _painted
-				_apply_paint(_bay, _painted)
+				set_painted(not _painted)
 			KEY_ESCAPE:
 				get_tree().quit()
 
@@ -104,11 +121,16 @@ func _process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_Q):
 		move.y -= 1.0
 	var speed := 6.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 2.0
-	_cam.position += _cam.global_transform.basis * move.limit_length(1.0) * speed * delta
+	cam.position += cam.global_transform.basis * move.limit_length(1.0) * speed * delta
 
 
 func _apply_look() -> void:
-	_cam.rotation = Vector3(_pitch, _yaw, 0.0)
+	cam.rotation = Vector3(_pitch, _yaw, 0.0)
+
+
+func set_painted(on: bool) -> void:
+	_painted = on
+	_apply_paint(_bay, on)
 
 
 func _apply_paint(node: Node, on: bool) -> void:
