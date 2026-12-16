@@ -19,6 +19,7 @@ Saves art/blender/ship/ship_bridge.blend and exports assets/models/ship/ship_bri
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -27,6 +28,9 @@ import bpy  # must come before bmesh
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_ship_hull as hull  # noqa: E402
 import nullfront_export  # noqa: E402
+import attach_check  # noqa: E402
+import bridge_kit as bk  # noqa: E402
+import bridge_shell_trim  # noqa: E402
 import ship_bridge_spec as spec  # noqa: E402
 
 BLEND = nullfront_export.BLENDER_SOURCE_ROOT / "ship" / "ship_bridge.blend"
@@ -138,6 +142,46 @@ def model_glass(p: hull.Part) -> None:
         face.material_index = slot
 
 
+def add_trim(root, mats) -> None:
+    """The new-style trim (bridge_shell_trim.py), one mesh per palette colour, all parts attached."""
+    k = bk.Kit()
+    bridge_shell_trim.build_trim(k)
+    boxes = [p[0] for p in k.parts]
+    xs = [x for x, _ in spec.OUTLINE]
+    zs = [z for _, z in spec.OUTLINE]
+    for y0, y1 in (
+        (-0.2, 0.0),
+        (spec.HEIGHT, spec.HEIGHT + 0.2),
+    ):  # the Shell's floor and roof slabs
+        boxes.append(((min(xs), y0, min(zs)), (max(xs), y1, max(zs))))
+    floating = attach_check.find_floating(
+        boxes, anchors=[0, len(boxes) - 2, len(boxes) - 1], eps=0.002
+    )
+    floating = [i for i in floating if i < len(k.parts)]
+    for i in floating:
+        (lo, hi), mat_name, _ = k.parts[i]
+        print(
+            f"FLOATING trim part '{k.tags[i]}' ({mat_name}) x {lo[0]:.2f}..{hi[0]:.2f}"
+            f" y {lo[1]:.2f}..{hi[1]:.2f} z {lo[2]:.2f}..{hi[2]:.2f}"
+        )
+    if floating:
+        raise SystemExit(f"{len(floating)} floating trim parts")
+    manifest_path = nullfront_export.MODEL_EXPORT_ROOT / "props" / "bridge_parts.json"
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    manifest["ship_bridge_trim"] = k.manifest()
+    manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    for mat, bm in k.b.items():
+        me = bpy.data.meshes.new(f"Trim_{mat}")
+        bm.to_mesh(me)
+        bm.free()
+        for poly in me.polygons:
+            poly.use_smooth = False
+        me.materials.append(mats[mat])
+        ob = bpy.data.objects.new(f"Trim_{mat}", me)
+        ob.parent = root
+        bpy.context.scene.collection.objects.link(ob)
+
+
 def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = nullfront_export.ensure_palette_materials()
@@ -146,7 +190,14 @@ def main() -> None:
     for name, fn in (("Shell", model_shell), ("Glass", model_glass)):
         part = hull.Part(name, mats)
         fn(part)
-        part.build(root)
+        obj = part.build(root)
+        for ob in [obj, *getattr(obj, "children", [])]:
+            if getattr(ob, "type", "") == "MESH" and not ob.data.color_attributes:
+                attr = ob.data.color_attributes.new("wear", "BYTE_COLOR", "CORNER")
+                attr.data.foreach_set(
+                    "color", [0.0, 0.0, 0.0, 1.0] * len(attr.data)
+                )  # 0 = no edge wear
+    add_trim(root, mats)
     BLEND.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     nullfront_export.export_scene(nullfront_export.default_out_dir(BLEND))

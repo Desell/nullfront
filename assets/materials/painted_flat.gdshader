@@ -15,6 +15,7 @@ uniform float dirt_height = 0.7;
 uniform float dirt_strength : hint_range(0.0, 1.0) = 0.35;
 uniform float grime_strength : hint_range(0.0, 1.0) = 0.4;
 uniform float wear_strength : hint_range(0.0, 1.0) = 0.9;
+uniform float edge_highlight : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_pos;
 
@@ -54,6 +55,8 @@ void fragment() {
 	col *= mix(vec3(0.94, 1.0, 1.03), vec3(1.05, 1.0, 0.93), vnoise(world_pos * 0.9));
 	// Edge wear: bevel faces (vertex colour red, from Blender) chip to bright metal and rust.
 	float chip = smoothstep(0.3, 0.6, vnoise(world_pos * 13.0));
+	// Bevel faces always catch the light a little, so edges read as in the Blender renders.
+	col *= 1.0 + COLOR.r * edge_highlight;
 	float wear = COLOR.r * chip * wear_strength;
 	vec3 rust = vec3(0.6, 0.33, 0.14);
 	col = mix(col, mix(col * 1.4 + 0.04, rust, step(0.55, vnoise(world_pos * 21.0))), wear);

@@ -12,32 +12,24 @@ from __future__ import annotations
 import math
 
 OUTLINE = [
-    (-4.0, -14.0),
-    (-3.9, -18.0),
-    (-3.5, -22.0),
-    (-3.1, -27.0),
-    (-1.6, -29.5),
-    (1.6, -29.5),
-    (3.1, -27.0),
-    (3.5, -22.0),
-    (3.9, -18.0),
-    (4.0, -14.0),
+    (-3.6, -14.0),
+    (-3.6, -19.5),
+    (-0.8, -23.4),
+    (0.8, -23.4),
+    (3.6, -19.5),
+    (3.6, -14.0),
 ]
-HEIGHT = 5.0  # floor to ceiling; the raised roof sits under the hull canopy
+HEIGHT = 3.1  # floor to ceiling (docs/art/BRIDGE_ROOM_BRIEF.md section 9)
 THICK = 0.2  # wall thickness (outward from the outline)
-DOOR = {"edge": 9, "center": 0.0, "width": 1.8, "sill": 0.0, "height": 2.5}
+DOOR = {"edge": 5, "center": 0.0, "width": 1.8, "sill": 0.0, "height": 2.5}
 
 # (edge, position along the edge from its start, width, sill, height), metres.
+# Edges: 0 port wall, 1 port canopy slope, 2 nose, 3 starboard slope, 4 starboard wall, 5 aft wall.
+# The side walls carry continuous bay runs, so only the canopy has glass.
 WINDOWS = [
-    {"edge": 1, "along": 2.0, "width": 2.6, "sill": 1.0, "height": 1.5},
-    {"edge": 2, "along": 2.55, "width": 3.2, "sill": 1.0, "height": 1.5},
-    {"edge": 2, "along": 2.55, "width": 3.0, "sill": 4.1, "height": 0.8},
-    {"edge": 3, "along": 1.46, "width": 1.8, "sill": 1.0, "height": 1.5},
-    {"edge": 4, "along": 1.6, "width": 2.0, "sill": 4.1, "height": 0.8},
-    {"edge": 5, "along": 1.46, "width": 1.8, "sill": 1.0, "height": 1.5},
-    {"edge": 6, "along": 2.55, "width": 3.2, "sill": 1.0, "height": 1.5},
-    {"edge": 6, "along": 2.55, "width": 3.0, "sill": 4.1, "height": 0.8},
-    {"edge": 7, "along": 2.0, "width": 2.6, "sill": 1.0, "height": 1.5},
+    {"edge": 1, "along": 2.4, "width": 4.2, "sill": 1.15, "height": 1.5},
+    {"edge": 2, "along": 0.8, "width": 1.3, "sill": 1.7, "height": 0.9},
+    {"edge": 3, "along": 2.4, "width": 4.2, "sill": 1.15, "height": 1.5},
 ]
 
 

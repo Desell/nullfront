@@ -175,9 +175,9 @@ def model_hull(p: Part) -> None:
     p.solid(
         rings(
             [
-                [-31.0, 1.4, 3.4, 4.2, 0.4],
-                [-27.0, 3.6, 4.0, 5.9, 0.9],
-                [-18.0, 4.2, 4.5, 6.3, 1.0],
+                [-25.0, 1.4, 3.4, 4.2, 0.4],
+                [-22.4, 3.6, 4.0, 5.9, 0.9],
+                [-16.4, 4.2, 4.5, 6.3, 1.0],
                 [-13.0, 4.4, 4.5, 5.6, 0.8],
             ]
         ),
@@ -445,7 +445,7 @@ def bridge_cavity() -> dict:
     """The bridge's room volume (to mid-wall), so the canopy block over it is
     hollow inside but keeps its outer skin."""
     h = ship_bridge_spec.HEIGHT + 0.1
-    return {"prism": ship_bridge_spec.outer_outline(0.1), "y0": 3.5, "y1": h}
+    return {"prism": ship_bridge_spec.outer_outline(0.1), "y0": 2.0, "y1": h}
 
 
 def cut(obj, wells: list[dict]) -> None:

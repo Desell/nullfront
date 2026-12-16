@@ -442,6 +442,7 @@ func _shell_node(space: ShipSpace) -> Node3D:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if part_name == "Glass":
 			part.material_override = load(WINDOW_MATERIAL)
+	PaintedLook.apply(node)
 	return node
 
 
