@@ -99,7 +99,7 @@ Rules unchanged: collision separate from visuals, parts looked up by name, requi
 
 Michael's feedback: props placed one by one in an empty room is wrong. Every wall is a continuous run of modular bays that join edge to edge, leaving only the door and window openings. Only the holo table and the four seats stand free.
 
-Source of truth: `tools/blender/bridge_walls_plan.py` (bay table, adds up to each wall's length, checked). Images: `walls_topdown.png`, `walls_elevations.png` in `docs/art/bridge_room/`.
+Beam and nose width now follow the blueprint drawing (5.0 m beam, 1.6 m flat nose); see BLUEPRINT_CHECK.md. Source of truth: `tools/blender/bridge_walls_plan.py` (bay table, adds up to each wall's length, checked). Images: `walls_topdown.png`, `walls_elevations.png` in `docs/art/bridge_room/`.
 
 Rules: consoles 1.0 m high with screens above to 1.5 m; tall machine banks 1.9 m; overhead lockers 1.95 to 2.6 m over every run; strip light at 2.8 m; pipe run and cable tray 2.9 to 3.1 m. Bays are 0.6, 0.9 or 1.2 m wide with the same trim and plinth, so any two neighbours join. Seat bays hold a shallow harness panel behind each crew seat.
 
