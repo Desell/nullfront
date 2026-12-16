@@ -1,7 +1,8 @@
 class_name FlightAutopilot
 extends Node
 ## Dev / profiling: puts the local player at the helm and flies a scripted
-## weave into the asteroid field, so the flight model, the moving exterior
+## weave into the asteroid field (it first turns the ship to face the
+## field, which lies off the arrival bow), so the flight model, the moving exterior
 ## and the rocks are all in play. Used by scenes/dev/flight_range.tscn, which
 ## CI profiles (tools/perf/budgets.json → profile_scenes). Press the leave-helm
 ## key to take over on foot; the autopilot stops when the helm is let go.
@@ -49,6 +50,7 @@ func _start() -> void:
 		push_error("%s: no ship (or ship without a helm) set; the autopilot stays off" % name)
 		set_physics_process(false)
 		return
+	_aim_at_rocks()
 	_helm = ship.helm
 	_helm.set_state({"pilot": multiplayer.get_unique_id()})
 	_helm.input_override = _input
@@ -58,3 +60,20 @@ func _start() -> void:
 			set_physics_process(false),
 		CONNECT_ONE_SHOT
 	)
+
+
+## Turns the ship to face the middle of its asteroid field, so the weave
+## flies through rocks rather than empty space.
+func _aim_at_rocks() -> void:
+	var rocks := ship.flight.obstacles if ship.flight else null
+	if rocks == null or rocks.size() == 0 or ship.flight.body == null:
+		return
+	var middle := Vector3.ZERO
+	for center: Vector3 in rocks.centers:
+		middle += center
+	middle /= rocks.size()
+	var body := ship.flight.body
+	var to := middle - body.position
+	if to.length() > 1.0:
+		body.orientation = Quaternion(Basis.looking_at(to))
+		ship.flight.previous_transform = body.get_transform()  # no swing on screen

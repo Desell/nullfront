@@ -5,8 +5,13 @@ extends Node3D
 ## same spheres handed to the flight model as an ObstacleField for
 ## collisions. No physics bodies (docs/PERFORMANCE.md: space-view budget).
 ##
-## Owner: each peer builds the same field from `random_seed`; read-only
-## after _ready(). Placeholder for the M2 flight test (GDD §3).
+## The field sits off the arriving ship's bow, so the arrival point and the
+## way straight ahead are clear, and set_lanes() keeps a clear lane from the
+## arrival point to every body the crew may fly to.
+##
+## Owner: each peer builds the same field from `random_seed` and the same
+## lanes (from the shared StarSystem); read-only between rebuilds.
+## Placeholder for the M2 flight test (GDD §3).
 
 ## Placement tries per rock before giving up (rocks inside clear_radius retry).
 const MAX_TRIES_PER_ROCK := 20
@@ -21,8 +26,8 @@ const MIN_CELL_SIZE := 100.0
 ## Rocks to scatter (plus near_rocks).
 @export_range(0, 5000, 1, "or_greater") var count := 260
 ## Field centre, relative to the universe origin (the ship starts at 0,0,0),
-## in metres.
-@export var field_center := Vector3(0, 0, -1600)
+## in metres. Off to starboard, so the bow line (-Z) stays clear.
+@export var field_center := Vector3(2400, 0, -2600)
 ## Field radius, in metres.
 @export_range(0.0, 10000.0, 10.0, "or_greater", "suffix:m") var field_radius := 1400.0
 ## Flattening of the field along Y (1 = sphere, 0.3 = a belt-like slab).
@@ -33,12 +38,15 @@ const MIN_CELL_SIZE := 100.0
 ## Largest rock radius, in metres.
 @export_range(0.1, 500.0, 0.1, "or_greater", "suffix:m") var max_radius := 70.0
 ## Nothing spawns within this distance (m) of the ship's start.
-@export_range(0.0, 5000.0, 10.0, "or_greater", "suffix:m") var clear_radius := 260.0
-## A few rocks placed close to the start so there is something to bump into:
-## each is (x, y, z) centre and w drawn radius, in metres.
+@export_range(0.0, 5000.0, 10.0, "or_greater", "suffix:m") var clear_radius := 1200.0
+## A few rocks on the field's near edge, so steering into the field meets
+## something soon: each is (x, y, z) centre and w drawn radius, in metres.
 @export var near_rocks := PackedVector4Array(
-	[Vector4(-60, 10, -420, 30), Vector4(90, -25, -650, 45), Vector4(0, 40, -900, 60)]
+	[Vector4(1150, 10, -1500, 30), Vector4(1300, -25, -1900, 45), Vector4(1250, 40, -2300, 60)]
 )
+## No rock comes closer than this (m) to the straight line from the arrival
+## point to a lane target (set_lanes()), so the ship can fly straight there.
+@export_range(0.0, 5000.0, 10.0, "or_greater", "suffix:m") var lane_radius := 500.0
 ## Material for every rock (flat-shaded palette material).
 @export var material: Material
 ## Collision sphere radius as a share of the drawn rock's radius. The faceted
@@ -46,8 +54,11 @@ const MIN_CELL_SIZE := 100.0
 ## collision sphere stopped the ship visibly short of the rock.
 @export_range(0.5, 1.0) var collision_fit := 0.88
 
-## The collision spheres, built in _ready().
+## The collision spheres, built in _ready() and again by set_lanes().
 var field: ObstacleField
+## Lane ends, in universe space: every lane runs from the arrival point
+## (the origin) to one of them.
+var lane_targets := PackedVector3Array()
 
 @onready var _rocks: MultiMeshInstance3D = $Rocks
 
@@ -59,11 +70,23 @@ func _ready() -> void:
 		_rocks.material_override = material
 
 
-## Same seed, same field: positions and sizes are deterministic.
+## Keeps a clear lane from the arrival point to each target (the star
+## system's bodies) and rebuilds the field. Callers that hold `field` (the
+## ship's flight) must take the new one.
+func set_lanes(targets: PackedVector3Array) -> void:
+	lane_targets = targets
+	field = build_field()
+	if _rocks:
+		_rocks.multimesh = _build_multimesh(field)
+
+
+## Same seed and lanes, same field: positions and sizes are deterministic.
 func build_field() -> ObstacleField:
 	var result := ObstacleField.new(maxf(max_radius * 2.0, MIN_CELL_SIZE))
 	for rock: Vector4 in near_rocks:
-		result.add(Vector3(rock.x, rock.y, rock.z), rock.w * collision_fit)
+		var center := Vector3(rock.x, rock.y, rock.z)
+		if not _in_a_lane(center, rock.w):
+			result.add(center, rock.w * collision_fit)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = random_seed
 	var placed := 0
@@ -74,11 +97,20 @@ func build_field() -> ObstacleField:
 		var pos := field_center + dir * field_radius * pow(rng.randf(), 1.0 / 3.0)
 		# Small rocks are common, big ones rare.
 		var radius := lerpf(min_radius, max_radius, pow(rng.randf(), SIZE_BIAS))
-		if pos.length() - radius < clear_radius:
+		if pos.length() - radius < clear_radius or _in_a_lane(pos, radius):
 			continue
 		result.add(pos, radius * collision_fit)
 		placed += 1
 	return result
+
+
+## True when a rock (centre, drawn radius) reaches into a lane.
+func _in_a_lane(center: Vector3, radius: float) -> bool:
+	for target: Vector3 in lane_targets:
+		var nearest := Geometry3D.get_closest_point_to_segment(center, Vector3.ZERO, target)
+		if nearest.distance_to(center) - radius < lane_radius:
+			return true
+	return false
 
 
 func _build_multimesh(source: ObstacleField) -> MultiMesh:

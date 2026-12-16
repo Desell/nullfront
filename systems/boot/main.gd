@@ -38,10 +38,18 @@ var current_system: StarSystem
 
 func _ready() -> void:
 	exterior.flight = ship.flight
-	ship.flight.obstacles = exterior.universe.get_obstacles() if exterior.universe else null
 	current_system = StarSystemGenerator.generate(system_rules, system_seed)
 	if exterior.universe:
+		# After show_system: it clears lanes through the asteroids.
 		exterior.universe.show_system(current_system)
+	ship.flight.obstacles = exterior.universe.get_obstacles() if exterior.universe else null
+	var chart: StarMapScreen = null
+	if ship.star_map and ship.star_map.screen:
+		chart = ship.star_map.screen.content as StarMapScreen
+	if chart:
+		chart.bind(current_system, ship.flight)
+	else:
+		push_error("Main: the ship has no star map screen; the chart stays empty")
 	ship.helm.pilot_changed.connect(_on_pilot_changed)
 	for node: Node in get_tree().get_nodes_in_group(Console.CONSOLES_GROUP):
 		var console := node as Console

@@ -76,7 +76,7 @@ or a `res://systems/<other>/` path counts as a dependency.
 | domain | `player` | First-person controller, input snapshot, ladders | `art`, `interaction`, `ship` (for `ShipSpace` data) |
 | domain | `star_system` | Generated star systems: rules, biomes, `StarSystemGenerator`, planets, anomalies, countdown length (ADR 0010) | nothing |
 | domain | `exterior` | `ExteriorView`, universe, asteroid field, the system's star and planets (`SystemBodies`) | `art`, `flight`, `star_system` |
-| presentation | `ui` | HUD and menus | everything below it |
+| presentation | `ui` | HUD, menus and console screen content (star map) | everything below it |
 | composition | `boot` | Builds the game, wires modules together | everything |
 | composition | `dev` | Dev-only scenes (test bay, flight range autopilot) | everything |
 
