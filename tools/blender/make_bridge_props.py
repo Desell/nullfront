@@ -248,10 +248,10 @@ def nose_station(k: bk.Kit) -> None:
     with k.part("plinth"):
         k.box((0, 0.045, 0), (2.92, 0.09, 0.4), "gunmetal", 0.012)
     with k.part("body"):
-        k.box((0, 0.46, 0), (3.0, 0.76, 0.5), "metal_grey", 0.02)
-    bk.front_panels(k, 1.5, 0.25, 0.14, 0.78, 4)
+        k.box((0, 0.41, 0), (3.0, 0.66, 0.5), "metal_grey", 0.02)
+    bk.front_panels(k, 1.5, 0.25, 0.14, 0.68, 4)
     with k.part("deck"):
-        d = bk.deck_slab(k, 0.0, 0.92, 3.02, 0.56, 0.05, 14.0)
+        d = bk.deck_slab(k, 0.0, 0.82, 3.02, 0.56, 0.05, 14.0)
     with k.part("main_screen"):
         d.box(k, 0.0, -0.02, (0.9, 0.025, 0.42), "panel_light", 0.004, 0.008)
         d.box(k, 0.0, -0.02, (0.78, 0.03, 0.32), "screen_green", 0.004, 0.0)
@@ -265,8 +265,8 @@ def nose_station(k: bk.Kit) -> None:
         for i in range(3):
             d.box(k, 1.3, -0.04 + i * 0.1, (0.3, 0.024, 0.04), "hazard_black", 0.006, 0.0)
         d.box(k, 1.3, 0.12, (0.1, 0.05, 0.1), "gunmetal", 0.006, 0.008)  # guard housing
-        k.cyl(d.pt(1.3, 0.12, 0.05), d.pt(1.3, 0.06, 0.15), 0.014, "gunmetal", 6)
-        k.cyl(d.pt(1.3, 0.06, 0.14), d.pt(1.3, 0.05, 0.19), 0.026, "alert_red", 6)
+        k.cyl(d.pt(1.3, 0.12, 0.05), d.pt(1.3, 0.07, 0.11), 0.014, "gunmetal", 6)
+        k.cyl(d.pt(1.3, 0.07, 0.1), d.pt(1.3, 0.06, 0.14), 0.026, "alert_red", 6)
         for sx in (-1, 1):  # guard bars
             d.box(k, 1.3 + sx * 0.11, 0.06, (0.012, 0.1, 0.12), "metal_grey", 0.004, 0.003)
 

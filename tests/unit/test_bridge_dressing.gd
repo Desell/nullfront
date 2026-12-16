@@ -83,3 +83,34 @@ func test_ship_scene_has_the_dressing_and_keeps_its_stations() -> void:
 		assert_not_null(body.get_node_or_null("Shape"), "%s collision" % station)
 	for station: String in ["Helm", "StarMap", "Planner", "DriveScreen"]:
 		assert_not_null(ship.get_node_or_null("Bridge/%s" % station), station)
+
+
+func test_models_match_the_part_manifest() -> void:
+	## The manifest (written by the build) must describe the committed models: the union
+	## of its part boxes equals the model's bounds, so one cannot change without the other.
+	var manifest: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://assets/models/props/bridge_parts.json")
+	)
+	var seen: Dictionary = {}
+	for prop: BridgeProp in data.props:
+		seen[prop.model.resource_path] = prop.model
+	for path: String in seen:
+		var key := path.get_file().get_basename()
+		assert_true(manifest.has(key), "%s is in the manifest" % key)
+		var lo := Vector3(INF, INF, INF)
+		var hi := Vector3(-INF, -INF, -INF)
+		for part: Dictionary in (manifest[key] as Dictionary).values():
+			var a: Array = part["lo"]
+			var b: Array = part["hi"]
+			lo = lo.min(Vector3(a[0], a[1], a[2]))
+			hi = hi.max(Vector3(b[0], b[1], b[2]))
+		var model := (seen[path] as PackedScene).instantiate() as Node3D
+		add_child_autofree(model)
+		var bounds := AABB()
+		var first := true
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			var box := mi.global_transform * mi.get_aabb()
+			bounds = box if first else bounds.merge(box)
+			first = false
+		assert_almost_eq(bounds.position, lo, Vector3.ONE * 0.03, "%s min" % key)
+		assert_almost_eq(bounds.end, hi, Vector3.ONE * 0.03, "%s max" % key)
