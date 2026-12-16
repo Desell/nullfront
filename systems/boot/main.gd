@@ -29,6 +29,7 @@ const HELM_PITCH_DEGREES := -2.0
 var local_player: PlayerController
 ## The star system the ship is in (null if its rules are broken).
 var current_system: StarSystem
+var _free_camera: FreeCamera
 
 @onready var ship: Ship = $Ship
 @onready var exterior: ExteriorView = $Exterior
@@ -74,8 +75,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_reset_ship") and multiplayer.is_server():
 		# Dev: undo a breached hull or an empty tank while tuning flight (M2).
 		ship.flight.reset()
+	elif event.is_action_pressed("debug_free_camera"):
+		_toggle_free_camera()
 	elif event.is_action_pressed("debug_quit"):
 		get_tree().quit()
+
+
+## Dev: F4 flies a free camera around the ship (outside view), F4 again
+## returns to the player's eyes. Touches no ship, player or flight state.
+func _toggle_free_camera() -> void:
+	if _free_camera == null:
+		_free_camera = FreeCamera.new()
+		_free_camera.name = "FreeCamera"
+		add_child(_free_camera)
+		_free_camera.bind(local_player, ship.helm, hud)
+	_free_camera.set_active(not _free_camera.active)
 
 
 ## Adds the player of a peer at the ship's spawn point.
