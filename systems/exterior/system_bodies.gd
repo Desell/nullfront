@@ -32,6 +32,14 @@ const BODY_LAYER := 1 << 10
 ## Star light reach beyond the farthest planet's far side, as a share.
 const LIGHT_RANGE_MARGIN := 1.1
 
+## Share of a planet's radius the number label floats above its centre.
+const LABEL_LIFT := 1.4
+## Label size on screen, in pixels per world unit at fixed size.
+const LABEL_PIXEL_SIZE := 0.0006
+## Label font size, normal and for the chosen destination.
+const LABEL_FONT_SIZE := 96
+const DESTINATION_FONT_SIZE := 160
+
 ## Material for the star.
 @export var star_material: Material
 ## Brightness of the star's light on the planets (no falloff with distance).
@@ -42,6 +50,7 @@ const LIGHT_RANGE_MARGIN := 1.1
 ## The system shown, or null.
 var system: StarSystem
 
+var _labels: Array[Label3D] = []
 var _bodies: Array[MeshInstance3D] = []
 var _star_light: OmniLight3D
 
@@ -55,6 +64,7 @@ func show_system(new_system: StarSystem) -> void:
 		remove_child(body)
 		body.queue_free()
 	_bodies.clear()
+	_labels.clear()
 	if _star_light:
 		remove_child(_star_light)
 		_star_light.queue_free()
@@ -66,7 +76,8 @@ func show_system(new_system: StarSystem) -> void:
 	_add_body(
 		"Star", system.star_position, system.star_radius_m, STAR_SEGMENTS, STAR_RINGS, star_material
 	)
-	for planet: PlanetData in system.planets:
+	for index: int in system.planets.size():
+		var planet := system.planets[index]
 		var material: Material = planet.biome.planet_material if planet.biome else null
 		if material == null:
 			push_warning("%s: planet %s has no biome material" % [name, planet.id])
@@ -78,6 +89,29 @@ func show_system(new_system: StarSystem) -> void:
 			PLANET_RINGS,
 			material
 		)
+		_add_label(index, planet)
+
+
+## Marks planet `index` as the destination: its number label is drawn big
+## and bright, the others small and dim (-1: no destination).
+func set_destination(index: int) -> void:
+	for i: int in _labels.size():
+		var chosen := i == index
+		_labels[i].font_size = DESTINATION_FONT_SIZE if chosen else LABEL_FONT_SIZE
+		_labels[i].modulate = Color.WHITE if chosen else Color(1, 1, 1, 0.45)
+
+
+## The planets' number labels, in planet order.
+func get_labels() -> Array[Label3D]:
+	return _labels
+
+
+## The text of each planet's number label, in planet order.
+func get_label_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for label: Label3D in _labels:
+		texts.append(label.text)
+	return texts
 
 
 ## How many bodies are drawn (star and planets).
@@ -88,6 +122,22 @@ func body_count() -> int:
 ## The light the star casts on its planets (null with no system).
 func get_star_light() -> OmniLight3D:
 	return _star_light
+
+
+func _add_label(index: int, planet: PlanetData) -> void:
+	var label := Label3D.new()
+	label.name = "Label_%s" % planet.id
+	label.text = str(index + 1)  # the number the star map shows
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.fixed_size = true
+	label.no_depth_test = true
+	label.shaded = false
+	label.pixel_size = LABEL_PIXEL_SIZE
+	label.font_size = LABEL_FONT_SIZE
+	label.modulate = Color(1, 1, 1, 0.45)
+	label.position = planet.position + Vector3.UP * planet.radius_m * LABEL_LIFT
+	add_child(label)
+	_labels.append(label)
 
 
 func _add_star_light() -> void:

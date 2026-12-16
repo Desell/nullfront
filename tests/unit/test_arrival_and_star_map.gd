@@ -145,6 +145,26 @@ func test_the_chart_frames_every_body_and_the_arrival_point() -> void:
 	assert_lt(up.y, 0.0, "the arrival heading (-Z) is up")
 
 
+func test_picking_a_destination_marks_the_map_and_labels_the_planet() -> void:
+	var main: Main = add_child_autofree(load(MAIN_SCENE).instantiate())
+	await wait_physics_frames(2)
+	var screen := main.ship.star_map.screen.content as StarMapScreen
+	var planets := main.current_system.planets.size()
+	assert_eq(screen.get_picker_texts().size(), planets + 1, "a button per planet and CLEAR")
+	var bodies: SystemBodies = main.exterior.universe.get_node("SystemBodies")
+	assert_eq(bodies.get_label_texts()[0], "1", "labels match the map's numbers")
+	screen.select_planet(1)
+	assert_eq(screen.selected_planet, 1)
+	assert_eq(screen._chart.selected_planet, 1)
+	assert_eq(bodies.get_labels()[1].font_size, SystemBodies.DESTINATION_FONT_SIZE)
+	assert_eq(bodies.get_labels()[0].font_size, SystemBodies.LABEL_FONT_SIZE)
+	screen.select_planet(-1)
+	assert_eq(bodies.get_labels()[1].font_size, SystemBodies.LABEL_FONT_SIZE)
+	screen.select_planet(planets)  # out of range: refused
+	assert_eq(screen.selected_planet, -1)
+	assert_push_error_count(1)
+
+
 func test_distance_text() -> void:
 	assert_eq(StarMapScreen.distance_text(-5.0), "0 M")
 	assert_eq(StarMapScreen.distance_text(850.4), "850 M")

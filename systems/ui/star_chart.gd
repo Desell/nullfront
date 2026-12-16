@@ -39,6 +39,8 @@ const PLANET_SIDES: PackedInt32Array = [4, 3, 5, 6]
 
 ## The system drawn (null: an empty chart).
 var system: StarSystem
+## Index of the destination planet, drawn bracketed (-1: none).
+var selected_planet := -1
 ## Ship position in universe space, in metres.
 var ship_position := Vector3.ZERO
 ## Ship forward direction in universe space.
@@ -93,6 +95,9 @@ func _draw() -> void:
 		var sides := PLANET_SIDES[i % PLANET_SIDES.size()]
 		_outline(_polygon(at, PLANET_SIZE, sides, -PI / 2.0), body_color)
 		_label(label_font, at, PLANET_SIZE, str(i + 1), body_color)
+		if i == selected_planet:
+			draw_colored_polygon(_polygon(at, PLANET_SIZE * 0.5, sides, -PI / 2.0), body_color)
+			draw_arc(at, PLANET_SIZE * 1.7, 0.0, TAU, 32, ship_color, LINE_WIDTH * 1.5, true)
 	_draw_ship(label_font)
 
 

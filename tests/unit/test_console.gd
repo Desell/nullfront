@@ -165,7 +165,8 @@ func test_gamepad_only_confirm_and_back() -> void:
 	player.interactor.release_all()
 	player.interactor.press_primary()
 	assert_eq(player.console, star_map)
-	# Default focus is Leave; Interact on the pad confirms it.
+	# Interact on the pad confirms the focused button (Leave, once focused).
+	star_map.screen.content.leave_button.grab_focus()
 	assert_eq(star_map.screen.viewport.gui_get_focus_owner(), star_map.screen.content.leave_button)
 	await _tap(&"interact", true)
 	assert_null(player.console, "pad interact confirmed the focused Leave button")
@@ -173,6 +174,7 @@ func test_gamepad_only_confirm_and_back() -> void:
 
 func test_walking_input_moves_screen_focus() -> void:
 	var content := star_map.screen.content
+	content._picker.free()  # the star map's own destination buttons would take focus
 	var first := content.add_button("ONE")
 	var second := content.add_button("TWO")
 	_use(star_map)
@@ -254,6 +256,7 @@ func test_console_pass_through_matches_the_global_actions() -> void:
 
 func test_gamepad_a_confirms_on_a_screen() -> void:
 	_use(star_map)
+	star_map.screen.content.leave_button.grab_focus()  # default focus is a destination button
 	var a := InputEventJoypadButton.new()
 	a.button_index = JOY_BUTTON_A
 	for pressed: bool in [true, false]:
