@@ -1,4 +1,6 @@
-# Concept references (from Michael)
+# CONCEPT ART references (from Michael)
+
+**Everything in this folder is CONCEPT ART, not game assets.** Standing rule from Michael: all concept images go here, clearly labelled as concept art. Approved in-game TARGET ART (renders of how the game should look) goes in `target-art/`, labelled as such.
 
 Every art task and every art review starts here. Rule: handcrafted, no copy-pasted details, and compare every render to these images before showing Michael.
 

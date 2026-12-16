@@ -28,3 +28,9 @@ The Game Design Document, docs/GDD.md, is the source of truth for the game: read
 - Engine: Godot 4.8-stable (pinned in `.godot-version`). Setup, layout and commands: README.md.
 - Repo settings, branch rules, CI, LFS, PR titles (`<Scope>: <summary>`) and releases: docs/REPO.md.
 - Tests: `godot --headless -s res://addons/gut/gut_cmdln.gd`; Blender: `python -m unittest discover -s tools/blender/tests`.
+
+## Concept art and target art
+
+- All concept images from Michael live in `docs/art/reference/` (read its README first). They are CONCEPT ART: label them so in file names, notes and docs, and never ship them as assets.
+- Approved in-game target art (how the game should look) goes in `docs/art/reference/target-art/`, labelled TARGET ART.
+- Before any art work, read the relevant reference images; before showing Michael, compare screenshots to them. A reviewer who has not looked at the images cannot approve art.
