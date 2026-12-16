@@ -47,3 +47,41 @@ func test_planner_follows_the_star_map_pick() -> void:
 	assert_ne(planner.get_value("FUEL COST"), "")
 	map.select_planet(-1)
 	assert_true(planner._empty.visible)
+
+
+func _arrival_planet() -> PlanetData:
+	var planet := PlanetData.new()
+	planet.position = Vector3(0, 0, -50000)
+	planet.radius_m = 3000.0
+	return planet
+
+
+func test_arrival_needs_to_be_close_and_slow() -> void:
+	var planet := _arrival_planet()
+	var near := planet.position + Vector3(0, 0, 3000.0 + Arrival.RANGE_M - 10.0)
+	assert_true(Arrival.has_arrived(near, 0.0, planet))
+	assert_false(Arrival.has_arrived(near, Arrival.MAX_SPEED_MPS + 1.0, planet), "fly-by")
+	var far := planet.position + Vector3(0, 0, 3000.0 + Arrival.RANGE_M + 10.0)
+	assert_false(Arrival.has_arrived(far, 0.0, planet))
+	assert_false(Arrival.has_arrived(near, 0.0, null))
+
+
+func test_screens_show_arrival_when_the_ship_reaches_the_planet() -> void:
+	var main: Main = add_child_autofree(load(MAIN_SCENE).instantiate())
+	await wait_physics_frames(2)
+	var map := main.ship.star_map.screen.content as StarMapScreen
+	var planner := main.ship.planner.screen.content as PlannerScreen
+	map.select_planet(0)
+	assert_eq(map._destination.text, "DESTINATION: PLANET 1")
+	assert_ne(planner._values["STATUS"].text, "ARRIVED AT PLANET 1")
+	var planet: PlanetData = main.current_system.planets[0]
+	var body: FlightBody = main.ship.flight.body
+	body.position = planet.position + Vector3(0, 0, planet.radius_m + Arrival.RANGE_M / 2.0)
+	body.velocity = Vector3.ZERO
+	map.refresh()
+	planner.refresh()
+	assert_eq(map._destination.text, "ARRIVED: PLANET 1")
+	assert_true(map._chart.arrived)
+	assert_eq(planner._values["STATUS"].text, "ARRIVED AT PLANET 1")
+	map.select_planet(-1)
+	assert_false(map._chart.arrived)

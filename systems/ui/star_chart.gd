@@ -41,6 +41,8 @@ const PLANET_SIDES: PackedInt32Array = [4, 3, 5, 6]
 var system: StarSystem
 ## Index of the destination planet, drawn bracketed (-1: none).
 var selected_planet := -1
+## True once the ship has arrived at the destination: its ring is filled.
+var arrived := false
 ## Ship position in universe space, in metres.
 var ship_position := Vector3.ZERO
 ## Ship forward direction in universe space.
@@ -98,6 +100,8 @@ func _draw() -> void:
 		if i == selected_planet:
 			draw_colored_polygon(_polygon(at, PLANET_SIZE * 0.5, sides, -PI / 2.0), body_color)
 			draw_arc(at, PLANET_SIZE * 1.7, 0.0, TAU, 32, ship_color, LINE_WIDTH * 1.5, true)
+			if arrived:
+				draw_arc(at, PLANET_SIZE * 2.2, 0.0, TAU, 32, star_color, LINE_WIDTH * 2.0, true)
 	_draw_ship(label_font)
 
 
