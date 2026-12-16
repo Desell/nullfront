@@ -46,6 +46,19 @@ func test_taking_the_helm_puts_the_player_at_it() -> void:
 	assert_false(player.interactor.input_suspended)
 
 
+func test_helm_seats_the_camera_and_restores_it_on_leaving() -> void:
+	var rest_y := player.camera.position.y
+	var rest_fov := player.camera.fov
+	take_helm()
+	await wait_seconds(helm.seat_seconds + 0.2)
+	assert_almost_eq(player.camera.position.y, rest_y - helm.pilot_eye_drop, 0.01, "seated")
+	assert_almost_eq(player.camera.fov, helm.pilot_fov, 0.1, "wider view at the helm")
+	helm.set_state({"pilot": 0})
+	await wait_seconds(helm.seat_seconds + 0.2)
+	assert_almost_eq(player.camera.position.y, rest_y, 0.01, "standing again")
+	assert_almost_eq(player.camera.fov, rest_fov, 0.1, "on-foot view back")
+
+
 func test_flying_turns_the_universe_not_the_interior() -> void:
 	var ship_pose: Transform3D = main.ship.global_transform
 	take_helm()

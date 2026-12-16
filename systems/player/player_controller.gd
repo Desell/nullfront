@@ -100,6 +100,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _height := 1.8  # current capsule height (m), blends between the two
 var _camera_rest := Transform3D.IDENTITY  # camera pose in the head, on foot
 var _camera_tween: Tween
+var _fov_rest := 0.0  # camera field of view on foot
 var _last_focus_seconds := 0.0  # the camera returns as fast as it went
 ## Set on leaving a console: B is both Leave and crouch, so crouch is
 ## ignored until it is let go.
@@ -217,11 +218,27 @@ func set_look(yaw: float, pitch: float) -> void:
 
 
 ## Puts the player at the helm (no walking, use key freed) or back on foot.
-func set_at_helm(flying: bool) -> void:
+## `seat_drop` (m) and `fov` (degrees) seat the camera while flying; the
+## camera settles over `seconds` and returns the same way.
+func set_at_helm(flying: bool, seat_drop := 0.0, fov := 0.0, seconds := 0.0) -> void:
+	var was_flying := at_helm
 	at_helm = flying
 	interactor.input_suspended = flying or input_suspended or console != null
 	if flying:
 		interactor.release_all()
+	if not is_multiplayer_authority() or console != null or flying == was_flying:
+		return
+	if _fov_rest == 0.0:
+		_fov_rest = camera.fov
+	var pose := _camera_rest
+	if flying:
+		pose.origin.y -= seat_drop
+	_move_camera(pose, false, seconds)
+	var target_fov := fov if flying and fov > 0.0 else _fov_rest
+	if seconds <= 0.0:
+		camera.fov = target_fov
+	else:
+		create_tween().tween_property(camera, "fov", target_fov, seconds)
 
 
 ## Puts the player in console focus at a console (null: back on foot). The

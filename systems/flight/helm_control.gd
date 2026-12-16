@@ -31,7 +31,15 @@ const NO_INPUT_TICK := -1000000
 ## Lever angle at full forward thrust, in degrees.
 @export var throttle_degrees := 35.0
 ## Where the pilot stands while flying, in this node's space.
-@export var pilot_stand := Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 1.15))
+@export var pilot_stand := Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 1.7))
+## Pilot's head pitch on taking the helm, degrees (up is positive).
+@export_range(-30.0, 30.0, 0.5, "suffix:°") var pilot_pitch_degrees := 0.0
+## How far the pilot's eyes sit below standing height: seated in the chair.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var pilot_eye_drop := 0.35
+## Field of view at the helm, degrees (wider than on foot: more window).
+@export_range(40.0, 120.0, 1.0, "suffix:°") var pilot_fov := 88.0
+## Seconds the camera takes to settle into the seat and back.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var seat_seconds := 0.35
 
 @export_group("Network")
 ## Server: the pilot's input counts as zero when nothing new arrived for this

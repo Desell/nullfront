@@ -16,8 +16,6 @@ extends Node3D
 const BOOT_MESSAGE := "Nullfront booted"
 ## One crew member, spawned per peer.
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
-## Head pitch (degrees) the pilot gets when taking the helm: eyes on the screen.
-const HELM_PITCH_DEGREES := -2.0
 
 ## Rules the star systems are generated from.
 @export var system_rules: StarSystemRules = preload("res://data/star_systems/generation_rules.tres")
@@ -99,8 +97,10 @@ func _on_pilot_changed(pilot: int) -> void:
 		if flying and not player.at_helm:
 			player.global_transform = ship.helm.global_transform * ship.helm.pilot_stand
 			player.velocity = Vector3.ZERO
-			player.set_look(player.rotation.y, deg_to_rad(HELM_PITCH_DEGREES))
-		player.set_at_helm(flying)
+			player.set_look(player.rotation.y, deg_to_rad(ship.helm.pilot_pitch_degrees))
+		player.set_at_helm(
+			flying, ship.helm.pilot_eye_drop, ship.helm.pilot_fov, ship.helm.seat_seconds
+		)
 
 
 ## Puts a console's user in console focus there, and lets the one who left
