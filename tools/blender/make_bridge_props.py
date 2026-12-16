@@ -23,6 +23,7 @@ import bpy  # must come before bmesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attach_check  # noqa: E402
+import bridge_helm  # noqa: E402
 import bridge_kit as bk  # noqa: E402
 import nullfront_export  # noqa: E402
 
@@ -30,40 +31,6 @@ BLEND = nullfront_export.BLENDER_SOURCE_ROOT / "props" / "prop_bridge_kit.blend"
 MANIFEST = nullfront_export.MODEL_EXPORT_ROOT / "props" / "bridge_parts.json"
 
 # ---------------------------------------------------------------------------
-# Brief: helm console. A pilot's desk (1.6 x 0.8 x 1.0 m, sheet steel over a frame).
-# Plinth, carcass with framed access panels, a sloped deck carrying a flight stick,
-# a switch bank, a keyboard and a knob row; behind them a riser (the housing the
-# screens grow from) with the main CRT (the game's DriveScreen label sits 1 cm in
-# front of its glass at local z -0.17) and two small side CRTs.
-
-
-def helm_console(k: bk.Kit) -> None:
-    bk.cabinet_body(k, 1.6, 0.8, 0.96)
-    bk.front_panels(k, 0.8, 0.4, 0.2, 0.86)
-    with k.part("deck"):
-        d = bk.deck_slab(k, 0.085, 0.99, 1.6, 0.58, 0.05, 10.0)
-        k.box((0, 0.975, 0.38), (1.5, 0.035, 0.06), "gunmetal", 0.01)  # front lip
-    with k.part("riser"):
-        k.box((0, 1.075, -0.3), (1.56, 0.2, 0.2), "metal_grey", 0.02)
-        k.box((0, 1.19, -0.3), (1.46, 0.03, 0.18), "gunmetal", 0.01)
-        for sx in (-1, 1):
-            k.box((sx * 0.79, 1.12, -0.3), (0.035, 0.14, 0.2), "panel_light", 0.01)
-    bk.crt(k, 0.0, 1.22, -0.15, 0.82, 0.42, 0.22)
-    for sx in (-1, 1):
-        bk.crt(k, sx * 0.64, 1.3, -0.2, 0.26, 0.22, 0.12)
-    bk.stick(k, d, 0.0, 0.2)
-    bk.switch_bank(k, d, -0.5, 0.2, 5, 2)
-    bk.keys(k, d, 0.48, 0.22, 7, 3)
-    bk.knobs(k, d, 0.5, 0.0, 3)
-    bk.knobs(k, d, -0.5, 0.25, 2, "knobs_left")
-    bk.lever(k, d, -0.22, 0.1, name="trim_lever")
-    with k.part("kick_vent"):
-        bk.vent(k, -0.45, 0.12, 0.405, 0.4, 0.1, 4)
-    bk.hex_bolts(
-        k, [(-0.77, 0.9, 0.405), (0.77, 0.9, 0.405), (-0.77, 0.25, 0.405), (0.77, 0.25, 0.405)]
-    )
-
-
 # Brief: station bank (star map and planner). Same desk carcass; a wide screen housing at
 # the back whose front face is where the game's Console screen and gunmetal bezel sit
 # (local z -0.2). Star map: keyboard + trackball + switch bank. Planner: fader strip,
@@ -344,7 +311,7 @@ def storage_locker(k: bk.Kit) -> None:
 
 
 PROPS: dict[str, dict] = {
-    "helm_console": {"build": helm_console},
+    "helm_console": {"build": bridge_helm.build},
     "station_bank_star_map": {"build": lambda k: station_bank(k, "star_map")},
     "station_bank_planner": {"build": lambda k: station_bank(k, "planner")},
     "crew_chair": {"build": crew_chair},
