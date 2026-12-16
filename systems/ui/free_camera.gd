@@ -42,7 +42,9 @@ func _ready() -> void:
 	env.ambient_light_energy = 1.8
 	camera.environment = env
 	add_child(camera)
-	for spec: Array in [[Vector3(-35, -40, 0), 2.2, Color.WHITE], [Vector3(-20, 140, 0), 1.0, Color(0.7, 0.8, 1.0)]]:
+	for spec: Array in [
+		[Vector3(-35, -40, 0), 2.2, Color.WHITE], [Vector3(-20, 140, 0), 1.0, Color(0.7, 0.8, 1.0)]
+	]:
 		var light := DirectionalLight3D.new()
 		light.rotation_degrees = spec[0]
 		light.light_energy = spec[1]
@@ -78,9 +80,7 @@ func set_active(on: bool) -> void:
 func _hold_input(held: bool) -> void:
 	if _player:
 		_player.input_suspended = held
-		_player.interactor.input_suspended = (
-			held or _player.at_helm or _player.console != null
-		)
+		_player.interactor.input_suspended = (held or _player.at_helm or _player.console != null)
 	if _helm:
 		_helm.input_suspended = held
 
@@ -95,9 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
 		camera.rotation.y -= motion.relative.x * SENSITIVITY
-		camera.rotation.x = clampf(
-			camera.rotation.x - motion.relative.y * SENSITIVITY, -1.55, 1.55
-		)
+		camera.rotation.x = clampf(camera.rotation.x - motion.relative.y * SENSITIVITY, -1.55, 1.55)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_speed_scale = minf(_speed_scale * 1.25, 8.0)
