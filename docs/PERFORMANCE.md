@@ -76,6 +76,7 @@ Checked on export by `tools/blender/nullfront_export.py` (refuses to export) and
 
 | Prefix | Triangles | Surfaces | Materials | Why |
 |---|---|---|---|---|
+| `ship_room_` room set piece | 30,000 | 24 | 24 | One unique, detailed interior (cabin, bridge, galley), built once and never repeated. Props are merged into one mesh per palette material, so surfaces stay at one per colour. Raised from the 6,000 / 12 / 8 kit limit (Dec 16, 2026) so a room can carry the detail in the target images; a room is a few draw calls and a few tens of thousands of triangles, far under the per-scene budget (§4). Listed before `ship_` because the first matching prefix wins. |
 | `ship_` modular kit | 6,000 | 12 | 8 | Repeated hundreds of times, but identical pieces are instanced, so surfaces matter more than triangles: the scene budget (§4) is what limits how many fit. |
 | `prop_` | 6,000 | 24 | 12 | Mostly one-off hero props (helm console) with moving child parts. |
 | `crew_` | 8,000 | 12 | 8 | Up to 4 on screen, plus displays. |

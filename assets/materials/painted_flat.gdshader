@@ -13,6 +13,7 @@ uniform float emission_energy : hint_range(0.0, 16.0) = 0.0;
 uniform float paint_strength : hint_range(0.0, 0.5) = 0.16;
 uniform float dirt_height = 0.7;
 uniform float dirt_strength : hint_range(0.0, 1.0) = 0.35;
+uniform float grime_strength : hint_range(0.0, 1.0) = 0.4;
 
 varying vec3 world_pos;
 
@@ -42,7 +43,12 @@ void fragment() {
 	float streak = vnoise(vec3(world_pos.x * 22.0, world_pos.y * 1.5, world_pos.z * 22.0));
 	float paint = (blotch - 0.5) * 2.0 * paint_strength + (streak - 0.5) * paint_strength * 0.5;
 	float dirt = (1.0 - smoothstep(0.0, dirt_height, world_pos.y)) * dirt_strength;
+	// Grime: vertical stains that run down walls plus scuffs, tinted warm-brown.
+	float drip = smoothstep(0.55, 0.85, vnoise(vec3(world_pos.x * 5.0, world_pos.y * 0.7, world_pos.z * 5.0)));
+	float scuff = smoothstep(0.62, 0.9, vnoise(world_pos * 9.0));
+	float grime = clamp(drip * 0.8 + scuff * 0.5, 0.0, 1.0) * grime_strength;
 	vec3 col = albedo.rgb * (1.0 + paint) * (1.0 - dirt * 0.5);
+	col = mix(col, col * vec3(0.55, 0.5, 0.42), grime);
 	if (emission_energy > 0.0) {
 		col = albedo.rgb;
 	}

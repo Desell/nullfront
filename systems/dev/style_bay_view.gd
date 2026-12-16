@@ -7,7 +7,7 @@ extends Node3D
 
 const PAINTED := preload("res://assets/materials/painted_flat.gdshader")
 const INK := preload("res://assets/materials/ink_outline.gdshader")
-const BAY := preload("res://assets/models/ship/ship_style_bay.glb")
+const BAY := preload("res://assets/models/ship/ship_room_style_bay.glb")
 
 var _cam: Camera3D
 var _ink: MeshInstance3D

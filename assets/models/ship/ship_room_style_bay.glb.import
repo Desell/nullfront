@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ddot2lo8uucab"
-path="res://.godot/imported/ship_style_bay.glb-9a19764a110e377916ebe5e4e4769b67.scn"
+uid="uid://bes6wyfnx5utg"
+path="res://.godot/imported/ship_room_style_bay.glb-e293aa5b24a8323db97a3687446487db.scn"
 
 [deps]
 
-source_file="res://assets/models/ship/ship_style_bay.glb"
-dest_files=["res://.godot/imported/ship_style_bay.glb-9a19764a110e377916ebe5e4e4769b67.scn"]
+source_file="res://assets/models/ship/ship_room_style_bay.glb"
+dest_files=["res://.godot/imported/ship_room_style_bay.glb-e293aa5b24a8323db97a3687446487db.scn"]
 
 [params]
 

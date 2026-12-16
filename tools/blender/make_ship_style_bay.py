@@ -4,7 +4,7 @@ Style test (docs/art/STYLE_BAY.md): a ribbed, angled wall bay with a console,
 wall screens, cabinet panels, strip lights, floor plates and a hazard stripe.
 Hard-surface faceted low poly, palette materials only, one mesh per material.
 
-Root `ship_style_bay`, origin on the floor at the bay's centre. In Godot space
+Root `ship_room_style_bay`, origin on the floor at the bay's centre. In Godot space
 the wall is the plane z = 0 and the room is on +Z (look toward -Z at the wall).
 
     blender -b --factory-startup --python tools/blender/make_ship_style_bay.py
@@ -23,7 +23,7 @@ import bmesh  # noqa: I001
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nullfront_export  # noqa: E402
 
-BLEND = nullfront_export.BLENDER_SOURCE_ROOT / "ship" / "ship_style_bay.blend"
+BLEND = nullfront_export.BLENDER_SOURCE_ROOT / "ship" / "ship_room_style_bay.blend"
 
 SLOPE_TOP = (0.55, 3.2)  # (z, y) where the upper wall meets the ceiling
 SLOPE_BASE = (0.0, 2.0)  # (z, y) where the wall starts to lean into the room
@@ -129,7 +129,7 @@ def on_slope(u: float) -> Vector:
 
 
 # --------------------------------------------------------------------------
-XW = 1.8  # half of the clear bay width
+XW = 2.4  # half of the clear bay width
 
 
 def octagon(w: float, h: float, c: float) -> list[tuple[float, float]]:
@@ -185,43 +185,103 @@ def framed_panel(
                 )
 
 
-def build(a: Acc) -> None:
-    # ---- Floor: slab, raised plates with seams, hazard stripe, vent
-    a.box((0, -0.1, 1.4), (4.1, 0.2, 2.8), "metal_grey", 0.03)
-    for px in (-1.35, -0.45, 0.45, 1.35):
-        for pz in (0.6, 1.5):
-            a.box((px, 0.012, pz), (0.82, 0.026, 0.82), "gunmetal", 0.012)
-            for sx in (-1, 1):  # little corner notches read as bolts
-                a.box((px + sx * 0.3, 0.028, pz + 0.3), (0.04, 0.012, 0.04), "metal_grey", 0.0)
-    for i in range(11):
-        x0 = -1.95 + i * 0.36
-        quad = [
-            (x0, 0.03, 2.45),
-            (x0 + 0.18, 0.03, 2.45),
-            (x0 + 0.38, 0.03, 2.73),
-            (x0 + 0.2, 0.03, 2.73),
+def lumpy(a: Acc, c, size, nx, nz, amp, mat, seed=1) -> None:
+    """A soft, lumpy slab (blanket, rug) made of a displaced grid, closed underneath."""
+    bm = bmesh.new()
+    sx, sy, sz = size
+    top = []
+    for i in range(nx + 1):
+        row = []
+        for j in range(nz + 1):
+            h = math.sin(i * 1.7 + seed) * math.cos(j * 2.3 + seed * 2) * amp
+            h += math.sin(i * 0.9 + j * 1.3 + seed) * amp * 0.6
+            edge = 1.0 if 0 < i < nx and 0 < j < nz else 0.5
+            x = c[0] - sx / 2 + sx * i / nx
+            z = c[2] - sz / 2 + sz * j / nz
+            row.append(bm.verts.new(conv((x, c[1] + sy / 2 + h * edge, z))))
+        top.append(row)
+    bot = [
+        [
+            bm.verts.new(
+                conv((c[0] - sx / 2 + sx * i / nx, c[1] - sy / 2, c[2] - sz / 2 + sz * j / nz))
+            )
+            for j in range(nz + 1)
         ]
+        for i in range(nx + 1)
+    ]
+    for i in range(nx):
+        for j in range(nz):
+            bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]))
+            bm.faces.new((bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j], bot[i][j]))
+    for i in range(nx):
+        bm.faces.new((top[i][0], bot[i][0], bot[i + 1][0], top[i + 1][0]))
+        bm.faces.new((top[i + 1][nz], bot[i + 1][nz], bot[i][nz], top[i][nz]))
+    for j in range(nz):
+        bm.faces.new((top[0][j + 1], bot[0][j + 1], bot[0][j], top[0][j]))
+        bm.faces.new((top[nx][j], bot[nx][j], bot[nx][j + 1], top[nx][j + 1]))
+    a.add(mat, bm, 0.0)
+
+
+def plate(a: Acc, cx, cz, w, d, mat, y0=0.0, h=0.026, ch=0.12) -> None:
+    pts = [
+        (cx - w + ch, y0, cz - d),
+        (cx + w - ch, y0, cz - d),
+        (cx + w, y0, cz - d + ch),
+        (cx + w, y0, cz + d - ch),
+        (cx + w - ch, y0, cz + d),
+        (cx - w + ch, y0, cz + d),
+        (cx - w, y0, cz + d - ch),
+        (cx - w, y0, cz - d + ch),
+    ]
+    a.extrude(pts, (0, h, 0), mat, 0.008)
+
+
+def build(a: Acc) -> None:
+    # ---- Floor: slab, chamfered dark plates with light seams and bolts, hazard stripe, vents, rug
+    a.box((0, -0.1, 1.45), (5.2, 0.2, 2.9), "metal_grey", 0.03)
+    for px in (-2.0, -1.0, 0.0, 1.0, 2.0):
+        for pz in (0.55, 1.5):
+            plate(a, px, pz, 0.44, 0.44, "gunmetal")
+            for sx in (-1, 1):
+                a.box((px + sx * 0.3, 0.03, pz + 0.3), (0.04, 0.014, 0.04), "metal_grey", 0.0)
+    for i in range(14):
         if i % 2 == 0:
-            a.extrude(quad, (0, 0.006, 0), "hazard_yellow")
-    for i in range(6):  # floor vent
-        a.box((0.0, 0.03, 1.15 + i * 0.075), (0.8, 0.012, 0.04), "gunmetal", 0.0)
+            x0 = -2.45 + i * 0.36
+            a.extrude(
+                [
+                    (x0, 0.03, 2.5),
+                    (x0 + 0.18, 0.03, 2.5),
+                    (x0 + 0.38, 0.03, 2.8),
+                    (x0 + 0.2, 0.03, 2.8),
+                ],
+                (0, 0.006, 0),
+                "hazard_yellow",
+            )
+    for i in range(6):
+        a.box((-0.3, 0.032, 1.15 + i * 0.075), (0.8, 0.012, 0.04), "hazard_black", 0.0)
+    lumpy(a, (1.4, 0.035, 1.75), (1.1, 0.02, 0.6), 4, 3, 0.004, "blue_cloth", 3)  # rug
 
-    # ---- Back wall: backing, framed panels, pipe run
+    # ---- Back wall: backing, kick plate, framed panels, pipes
     a.box((0, 1.2, -0.02), (2 * XW, 2.4, 0.04), "gunmetal", 0.0)
-    a.box((0, 0.2, 0.05), (2 * XW, 0.4, 0.1), "gunmetal", 0.02)  # kick plate
-    for i in range(8):
-        a.box((-1.55 + i * 0.07, 0.2, 0.108), (0.035, 0.22, 0.02), "gunmetal", 0.0)
-    framed_panel(a, 0.0, 0.62, 1.12, 0.46)  # under the window
-    framed_panel(a, 1.2, 1.2, 1.12, 1.5)
-    framed_panel(a, -1.2, 1.2, 1.12, 1.5)
-    a.cyl((-1.7, 0.45, 0.15), (1.7, 0.45, 0.15), 0.035, "gunmetal", 6)
-    for bx in (-1.2, 0.0, 1.2):
+    a.box((0, 0.2, 0.05), (2 * XW, 0.4, 0.1), "gunmetal", 0.02)
+    for i in range(10):
+        a.box((-2.2 + i * 0.07, 0.2, 0.108), (0.035, 0.22, 0.02), "hazard_black", 0.0)
+    framed_panel(a, -1.8, 1.25, 1.2, 1.5)
+    framed_panel(a, -0.45, 0.62, 1.12, 0.46)
+    framed_panel(a, 0.2, 1.52, 0.3, 0.9, rivets=False)
+    a.cyl((-2.35, 0.45, 0.15), (0.45, 0.45, 0.15), 0.035, "gunmetal", 6)
+    for bx in (-2.0, -1.0, 0.0):
         a.box((bx, 0.45, 0.1), (0.07, 0.09, 0.06), "gunmetal", 0.01)
+    # wall unit left of the window: small screen and keypad, like the target
+    a.box((-1.12, 1.28, 0.08), (0.2, 0.34, 0.06), "gunmetal", 0.02)
+    a.box((-1.12, 1.36, 0.115), (0.12, 0.1, 0.012), "screen_green", 0.0)
+    for k in range(3):
+        a.box((-1.12, 1.2 - k * 0.06, 0.115), (0.12, 0.035, 0.01), "metal_grey", 0.005)
 
-    # ---- Window: stepped octagonal frames, dark glass, a few stars
-    a.box((0, 1.52, 0.0), (1.22, 0.96, 0.01), "glass_teal", 0.0)
-    ring(a, 0.0, 1.52, 0.0, 0.07, (0.66, 0.54, 0.18), (0.56, 0.44, 0.13), "metal_grey")
-    ring(a, 0.0, 1.52, 0.07, 0.06, (0.76, 0.64, 0.2), (0.6, 0.48, 0.14), "panel_light")
+    # ---- Window: stepped octagonal frames, dark glass, stars, a nebula smudge
+    a.box((-0.45, 1.52, 0.0), (1.22, 0.96, 0.01), "glass_teal", 0.0)
+    ring(a, -0.45, 1.52, 0.0, 0.07, (0.66, 0.54, 0.18), (0.56, 0.44, 0.13), "metal_grey")
+    ring(a, -0.45, 1.52, 0.07, 0.06, (0.76, 0.64, 0.2), (0.6, 0.48, 0.14), "panel_light")
     for sx, sy in (
         (-0.3, 1.7),
         (0.1, 1.45),
@@ -229,13 +289,22 @@ def build(a: Acc) -> None:
         (-0.1, 1.38),
         (0.25, 1.35),
         (-0.35, 1.5),
+        (0.0, 1.62),
+        (-0.2, 1.3),
     ):
-        a.box((sx, sy, 0.012), (0.018, 0.018, 0.006), "teal_glow", 0.0)
+        a.box((-0.45 + sx, sy, 0.012), (0.016, 0.016, 0.006), "teal_glow", 0.0)
+    for k in range(4):  # window sill clutter
+        a.box(
+            (-0.8 + k * 0.1, 1.17 + 0.03, 0.2),
+            (0.07, 0.06, 0.07),
+            ("book_red", "book_blue", "wood_brown", "cream_plastic")[k],
+            0.01,
+        )
 
-    # ---- Leaning upper wall: two rows of cabinets per column
+    # ---- Leaning upper wall: two rows of cabinets per column, handles, rivets, seams
     slope_len = math.hypot(SLOPE_TOP[0] - SLOPE_BASE[0], SLOPE_TOP[1] - SLOPE_BASE[1])
     seg = (slope_len - 0.08) / 2
-    for px in (-1.2, 0.0, 1.2):
+    for px in (-1.8, -0.6, 0.6, 1.8):
         for k in range(2):
             m = on_slope((k * (seg + 0.03) + seg / 2 + 0.04) / slope_len) + Vector((0.045, 0))
             a.box(
@@ -258,8 +327,15 @@ def build(a: Acc) -> None:
                     0.0,
                     rot=(SLOPE_DEG, 0, 0),
                 )
+                a.box(
+                    (px + sx * 0.5, r.y - seg / 2 + 0.1, r.x + 0.06),
+                    (0.03, 0.03, 0.025),
+                    "gunmetal",
+                    0.0,
+                    rot=(SLOPE_DEG, 0, 0),
+                )
 
-    # ---- Ribs: stepped chamfer frames following the lean, with a handle rail
+    # ---- Ribs with handle rail
     for sx in (-1, 1):
         for width, depth in ((0.3, 0.2), (0.17, 0.42)):
             x0 = sx * XW if sx > 0 else sx * (XW + width)
@@ -277,133 +353,120 @@ def build(a: Acc) -> None:
         for y in (1.0, 1.7):
             a.cyl((hx, y, 0.42), (hx, y, 0.5), 0.04, "gunmetal", 6)
 
-    # ---- Ceiling, tube-light housing with end caps, warm under-cabinet strips
+    # ---- Ceiling: slab, panel seams, two tube lights, conduits
     a.box((0, 3.3, 0.55), (2 * XW + 0.3, 0.14, 1.2), "metal_grey", 0.03)
-    a.box((0, 3.215, 0.42), (3.3, 0.08, 0.3), "gunmetal", 0.02)
-    a.box((0, 3.165, 0.42), (3.0, 0.03, 0.18), "teal_glow", 0.0)
-    for sx in (-1, 1):
-        a.box((sx * 1.62, 3.19, 0.42), (0.08, 0.1, 0.32), "gunmetal", 0.015)
-    for ax in (-1.0, 0.0, 1.0):
-        a.box((ax, 2.04, 0.13), (0.8, 0.035, 0.05), "amber_glow", 0.0)
-    a.cyl((-1.7, 3.12, 1.05), (1.7, 3.12, 1.05), 0.04, "gunmetal", 6)  # ceiling conduit
+    for cx in (-1.6, -0.5, 0.6, 1.7):
+        a.box((cx, 3.22, 0.85), (1.0, 0.012, 0.01), "gunmetal", 0.0)
+    for cx, ln in ((-0.9, 2.3), (1.45, 1.8)):
+        a.box((cx, 3.215, 0.42), (ln, 0.08, 0.3), "gunmetal", 0.02)
+        a.box((cx, 3.165, 0.42), (ln - 0.3, 0.03, 0.18), "teal_glow", 0.0)
+        for sx in (-1, 1):
+            a.box((cx + sx * (ln / 2 - 0.04), 3.19, 0.42), (0.08, 0.1, 0.32), "gunmetal", 0.015)
+    for ax in (-1.6, -0.6, 0.5, 1.5):
+        a.box((ax, 2.04, 0.13), (0.7, 0.035, 0.05), "amber_glow", 0.0)
+    a.cyl((-2.3, 3.12, 1.05), (2.3, 3.12, 1.05), 0.04, "gunmetal", 6)
+    a.cyl((-2.3, 3.04, 1.15), (2.3, 3.04, 1.15), 0.03, "metal_grey", 6)
+    for bx in (-1.8, -0.4, 1.0, 2.2):
+        a.box((bx, 3.09, 1.1), (0.06, 0.1, 0.16), "gunmetal", 0.008)
 
-    # ---- Desk corner: top, support with vent, stool, CRT, keyboard, shelf, books, plant
-    a.extrude(
-        [
-            (-1.78, 0.9, 0.02),
-            (-0.72, 0.9, 0.02),
-            (-0.72, 0.9, 0.52),
-            (-0.98, 0.9, 0.78),
-            (-1.78, 0.9, 0.78),
-        ],
-        (0, 0.05, 0),
-        "panel_light",
-        0.02,
-    )
-    a.box((-1.4, 0.45, 0.36), (0.72, 0.9, 0.66), "metal_grey", 0.025)
-    for i in range(6):
-        a.box((-1.4, 0.55 + i * 0.05, 0.7), (0.4, 0.02, 0.012), "gunmetal", 0.0)
-    a.box((-1.2, 1.05, 0.3), (0.52, 0.12, 0.4), "panel_light", 0.02)  # base unit
-    a.box((-1.2, 1.28, 0.32), (0.44, 0.38, 0.36), "panel_light", 0.04)  # CRT body
-    a.box((-1.2, 1.26, 0.08), (0.3, 0.28, 0.2), "panel_light", 0.03)  # CRT back
-    a.box((-1.2, 1.3, 0.505), (0.32, 0.25, 0.012), "teal_glow", 0.0)
+    # ---- Desk corner: top with edge band, support with vent, stool, old computer, keyboard, mug, shelf, books, plant
+    top = [
+        (-2.38, 0.9, 0.02),
+        (-1.2, 0.9, 0.02),
+        (-1.2, 0.9, 0.52),
+        (-1.5, 0.9, 0.8),
+        (-2.38, 0.9, 0.8),
+    ]
+    a.extrude(top, (0, 0.05, 0), "panel_light", 0.02)
+    a.extrude([(x, 0.885, z) for x, _, z in top], (0, 0.018, 0), "wood_brown", 0.0)
+    a.box((-1.95, 0.45, 0.36), (0.75, 0.9, 0.66), "metal_grey", 0.025)
+    for i in range(7):
+        a.box((-1.95, 0.52 + i * 0.05, 0.7), (0.42, 0.02, 0.012), "gunmetal", 0.0)
+    a.box((-1.75, 1.05, 0.3), (0.52, 0.12, 0.4), "cream_plastic", 0.02)
+    a.box((-1.75, 1.28, 0.32), (0.44, 0.38, 0.36), "cream_plastic", 0.04)
+    a.box((-1.75, 1.26, 0.08), (0.3, 0.28, 0.2), "cream_plastic", 0.03)
+    a.box((-1.75, 1.3, 0.505), (0.32, 0.25, 0.012), "screen_green", 0.0)
     for k in range(3):
-        a.box((-1.28, 1.24 + k * 0.07, 0.514), (0.16 - k * 0.03, 0.02, 0.005), "gunmetal", 0.0)
-    a.box((-1.12, 0.945, 0.62), (0.4, 0.03, 0.14), "panel_light", 0.01, rot=(-8, 0, 0))  # keyboard
+        a.box((-1.83, 1.24 + k * 0.07, 0.514), (0.16 - k * 0.03, 0.02, 0.005), "gunmetal", 0.0)
+    for k in range(3):  # floppy slot, buttons
+        a.box((-1.9 + k * 0.1, 1.05, 0.505), (0.06, 0.012, 0.005), "gunmetal", 0.0)
+    a.box((-1.65, 0.945, 0.64), (0.42, 0.03, 0.15), "cream_plastic", 0.01, rot=(-8, 0, 0))
     for r in range(3):
-        a.box((-1.12, 0.968 + r * 0.004, 0.58 + r * 0.04), (0.36, 0.008, 0.025), "gunmetal", 0.0)
-    a.cyl((-1.05, 0.0, 1.15), (-1.05, 0.5, 1.15), 0.045, "gunmetal", 6)  # stool
-    a.cyl((-1.05, 0.5, 1.15), (-1.05, 0.58, 1.15), 0.18, "metal_grey", 8)
-    a.box((-1.3, 1.82, 0.13), (1.0, 0.035, 0.24), "panel_light", 0.01)  # shelf + brackets
-    for sx in (-0.7, -1.7):
+        for c in range(9):
+            a.box(
+                (-1.82 + c * 0.04, 0.962 + r * 0.004, 0.585 + r * 0.04),
+                (0.03, 0.01, 0.03),
+                "gunmetal",
+                0.0,
+                rot=(-8, 0, 0),
+            )
+    a.box((-1.3, 0.935, 0.62), (0.07, 0.025, 0.1), "cream_plastic", 0.01)  # mouse
+    a.cyl((-1.38, 0.935, 0.3), (-1.38, 1.02, 0.3), 0.04, "cream_plastic", 8)  # mug
+    a.cyl((-1.38, 1.02, 0.3), (-1.38, 1.025, 0.3), 0.032, "wood_brown", 8)
+    a.cyl((-1.55, 0.0, 1.2), (-1.55, 0.5, 1.2), 0.045, "gunmetal", 6)  # stool
+    a.cyl((-1.55, 0.5, 1.2), (-1.55, 0.58, 1.2), 0.18, "metal_grey", 8)
+    a.cyl((-1.55, 0.58, 1.2), (-1.55, 0.6, 1.2), 0.16, "cream_plastic", 8)
+    a.box(
+        (-1.8, 1.82, 0.13), (1.1, 0.035, 0.24), "wood_brown", 0.01
+    )  # shelf with brackets and books
+    for sx in (-1.3, -2.3):
         a.box((sx, 1.76, 0.1), (0.03, 0.12, 0.18), "gunmetal", 0.005)
     for k, (bw, bh, bm) in enumerate(
         (
-            (0.05, 0.26, "gunmetal"),
-            (0.07, 0.3, "hazard_yellow"),
-            (0.06, 0.24, "panel_light"),
-            (0.05, 0.28, "metal_grey"),
+            (0.05, 0.26, "book_red"),
+            (0.07, 0.3, "book_blue"),
+            (0.06, 0.24, "hazard_yellow"),
+            (0.05, 0.28, "cream_plastic"),
+            (0.06, 0.22, "book_red"),
         )
     ):
-        a.box((-1.68 + k * 0.08, 1.8 + bh / 2 + 0.01, 0.12), (bw, bh, 0.15), bm, 0.008)
-    a.cyl((-0.82, 0.95, 0.45), (-0.82, 1.05, 0.45), 0.07, "gunmetal", 7, r2=0.09)  # plant pot
-    for k in range(5):
-        ang = k * 72.0
-        lx = -0.82 + 0.05 * math.cos(math.radians(ang))
-        lz = 0.45 + 0.05 * math.sin(math.radians(ang))
+        a.box((-2.25 + k * 0.08, 1.84 + bh / 2, 0.12), (bw, bh, 0.15), bm, 0.008)
+    a.box((-1.75, 1.89, 0.13), (0.14, 0.1, 0.12), "wood_brown", 0.01)
+    a.cyl((-1.25, 0.95, 0.4), (-1.25, 1.05, 0.4), 0.065, "gunmetal", 7, r2=0.085)  # plant
+    for k in range(8):
+        ang = k * 45.0
+        lx = -1.25 + 0.05 * math.cos(math.radians(ang))
+        lz = 0.4 + 0.05 * math.sin(math.radians(ang))
         a.box(
-            (lx, 1.2, lz),
-            (0.05, 0.22, 0.02),
+            (lx, 1.2 + (k % 2) * 0.04, lz),
+            (0.06, 0.24, 0.02),
             "leaf_green",
             0.0,
-            rot=(20 * math.sin(math.radians(ang)), 0, -20 * math.cos(math.radians(ang))),
+            rot=(22 * math.sin(math.radians(ang)), ang, -22 * math.cos(math.radians(ang))),
         )
-
-    # ---- Right console: body, sloped top, controls, wall screen, junction box, cables
-    body = [
-        (0.0, 0.0, 0.05),
-        (0.0, 0.0, 0.78),
-        (0.0, 0.82, 0.78),
-        (0.0, 1.14, 0.38),
-        (0.0, 1.14, 0.05),
-    ]
-    a.extrude([(0.65, y, z) for _, y, z in body], (1.1, 0, 0), "metal_grey", 0.03)
-    a.box((1.2, 0.3, 0.45), (1.1, 0.12, 0.62), "gunmetal", 0.0)
-    slope_a, slope_b = Vector((0.78, 0.82)), Vector((0.38, 1.14))
-    tilt = math.degrees(math.atan2(0.32, 0.4))
-    n = Vector((0.32, 0.4)).normalized()
-
-    def sp(u: float, x: float, lift: float = 0.0) -> tuple[float, float, float]:
-        p = slope_a + (slope_b - slope_a) * u
-        return (x, p.y + n.y * lift, p.x + n.x * lift)
-
-    a.box(sp(0.5, 1.2, 0.012), (1.0, 0.025, 0.5), "panel_light", 0.012, rot=(tilt, 0, 0))
-    for row in range(2):
-        for col in range(3):
-            a.box(
-                sp(0.25 + row * 0.22, 0.85 + col * 0.12, 0.03),
-                (0.07, 0.035, 0.07),
-                "gunmetal",
-                0.01,
-                rot=(tilt, 0, 0),
-            )
-    for k, mat in enumerate(("amber_glow", "teal_glow", "amber_glow")):
-        a.box(sp(0.82, 0.85 + k * 0.1, 0.03), (0.06, 0.04, 0.06), mat, 0.01, rot=(tilt, 0, 0))
-    for k, gx in enumerate((1.3, 1.55)):
-        p = Vector(sp(0.55, gx, 0.012))
-        q = p + Vector((0, n.y, n.x)) * 0.03
-        a.cyl(p, q, 0.09, "gunmetal", 8)
-        a.cyl(
-            q, q + Vector((0, n.y, n.x)) * 0.012, 0.065, "teal_glow" if k == 0 else "amber_glow", 8
-        )
-    for k in range(2):
-        a.box(sp(0.2, 1.3 + k * 0.25, 0.02), (0.05, 0.015, 0.3), "gunmetal", 0.0, rot=(tilt, 0, 0))
-        a.box(
-            sp(0.3 + k * 0.12, 1.3 + k * 0.25, 0.04),
-            (0.1, 0.03, 0.05),
-            "panel_light",
-            0.01,
-            rot=(tilt, 0, 0),
-        )
-    a.box((1.12, 1.62, 0.1), (0.62, 0.42, 0.07), "gunmetal", 0.02)  # wall screen
-    a.box((1.12, 1.62, 0.142), (0.5, 0.32, 0.012), "teal_glow", 0.0)
-    for k in range(3):
-        a.box((1.04, 1.52 + k * 0.1, 0.152), (0.3 - 0.06 * k, 0.018, 0.006), "gunmetal", 0.0)
-    a.box((1.55, 1.6, 0.1), (0.3, 0.34, 0.1), "gunmetal", 0.02)  # junction box
-    for k in range(3):
-        a.box((1.47 + k * 0.08, 1.7, 0.155), (0.04, 0.04, 0.015), "amber_glow", 0.0)
-    for pts in (
-        [(1.5, 1.42, 0.15), (1.5, 1.2, 0.28), (1.45, 1.0, 0.42), (1.4, 0.86, 0.56)],
-        [(1.6, 1.42, 0.15), (1.64, 1.2, 0.3), (1.65, 1.0, 0.46), (1.62, 0.86, 0.6)],
+    # pinned photos and notes beside the screen
+    for px, py, mt in (
+        (-2.3, 1.55, "cream_plastic"),
+        (-2.18, 1.45, "book_blue"),
+        (-2.3, 1.38, "book_red"),
     ):
-        for p, q in zip(pts, pts[1:], strict=False):
-            a.cyl(p, q, 0.025, "gunmetal", 5)
+        a.box((px, py, 0.075), (0.09, 0.11, 0.006), mt, 0.0)
 
-    # ---- Cargo case with straps and latches on the floor
-    a.box((1.2, 0.2, 1.7), (0.7, 0.4, 0.46), "panel_light", 0.05)
+    # ---- Bunk niche: end panels, lintel, back shelf lamp, drawers, bed, pillow, blanket
+    a.box((0.55, 0.9, 0.5), (0.1, 1.8, 1.0), "metal_grey", 0.02)
+    a.box((2.3, 0.9, 0.5), (0.1, 1.8, 1.0), "metal_grey", 0.02)
+    a.box((1.425, 1.62, 0.5), (1.85, 0.22, 1.0), "panel_light", 0.03)
+    a.box((1.425, 0.9, 0.02), (1.75, 1.35, 0.04), "panel_light", 0.02)  # niche back
+    ring(a, 1.425, 0.9, 0.98, 0.04, (0.98, 0.92, 0.28), (0.9, 0.84, 0.22), "metal_grey")
+    a.box((1.425, 0.2, 0.5), (1.75, 0.4, 0.96), "metal_grey", 0.025)  # base with drawers
+    for dx in (1.0, 1.85):
+        a.box((dx, 0.2, 0.985), (0.78, 0.3, 0.03), "gunmetal", 0.015)
+        a.box((dx, 0.26, 1.01), (0.26, 0.04, 0.03), "metal_grey", 0.01)
+    a.box((1.425, 0.46, 0.5), (1.65, 0.12, 0.85), "cream_plastic", 0.03)  # mattress
+    lumpy(a, (1.62, 0.55, 0.52), (1.2, 0.08, 0.8), 8, 5, 0.025, "blue_cloth", 5)  # folded blanket
+    a.box((0.88, 0.56, 0.5), (0.34, 0.1, 0.5), "cream_plastic", 0.04, rot=(0, 0, 4))  # pillow
+    a.box((1.42, 1.1, 0.08), (0.34, 0.16, 0.12), "gunmetal", 0.02)  # little reading light cove
+    a.box((1.42, 1.07, 0.145), (0.24, 0.03, 0.012), "amber_glow", 0.0)
+    a.box((2.1, 1.0, 0.08), (0.34, 0.26, 0.1), "gunmetal", 0.02)  # wall cubby with a tin
+    a.box((2.1, 0.94, 0.12), (0.2, 0.08, 0.08), "rust_orange", 0.015)
+    a.box((0.75, 0.82, 0.07), (0.16, 0.2, 0.05), "metal_grey", 0.01)  # headboard plate
+
+    # ---- Cargo case, small floor props
+    a.box((0.1, 0.2, 1.95), (0.7, 0.4, 0.46), "panel_light", 0.05)
     for sx in (-0.18, 0.18):
-        a.box((1.2 + sx, 0.205, 1.7), (0.06, 0.42, 0.48), "gunmetal", 0.01)
-    a.box((1.2, 0.22, 1.935), (0.12, 0.1, 0.03), "metal_grey", 0.01)
+        a.box((0.1 + sx, 0.205, 1.95), (0.06, 0.42, 0.48), "gunmetal", 0.01)
+    a.box((0.1, 0.22, 2.185), (0.12, 0.1, 0.03), "metal_grey", 0.01)
+    a.box((0.1, 0.405, 2.19), (0.2, 0.1, 0.012), "hazard_yellow", 0.0)
 
 
 def main() -> None:
@@ -411,7 +474,7 @@ def main() -> None:
     mats = nullfront_export.ensure_palette_materials()
     acc = Acc()
     build(acc)
-    root = bpy.data.objects.new("ship_style_bay", None)
+    root = bpy.data.objects.new("ship_room_style_bay", None)
     bpy.context.scene.collection.objects.link(root)
     for name, bm in acc.b.items():
         me = bpy.data.meshes.new(f"Part_{name}")

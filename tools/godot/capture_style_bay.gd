@@ -6,13 +6,13 @@ extends SceneTree
 const OUT_DIR := "/run/media/michael/Code/nullfront/_shots"
 const PAINTED := preload("res://assets/materials/painted_flat.gdshader")
 const INK := preload("res://assets/materials/ink_outline.gdshader")
-const BAY := preload("res://assets/models/ship/ship_style_bay.glb")
+const BAY := preload("res://assets/models/ship/ship_room_style_bay.glb")
 
 const VIEWS := {
-	"bay_front": [Vector3(0.0, 1.6, 3.9), Vector3(0.0, 1.5, 0.0), 72.0],
-	"bay_left": [Vector3(-1.2, 1.5, 3.4), Vector3(0.0, 1.45, 0.0), 75.0],
-	"bay_high": [Vector3(-2.6, 3.4, 4.6), Vector3(0.1, 1.2, 0.2), 55.0],
-	"bay_console": [Vector3(1.4, 1.6, 2.6), Vector3(1.2, 1.0, 0.3), 65.0],
+	"bay_front": [Vector3(0.0, 1.6, 4.6), Vector3(0.0, 1.5, 0.0), 78.0],
+	"bay_left": [Vector3(-2.2, 1.5, 3.2), Vector3(-0.6, 1.3, 0.0), 78.0],
+	"bay_right": [Vector3(1.6, 1.5, 3.4), Vector3(1.2, 1.0, 0.2), 78.0],
+	"bay_high": [Vector3(-3.0, 3.6, 5.0), Vector3(0.1, 1.2, 0.2), 60.0],
 }
 
 

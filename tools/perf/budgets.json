@@ -4,6 +4,7 @@
   "assets": {
     "_doc": "One exported model (.glb), by the category prefix of its file name. triangles: all meshes in the file, children included. surfaces: mesh surfaces, about one draw call each (plus one per shadow pass). materials: distinct materials.",
     "default": { "triangles": 5000, "surfaces": 8, "materials": 8 },
+    "ship_room_": { "triangles": 30000, "surfaces": 24, "materials": 24 },
     "ship_": { "triangles": 6000, "surfaces": 12, "materials": 8 },
     "prop_": { "triangles": 6000, "surfaces": 24, "materials": 12 },
     "crew_": { "triangles": 8000, "surfaces": 12, "materials": 8 },
