@@ -70,3 +70,27 @@ Treated as inspiration only (it is outlined and cartoon; our style is soft paint
 - Collision: each chair is a small base-post box only (0.35 x 0.35), so players can slide past the seat backs; the existing console boxes are unchanged.
 - Check at build time: the helm and console "approach" prompts (range 1.6 m) still trigger when standing beside a chair.
 - Later (not now): sitting down as a player action, which would be a new mechanic and needs the GDD first.
+
+## 8. Revision for Michael's blueprint ("Multi-crew helm / bridge", option A, awaiting approval)
+
+Not approved yet. No hull or layout change until he says so.
+
+**Envelope.** 9.4 m long, 7.2 m beam, 3.1 m high (was 15.5 x 8 x 5). Keep the aft wall where it is (z = -14) so corridor joins stay; the nose ends at about z = -23.4 instead of -29.5. This replaces the PR 116 nose outline.
+
+**Top-down sketch:** `docs/art/bridge_room/blueprint_layout.png` (local frame: aft wall z = 0, nose z = -9.4, +x = starboard).
+
+| Zone | Object | Position (x, z) | Notes |
+|---|---|---|---|
+| Nose | Pilot station (helm) | (0.85, -8.5) | wraparound console, reuses the helm model's parts, keeps the drive controls |
+| Nose | Co-pilot / shields station | (-0.85, -8.5) | read-out and shield controls |
+| Nose | Pilot seat, co-pilot seat | (0.8, -7.2), (-0.8, -7.2) | seats 1 and 2 |
+| Bulkhead | Access bulkhead, 1.8 m door | z = -5.5 | separates nose from aft section |
+| Aft, starboard | Sensor and scanner console | (3.1, -5.0) | takes the star map |
+| Aft, starboard | Systems and power console | (3.2, -2.6) | read-out only; reactor controls stay in Engineering |
+| Aft, port | Tactical / comms console | (-3.1, -5.0) | |
+| Centre | Holo table | (0, -3.0) | decoration |
+| Aft corners | Crew seats 3 and 4 | (2.85, -1.15), (-2.85, -1.15) | four seats in total |
+| Aft wall | Airlock doors to planning room | (0, 0) | 1.8 m wide, hazard striping |
+
+Open choice: where the existing Time and Fuel Planner station goes (blueprint puts planning in the next room).
+Rules unchanged: collision separate from visuals, parts looked up by name, required-parts test per prop.
