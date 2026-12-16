@@ -6,6 +6,7 @@ python -m unittest discover -s tools/blender/tests
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from itertools import combinations
@@ -145,6 +146,34 @@ class BridgeLayoutTests(unittest.TestCase):
             self.assertTrue(parts, f"prop_bridge_{model} is missing from the manifest")
             for name in bay_parts if model.startswith("bay_") else REQUIRED[model]:
                 self.assertIn(name, parts, f"prop_bridge_{model} has no part '{name}'")
+
+
+class BridgeStationTests(unittest.TestCase):
+    def test_ship_scene_stations_match_the_plan(self) -> None:
+        """ship.tscn holds the three station transforms by hand; they must sit on the plan's bays."""
+        text = (MANIFEST.parents[3] / "scenes" / "ship" / "ship.tscn").read_text()
+        for f in bl.FIXED:
+            node = {
+                "helm_console": "HelmConsole",
+                "console_port": "ConsolePort",
+                "console_starboard": "ConsoleStarboard",
+            }[f["id"]]
+            m = re.search(rf'\[node name="{node}"[^\n]*\ntransform = Transform3D\(([^)]*)\)', text)
+            self.assertIsNotNone(m, node)
+            v = [float(t) for t in m.group(1).split(",")]
+            self.assertAlmostEqual(v[9], f["x"], 2, f"{node} x")
+            self.assertAlmostEqual(v[11], f["z"], 2, f"{node} z")
+
+    def test_neighbouring_bays_differ(self) -> None:
+        manifest = json.loads(MANIFEST.read_text())
+        runs: dict[str, list] = {}
+        for b in bl.runs():
+            if not b["code"].startswith("STN") and b["code"] != "GAP":
+                runs.setdefault(b["run"], []).append(b["id"])
+        for ids in runs.values():
+            for a, b in zip(ids, ids[1:], strict=False):
+                ma, mb = manifest[f"prop_bridge_bay_{a}"], manifest[f"prop_bridge_bay_{b}"]
+                self.assertNotEqual(ma, mb, f"{a} and {b} have identical parts")
 
 
 class BridgeTrimTests(unittest.TestCase):

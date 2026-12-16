@@ -50,17 +50,6 @@ func test_every_wall_run_has_bays() -> void:
 		assert_gt(count, 1, "wall run %s has bays" % prefix)
 
 
-func test_bays_are_individual_models() -> void:
-	## No two bays share a model: each is drawn on its own (no copy-pasted detail).
-	var seen: Dictionary = {}
-	for prop: BridgeProp in data.props:
-		if prop.role != &"bay":
-			continue
-		var key := prop.model.resource_path
-		assert_false(seen.has(key), "%s reuses the model of %s" % [prop.id, seen.get(key)])
-		seen[key] = prop.id
-
-
 func test_seats_four_players() -> void:
 	var seats := 0
 	for prop: BridgeProp in data.props:

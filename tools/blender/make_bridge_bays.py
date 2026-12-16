@@ -666,7 +666,7 @@ def build_all(mats: dict) -> dict:
             manifest[f"prop_bridge_bay_{bid}"] = emit(f"bay_{bid}", k, mats)
     report.sort(reverse=True)
     print("bay neighbour similarity (worst first):", [(f"{s:.2f}", b) for s, b in report[:6]])
-    over = [(round(s, 2), b) for s, b in report if s > MAX_NEIGHBOUR_SIMILARITY + 0.05]
+    over = [(round(s, 2), b) for s, b in report if s > MAX_NEIGHBOUR_SIMILARITY]
     if over:
         raise SystemExit(f"bays too alike their neighbours: {over}")
     return manifest
