@@ -29,6 +29,8 @@ const FLASH_TIME := 2.0
 @export var spawn_point: Marker3D
 ## The bridge star map console (Main binds its chart to the star system).
 @export var star_map: Console
+## The Time & Fuel Planner console (Main binds it to the star map's pick).
+@export var planner: Console
 
 var _flash_left := 0.0
 

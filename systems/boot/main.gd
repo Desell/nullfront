@@ -52,6 +52,13 @@ func _ready() -> void:
 			chart.destination_selected.connect(exterior.universe.set_destination)
 	else:
 		push_error("Main: the ship has no star map screen; the chart stays empty")
+	var planner: PlannerScreen = null
+	if ship.planner and ship.planner.screen:
+		planner = ship.planner.screen.content as PlannerScreen
+	if planner:
+		planner.bind(current_system, ship.flight, chart)
+	else:
+		push_error("Main: the ship has no planner screen; it stays empty")
 	ship.helm.pilot_changed.connect(_on_pilot_changed)
 	for node: Node in get_tree().get_nodes_in_group(Console.CONSOLES_GROUP):
 		var console := node as Console

@@ -36,6 +36,7 @@
 [ext_resource type="Material" path="res://assets/materials/palette/hazard_black.tres" id="32"]
 [ext_resource type="PackedScene" path="res://scenes/props/console.tscn" id="50_console"]
 [ext_resource type="PackedScene" path="res://scenes/ui/star_map_screen.tscn" id="51_star_map"]
+[ext_resource type="PackedScene" path="res://scenes/ui/planner_screen.tscn" id="52_planner"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1.6, 1.0, 0.8)
@@ -374,7 +375,7 @@ size = Vector3(0.12, 0.008, 4.0)
 material = ExtResource("25")
 size = Vector3(0.12, 0.008, 4.0)
 
-[node name="Ship" type="Node3D" node_paths=PackedStringArray("greybox", "power_grid", "helm", "flight", "drive_screen", "spawn_point", "star_map")]
+[node name="Ship" type="Node3D" node_paths=PackedStringArray("greybox", "power_grid", "helm", "flight", "drive_screen", "spawn_point", "star_map", "planner")]
 script = ExtResource("1")
 greybox = NodePath("Greybox")
 power_grid = NodePath("PowerGrid")
@@ -383,6 +384,7 @@ flight = NodePath("Flight")
 drive_screen = NodePath("Bridge/DriveScreen")
 spawn_point = NodePath("PlayerSpawn")
 star_map = NodePath("Bridge/StarMap")
+planner = NodePath("Bridge/Planner")
 
 [node name="Greybox" type="Node3D" parent="."]
 script = ExtResource("2")
@@ -449,7 +451,7 @@ transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 3.4, 0, 
 label = "Time & Fuel Planner"
 
 [node name="Screen" parent="Bridge/Planner" index="0"]
-lines = PackedStringArray("NO PLAN DATA")
+content_scene = ExtResource("52_planner")
 
 [node name="DriveScreen" type="Label3D" parent="Bridge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -20.57)
