@@ -228,7 +228,7 @@ def build(a: Acc) -> None:
         [(0.95, 1.4, 0.15), (1.02, 1.2, 0.26), (1.1, 1.0, 0.34), (1.12, 0.82, 0.5)],
     ]
     for pts in cable_pts:
-        for p, q in zip(pts, pts[1:]):
+        for p, q in zip(pts, pts[1:], strict=False):
             a.cyl(p, q, 0.028, "rust_orange", 5)
 
     # Console: body, sloped top, controls

@@ -107,7 +107,7 @@ class Study:
         for z, wt, wb, yt, yb in sections:
             pts = [(-wb, yb, z), (wb, yb, z), (wt, yt, z), (-wt, yt, z)]
             rings.append([bm.verts.new(g(v)) for v in pts])
-        for a, b in zip(rings, rings[1:]):
+        for a, b in zip(rings, rings[1:], strict=False):
             for i in range(4):
                 j = (i + 1) % 4
                 bm.faces.new((a[i], a[j], b[j], b[i]))
