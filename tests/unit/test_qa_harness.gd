@@ -124,7 +124,7 @@ func _kinds() -> Array:
 
 
 func _go_to_helm() -> String:
-	for z: float in [-8.0, -16.0, -18.6]:
+	for z: float in [-8.0, -16.0, -21.6]:
 		var why := await bot.walk_to(0, z)
 		if why != "":
 			return why

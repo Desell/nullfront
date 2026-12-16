@@ -408,7 +408,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -4.5)
 [node name="Bridge" type="Node3D" parent="."]
 
 [node name="HelmConsole" type="StaticBody3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23.4)
 collision_layer = 1
 collision_mask = 0
 
@@ -419,7 +419,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_1")
 
 [node name="ConsolePort" type="StaticBody3D" parent="Bridge"]
-transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -3.4, 0, -20)
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.5, 0, -23)
 collision_layer = 1
 collision_mask = 0
 
@@ -430,7 +430,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_2")
 
 [node name="ConsoleStarboard" type="StaticBody3D" parent="Bridge"]
-transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 3.4, 0, -20)
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.5, 0, -23)
 collision_layer = 1
 collision_mask = 0
 
@@ -441,24 +441,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_3")
 
 [node name="Helm" parent="Bridge" instance=ExtResource("6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23.4)
 
 [node name="StarMap" parent="Bridge" instance=ExtResource("50_console")]
-transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -3.4, 0, -20)
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.5, 0, -23)
 label = "Star map"
 
 [node name="Screen" parent="Bridge/StarMap" index="0"]
 content_scene = ExtResource("51_star_map")
 
 [node name="Planner" parent="Bridge" instance=ExtResource("50_console")]
-transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 3.4, 0, -20)
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.5, 0, -23)
 label = "Time & Fuel Planner"
 
 [node name="Screen" parent="Bridge/Planner" index="0"]
 content_scene = ExtResource("52_planner")
 
 [node name="DriveScreen" type="Label3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -20.57)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -23.57)
 pixel_size = 0.0024
 modulate = Color(0.02, 0.16, 0.07, 1)
 outline_size = 0
@@ -476,25 +476,25 @@ text = "BRIDGE / HELM"
 double_sided = false
 
 [node name="LampPort" parent="Bridge" instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -2.5, 3.4, -17)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -2.5, 5.0, -20)
 
 [node name="Light" parent="Bridge/LampPort"]
 circuit_id = &"lights_bridge"
 
 [node name="LampStarboard" parent="Bridge" instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2.5, 3.4, -17)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2.5, 5.0, -20)
 
 [node name="Light" parent="Bridge/LampStarboard"]
 circuit_id = &"lights_bridge"
 
 [node name="ScreenGlow" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -19.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -22.6)
 light_color = Color(0.18, 0.77, 0.71, 1)
 light_energy = 0.6
 omni_range = 4.0
 
 [node name="LampFore" parent="Bridge" instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.5, -12)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 5.0, -15)
 
 [node name="Light" parent="Bridge/LampFore"]
 circuit_id = &"lights_bridge"

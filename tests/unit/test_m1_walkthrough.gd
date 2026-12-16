@@ -79,7 +79,7 @@ func test_done_when_walk_all_rooms_flip_breaker_fly_stars_move() -> void:
 	assert_true(await walk_to(0, -8), "cross the galley")
 	assert_true(await walk_to(0, -16), "through the fore hatch to the bridge")
 	# Take the helm and burn the main engine for 2 s
-	assert_true(await walk_to(0, -18.6), "step up to the helm")
+	assert_true(await walk_to(0, -21.6), "step up to the helm")
 	var helm := ship.helm
 	assert_true(await use(helm, Vector3(0, 1.0, 0)), "crosshair on the helm")
 	assert_eq(helm.get_pilot(), player.peer_id, "took the helm")
