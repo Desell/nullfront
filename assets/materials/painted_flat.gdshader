@@ -1,0 +1,53 @@
+// Flat-shaded palette look plus a hand-painted feel (docs/art/STYLE_BAY.md).
+//
+// Same hard facets as flat_shaded.gdshader, with world-space paint variation:
+// soft blotchy value noise, a dirt gradient toward the floor and faint
+// brush streaks. It needs no UVs, so every palette model gets it unchanged.
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec4 albedo : source_color = vec4(0.42, 0.43, 0.44, 1.0);
+uniform float roughness : hint_range(0.0, 1.0) = 0.7;
+uniform float metallic : hint_range(0.0, 1.0) = 0.3;
+uniform float emission_energy : hint_range(0.0, 16.0) = 0.0;
+uniform float paint_strength : hint_range(0.0, 0.5) = 0.16;
+uniform float dirt_height = 0.7;
+uniform float dirt_strength : hint_range(0.0, 1.0) = 0.35;
+
+varying vec3 world_pos;
+
+float hash(vec3 p) {
+	p = fract(p * 0.3183099 + 0.1);
+	p *= 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float vnoise(vec3 x) {
+	vec3 i = floor(x);
+	vec3 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+		f.z);
+}
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	NORMAL = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));
+	float blotch = vnoise(world_pos * 2.3) * 0.6 + vnoise(world_pos * 7.0) * 0.4;
+	float streak = vnoise(vec3(world_pos.x * 22.0, world_pos.y * 1.5, world_pos.z * 22.0));
+	float paint = (blotch - 0.5) * 2.0 * paint_strength + (streak - 0.5) * paint_strength * 0.5;
+	float dirt = (1.0 - smoothstep(0.0, dirt_height, world_pos.y)) * dirt_strength;
+	vec3 col = albedo.rgb * (1.0 + paint) * (1.0 - dirt * 0.5);
+	if (emission_energy > 0.0) {
+		col = albedo.rgb;
+	}
+	ALBEDO = col;
+	ROUGHNESS = roughness;
+	METALLIC = metallic;
+	EMISSION = albedo.rgb * emission_energy;
+}
