@@ -48,6 +48,8 @@ func _ready() -> void:
 		chart = ship.star_map.screen.content as StarMapScreen
 	if chart:
 		chart.bind(current_system, ship.flight)
+		if exterior.universe:
+			chart.destination_selected.connect(exterior.universe.set_destination)
 	else:
 		push_error("Main: the ship has no star map screen; the chart stays empty")
 	ship.helm.pilot_changed.connect(_on_pilot_changed)

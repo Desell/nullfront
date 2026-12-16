@@ -5,13 +5,21 @@ extends CrtScreen
 ## the star and each planet, live while it flies. Distances are to the
 ## body's surface, the gap the pilot has left to close.
 ##
-## Selecting a destination, its time and fuel cost, scan state and the
+## Its time and fuel cost, scan state and the
 ## jump are still to come (#72, #74, #76); until scans exist every body is
 ## shown unscanned.
+##
+## The pilot picks a destination planet with the numbered buttons under the
+## chart; it is marked on the chart and announced by destination_selected so
+## the exterior can label the same planet (SystemBodies).
 ##
 ## Owner: nobody; it draws the StarSystem and ShipFlight that boot hands
 ## to bind() and changes neither (CrtScreen contract). GDD §3 (Bridge:
 ## system star map), docs/UX.md §5.6.
+
+## Emitted when the pilot picks a destination planet (index into
+## system.planets) or clears it (-1).
+signal destination_selected(index: int)
 
 ## Seconds between distance refreshes.
 const REFRESH_SECONDS := 0.25
@@ -25,7 +33,12 @@ var system: StarSystem
 ## Where the ship is (null: no ship mark, no distances).
 var flight: ShipFlight
 
+## The chosen destination planet's index, or -1 for none.
+var selected_planet := -1
+
 var _chart: StarChart
+var _picker: HBoxContainer
+var _destination: Label
 var _list: GridContainer
 var _empty: Label
 var _distances: Array[Label] = []  # star first, then planets in order
@@ -56,6 +69,11 @@ func _ready() -> void:
 	_list.custom_minimum_size = Vector2(LIST_WIDTH, 0)
 	_list.add_theme_constant_override(&"h_separation", 18)
 	row.add_child(_list)
+	_destination = add_line("")
+	_picker = HBoxContainer.new()
+	_picker.name = "Picker"
+	_picker.add_theme_constant_override(&"separation", 12)
+	body.add_child(_picker)
 	_empty = add_line(tr(NO_DATA))
 	_rebuild()
 
@@ -74,6 +92,29 @@ func bind(new_system: StarSystem, ship_flight: ShipFlight) -> void:
 	flight = ship_flight
 	if is_node_ready():
 		_rebuild()
+
+
+## Picks planet `index` as the destination (-1 clears it; out of range is
+## refused) and tells listeners.
+func select_planet(index: int) -> void:
+	if system == null or index < -1 or index >= system.planets.size():
+		push_error("StarMapScreen: no planet %d to select" % index)
+		return
+	selected_planet = index
+	_chart.selected_planet = index
+	_chart.queue_redraw()
+	_destination.text = (
+		tr("DESTINATION: PLANET %d") % (index + 1) if index >= 0 else tr("DESTINATION: NONE")
+	)
+	destination_selected.emit(index)
+
+
+## The destination buttons' captions, in order (for tests and tools).
+func get_picker_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for button: Node in _picker.get_children():
+		texts.append((button as Button).text)
+	return texts
 
 
 ## Updates the ship mark and every distance from the ship's pose now.
@@ -117,8 +158,15 @@ func _rebuild() -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	_distances.clear()
+	for button: Node in _picker.get_children():
+		_picker.remove_child(button)
+		button.queue_free()
+	selected_planet = -1
+	_chart.selected_planet = -1
+	_destination.text = tr("DESTINATION: NONE")
 	var charted := system != null
 	_empty.visible = not charted
+	_destination.visible = charted
 	_chart.get_parent().visible = charted
 	_chart.set_system(system)
 	if not charted:
@@ -126,6 +174,9 @@ func _rebuild() -> void:
 	_add_row(tr("STAR"), token(&"ui_accent"), true)
 	for i: int in system.planets.size():
 		_add_row(tr("PLANET %d") % (i + 1), readout_color(), true)
+	for i: int in system.planets.size():
+		_add_pick(str(i + 1), i)
+	_add_pick(tr("CLEAR"), -1)
 	_add_row(tr("ANOMALIES"), token(&"ui_cyan"), false).text = str(system.anomalies.size())
 	refresh()
 
@@ -142,3 +193,10 @@ func _add_row(row_name: String, color: Color, distance: bool) -> Label:
 	if distance:
 		_distances.append(value)
 	return value
+
+
+## Adds a destination button that selects planet `index`.
+func _add_pick(caption: String, index: int) -> void:
+	var pick := add_button(caption)
+	pick.reparent(_picker)
+	pick.pressed.connect(select_planet.bind(index))

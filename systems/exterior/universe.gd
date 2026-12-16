@@ -85,6 +85,12 @@ func show_system(system: StarSystem) -> void:
 		rocks.set_lanes(lane_targets(system))
 
 
+## Labels planet `index` as the destination on the planets seen from the
+## ship (-1: none).
+func set_destination(index: int) -> void:
+	_bodies.set_destination(index)
+
+
 ## Where the crew may fly in `system` (star, planets, anomalies), in
 ## universe space; empty for null.
 static func lane_targets(system: StarSystem) -> PackedVector3Array:
