@@ -16,6 +16,12 @@ enum Side { NORTH, SOUTH, WEST, EAST }  # NORTH = -Z (bow), EAST = +X (starboard
 @export var is_room := false
 ## Floor footprint in metres: position = (min x, min z), size = (width x, depth z).
 @export var rect := Rect2()
+## Optional floor polygon (x, z) for a room that isn't a box; `rect` must then be
+## its bounding box. The side facing +Z (the south wall) must run along the rect.
+@export var outline := PackedVector2Array()
+## Optional modelled look of the room (a .glb with "Shell" and "Glass" parts,
+## see ShipGreybox). Collision and volumes are still built from rect/outline here.
+@export var shell: PackedScene
 ## Floor to ceiling, in metres.
 @export_range(0.5, 10.0, 0.1, "or_greater", "suffix:m") var height := 3.0
 ## Palette entry (assets/materials/palette/palette.json) for the walls.
@@ -52,4 +58,8 @@ func center() -> Vector3:
 
 
 func contains_point(point: Vector3) -> bool:
-	return rect.has_point(Vector2(point.x, point.z)) and point.y >= -0.5 and point.y <= height + 0.5
+	var flat := Vector2(point.x, point.z)
+	var inside := rect.has_point(flat)
+	if inside and not outline.is_empty():
+		inside = Geometry2D.is_point_in_polygon(flat, outline)
+	return inside and point.y >= -0.5 and point.y <= height + 0.5

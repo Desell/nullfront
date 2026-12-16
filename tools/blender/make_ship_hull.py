@@ -19,15 +19,19 @@ Saves art/blender/ship/ship_hull.blend (LFS) and exports assets/models/ship/ship
 from __future__ import annotations
 
 import math
+import re
 import sys
 from pathlib import Path
 
 import bpy  # must come before bmesh
+from mathutils import Vector
 import bmesh  # noqa: I001
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nullfront_export  # noqa: E402
+import ship_bridge_spec  # noqa: E402
 
+LAYOUT = Path(__file__).resolve().parents[2] / "data" / "ship" / "ship_layout.tres"
 BLEND = nullfront_export.BLENDER_SOURCE_ROOT / "ship" / "ship_hull.blend"
 
 SECTIONS = [
@@ -107,7 +111,6 @@ class Part:
 
     def build(self, parent):
         mesh = bpy.data.meshes.new(self.name)
-        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
         for f in self.bm.faces:
             f.smooth = False
         self.bm.to_mesh(mesh)
@@ -154,8 +157,6 @@ def model_hull(p: Part) -> None:
         half = 6.4 if z < -13.0 else 6.9
         p.box((0, (top - 0.8) / 2, z), (half * 2 + 0.2, top + 0.9, 0.5), "gunmetal")
     for sx in (-1, 1):
-        for z in (-8.0, 8.0, 20.0, 26.0):
-            p.box((sx * 6.98, 1.8, z), (0.2, 1.6, 2.4), "amber")
         p.hazard((sx * 6.99, 0.0, -17.0), (0.2, 0.7, 6.0), "z", 8)
         p.box((sx * 8.1, 0.6, 9.0), (3.6, 2.4, 3.2), "gunmetal")
         p.box((sx * 8.1, 1.9, 9.0), (3.0, 0.3, 2.6), "hazard_yellow")
@@ -321,6 +322,228 @@ def model_glow(p: Part) -> None:
         p.box((sx * 3.2, 6.4, -22.0), (0.6, 0.2, 2.0), "teal_glow")
 
 
+SIDE_ALONG_X = (0, 1)  # NORTH/SOUTH walls run along x; WEST/EAST along z
+CUT_OUT = 7.6  # window wells reach out past the flank armour
+
+
+def load_layout(path: Path = LAYOUT) -> list[dict]:
+    """Spaces and their windows from data/ship/ship_layout.tres (the one source)."""
+    text = path.read_text()
+    subs = {}
+    for m in re.finditer(
+        r'\[sub_resource type="Resource" id="(\w+)"\]\n(.*?)(?=\n\[|\Z)', text, re.S
+    ):
+        props = dict(re.findall(r"^(\w+) = (.+)$", m.group(2), re.M))
+        subs[m.group(1)] = props
+    layout = re.search(r"^spaces = .*$", text, re.M).group(0)
+    spaces = []
+    for sid in re.findall(r'SubResource\("(Space_\w+)"\)', layout):
+        pr = subs[sid]
+        x, z, w, d = (
+            float(v) for v in re.search(r"Rect2\((.*?)\)", pr["rect"]).group(1).split(",")
+        )
+        wins = []
+        for wid in re.findall(r'SubResource\("(Window_\d+)"\)', pr["windows"]):
+            wp = subs[wid]
+            wins.append({k: float(wp[k]) for k in ("side", "center", "width", "sill", "height")})
+        spaces.append({"id": pr["id"], "x0": x, "z0": z, "x1": x + w, "z1": z + d,
+                       "height": float(pr["height"]), "windows": wins})  # fmt: skip
+    return spaces
+
+
+def window_wells(spaces: list[dict], t: float = 0.2) -> list[dict]:
+    """One well per window, Godot ship space: a box from the room's outer wall
+    face out through the hull skin. `lo`/`hi` are x,y,z bounds."""
+    wells = []
+    for sp in spaces:
+        for win in sp["windows"]:
+            side, c, hw = int(win["side"]), win["center"], (win["width"] + 0.28) / 2
+            y0, y1 = win["sill"] - 0.14, win["sill"] + win["height"] + 0.14
+            wall = [sp["z0"] - t, sp["z1"] + t, sp["x0"] - t, sp["x1"] + t][side]
+            out = -1 if side in (0, 2) else 1
+            far = wall + out * (6.0 if side < 2 else CUT_OUT - abs(wall))
+            near = wall - out * 0.05  # a hair inside the wall so the cap is clean
+            a0, a1 = sorted((near, far))
+            if side in SIDE_ALONG_X:
+                lo, hi = (c - hw, y0, a0), (c + hw, y1, a1)
+            else:
+                lo, hi = (a0, y0, c - hw), (a1, y1, c + hw)
+            wells.append(
+                {"lo": lo, "hi": hi, "axis": 2 if side in SIDE_ALONG_X else 0, "cap": near}
+            )
+    return wells
+
+
+def _godot(v):
+    return (v.co.x, v.co.z, -v.co.y)
+
+
+def _islands(bm):
+    """Connected groups of faces (each part is a separate closed shell)."""
+    seen, groups = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        stack, group = [f], []
+        seen.add(f.index)
+        while stack:
+            cur = stack.pop()
+            group.append(cur)
+            for e in cur.edges:
+                for nb in e.link_faces:
+                    if nb.index not in seen:
+                        seen.add(nb.index)
+                        stack.append(nb)
+        groups.append(group)
+    return groups
+
+
+def _bounds(w: dict):
+    if "prism" in w:
+        xs, zs = [q[0] for q in w["prism"]], [q[1] for q in w["prism"]]
+        return (min(xs), w["y0"], min(zs)), (max(xs), w["y1"], max(zs))
+    return w["lo"], w["hi"]
+
+
+def _hits(group, wells, margin=0.01) -> bool:
+    pts = [_godot(v) for f in group for v in f.verts]
+    lo = [min(p[i] for p in pts) for i in range(3)]
+    hi = [max(p[i] for p in pts) for i in range(3)]
+    return any(
+        all(
+            lo[i] < _bounds(w)[1][i] + margin and hi[i] > _bounds(w)[0][i] - margin
+            for i in range(3)
+        )
+        for w in wells
+    )
+
+
+def bridge_wells() -> list[dict]:
+    """Wells for the bridge's windows (its model lives in make_ship_bridge.py)."""
+    wells = []
+    for w in ship_bridge_spec.WINDOWS:
+        (cx, cz), n, t = ship_bridge_spec.window_world(w)
+        hw = w["width"] / 2
+        y0, y1 = w["sill"] - 0.14, w["sill"] + w["height"] + 0.14
+        if abs(n[0]) > abs(n[1]):
+            sign = 1 if n[0] > 0 else -1
+            near, far = cx - sign * 0.4, sign * CUT_OUT
+            a0, a1 = sorted((near, far))
+            half = hw * abs(t[1]) + 0.14
+            lo, hi, axis = (a0, y0, cz - half), (a1, y1, cz + half), 0
+        else:
+            sign = 1 if n[1] > 0 else -1
+            near, far = cz - sign * 0.4, cz + sign * 6.0
+            a0, a1 = sorted((near, far))
+            half = hw * abs(t[0]) + 0.14
+            lo, hi, axis = (cx - half, y0, a0), (cx + half, y1, a1), 2
+        wells.append({"lo": lo, "hi": hi, "axis": axis, "cap": near})
+    return wells
+
+
+def bridge_cavity() -> dict:
+    """The bridge's room volume (to mid-wall), so the canopy block over it is
+    hollow inside but keeps its outer skin."""
+    h = ship_bridge_spec.HEIGHT + 0.1
+    return {"prism": ship_bridge_spec.outer_outline(0.1), "y0": 3.5, "y1": h}
+
+
+def cut(obj, wells: list[dict]) -> None:
+    """Boolean-subtract the wells from the shells they touch (the rest of the
+    part is left alone, so the triangle count stays low), then open each
+    well's inner end (delete the cap face) so the window looks into the room.
+    Backfaces are culled, so the hull's hollow inside never shows."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.faces.index_update()
+    hit = [f for g in _islands(bm) if _hits(g, wells) for f in g]
+    if not hit:
+        bm.free()
+        return
+    # Move the shells that get cut into their own mesh.
+    part = bmesh.new()
+    vmap = {}
+    for f in hit:
+        for v in f.verts:
+            if v.index not in vmap:
+                vmap[v.index] = part.verts.new(v.co)
+        try:
+            nf = part.faces.new([vmap[v.index] for v in f.verts])
+        except ValueError:  # a duplicate face left by an earlier cut
+            continue
+        nf.material_index = f.material_index
+    bmesh.ops.delete(bm, geom=hit, context="FACES")
+    pmesh = bpy.data.meshes.new("_part")
+    part.to_mesh(pmesh)
+    part.free()
+    for m in obj.data.materials:
+        pmesh.materials.append(m)
+    pobj = bpy.data.objects.new("_part", pmesh)
+    bpy.context.scene.collection.objects.link(pobj)
+
+    cbm = bmesh.new()
+    for w in wells:
+        if "prism" in w:
+            for y in (w["y0"], w["y1"]):
+                ring = [cbm.verts.new((x, -z, y)) for x, z in w["prism"]]
+                if y == w["y0"]:
+                    low = ring
+            high = ring
+            n = len(low)
+            faces = [
+                cbm.faces.new((low[i], low[(i + 1) % n], high[(i + 1) % n], high[i]))
+                for i in range(n)
+            ]
+            faces += [cbm.faces.new(low), cbm.faces.new(high)]
+            bmesh.ops.recalc_face_normals(cbm, faces=faces)
+            mid = sum((v.co for v in low + high), Vector()) / (2 * n)
+            out = sum(f.calc_area() * f.normal.dot(f.calc_center_median() - mid) for f in faces)
+            if out < 0:  # normals must face out of the prism for the boolean
+                bmesh.ops.reverse_faces(cbm, faces=faces)
+            continue
+        bmesh.ops.create_cube(cbm, size=1.0)
+        for v in cbm.verts[-8:]:
+            lo, hi = w["lo"], w["hi"]
+            gx = lo[0] if v.co.x < 0 else hi[0]
+            gy = lo[1] if v.co.y < 0 else hi[1]
+            gz = lo[2] if v.co.z < 0 else hi[2]
+            v.co = (gx, -gz, gy)
+    cmesh = bpy.data.meshes.new("_cutter")
+    cbm.to_mesh(cmesh)
+    cbm.free()
+    cutter = bpy.data.objects.new("_cutter", cmesh)
+    bpy.context.scene.collection.objects.link(cutter)
+    mod = pobj.modifiers.new("cut", "BOOLEAN")
+    mod.operation, mod.solver, mod.object = "DIFFERENCE", "EXACT", cutter
+    bpy.context.view_layer.objects.active = pobj
+    pobj.select_set(True)
+    bpy.ops.object.modifier_apply(modifier="cut")
+    bpy.data.objects.remove(cutter)
+
+    pb = bmesh.new()
+    pb.from_mesh(pobj.data)
+    eps = 1e-3
+    caps = []
+    for f in pb.faces:
+        pts = [_godot(v) for v in f.verts]
+        for w in wells:
+            if "prism" in w:
+                continue
+            ax, lo, hi = w["axis"], w["lo"], w["hi"]
+            if all(abs(pt[ax] - w["cap"]) < eps for pt in pts) and all(
+                all(lo[i] - eps <= pt[i] <= hi[i] + eps for i in range(3)) for pt in pts
+            ):
+                caps.append(f)
+                break
+    bmesh.ops.delete(pb, geom=caps, context="FACES")
+    pb.to_mesh(pobj.data)
+    pb.free()
+    bpy.data.objects.remove(pobj)
+    bm.from_mesh(pmesh)  # appends the cut shells back
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
 def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = nullfront_export.ensure_palette_materials()
@@ -329,7 +552,9 @@ def main() -> None:
     for name, fn in (("Hull", model_hull), ("Glow", model_glow)):
         part = Part(name, mats)
         fn(part)
-        part.build(root)
+        obj = part.build(root)
+        cut(obj, window_wells(load_layout()) + bridge_wells())
+        cut(obj, [bridge_cavity()])  # its own pass: the cutters would overlap the wells
     BLEND.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     nullfront_export.export_scene(nullfront_export.default_out_dir(BLEND))

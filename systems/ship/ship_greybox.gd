@@ -19,6 +19,8 @@ const WINDOW_MATERIAL := "res://assets/materials/exterior_window.tres"
 ## Physics layer bits: 1 "world" (static shell) and 2 "players"
 ## (project.godot [layer_names]). The one source of truth for the players
 ## layer; Ladder reads PLAYERS_LAYER from here.
+## Parts a modelled room shell must have, looked up by name.
+const SHELL_PARTS: PackedStringArray = ["Shell", "Glass"]
 const WORLD_LAYER := 1
 const PLAYERS_LAYER := 1 << 1
 ## Gap between wall ribs and between ceiling beams, in metres.
@@ -46,6 +48,8 @@ var hatches: Array[Hatch] = []
 
 # Per space, while building: colour name -> Array of [center, size]
 var _boxes: Dictionary = {}
+## False while a space with a modelled shell is built: only colliders then.
+var _visual := true
 
 
 func _ready() -> void:
@@ -87,11 +91,28 @@ static func add_box(st: SurfaceTool, center: Vector3, size: Vector3) -> void:
 			st.add_vertex(quad[idx])
 
 
+## One quad of window glass facing into the room (against `out`), so the glass
+## shows the universe from inside and is see-through from outside.
+static func add_pane(st: SurfaceTool, center: Vector3, size: Vector3, out: Vector3) -> void:
+	var n := -out
+	var u := Vector3.UP
+	var v := n.cross(u)
+	var du := u * size.y / 2
+	var dv := v * absf(v.dot(size)) / 2
+	var quad: Array[Vector3] = [
+		center - du - dv, center - du + dv, center + du + dv, center + du - dv
+	]
+	st.set_normal(n)
+	for idx: int in [0, 1, 2, 0, 2, 3]:
+		st.add_vertex(quad[idx])
+
+
 func _build_space(space: ShipSpace) -> void:
 	var root := Node3D.new()
 	root.name = String(space.id)
 	add_child(root)
 	_boxes = {}
+	_visual = space.shell == null
 	var body := StaticBody3D.new()
 	body.name = "Collision"
 	body.collision_layer = WORLD_LAYER
@@ -108,13 +129,18 @@ func _build_space(space: ShipSpace) -> void:
 	_floor_seams(space)
 	_ceiling_beams(space)
 
-	var panes: Array[Array] = []  # [center: Vector3, size: Vector3]
+	var panes: Array[Array] = []  # [center: Vector3, size: Vector3, out: Vector3]
 	for side: ShipSpace.Side in [
 		ShipSpace.Side.NORTH, ShipSpace.Side.SOUTH, ShipSpace.Side.WEST, ShipSpace.Side.EAST
 	]:
-		_build_wall(body, space, side, panes)
-
-	root.add_child(_merge_boxes(space))
+		if space.outline.is_empty() or side == ShipSpace.Side.SOUTH:
+			_build_wall(body, space, side, panes)
+	if not space.outline.is_empty():
+		_build_outline_walls(body, space)
+	if space.shell != null:
+		root.add_child(_shell_node(space))
+	if _visual:
+		root.add_child(_merge_boxes(space))
 	if not panes.is_empty():
 		root.add_child(_window_mesh(panes))
 	root.add_child(_space_volume(space))
@@ -230,8 +256,7 @@ func _build_wall(
 		var spans: Array[Array] = [[0.0, h]]  # [y0, y1] pairs
 		for hole: Dictionary in holes:
 			if mid > hole["from"] and mid < hole["to"]:
-				spans = [[0.0, hole["y0"]], [hole["y1"], h]]
-				break
+				spans = _cut_span(spans, float(hole["y0"]), float(hole["y1"]))
 		for span: Array in spans:
 			var y0: float = span[0]
 			var y1: float = minf(span[1], h)
@@ -270,6 +295,22 @@ func _build_wall(
 			_door_frame(space, f, hole)
 		else:
 			_window_frame(body, space, f, hole, panes)
+
+
+## The [y0, y1] spans left after removing the band y0..y1 (windows can stack).
+static func _cut_span(spans: Array[Array], y0: float, y1: float) -> Array[Array]:
+	var result: Array[Array] = []
+	for span: Array in spans:
+		var lo: float = span[0]
+		var hi: float = span[1]
+		if y1 <= lo or y0 >= hi:
+			result.append(span)
+			continue
+		if y0 > lo:
+			result.append([lo, y0])
+		if y1 < hi:
+			result.append([y1, hi])
+	return result
 
 
 ## Yellow/black striped posts and a lintel around a doorway, on this side.
@@ -332,7 +373,7 @@ func _window_frame(
 	# Glass: blocks players, shows the exterior.
 	var center := _side_point(f, (from + to) / 2, (y0 + y1) / 2, layout.wall_thickness / 2)
 	var size := _side_size(f, to - from, y1 - y0, 0.04)
-	panes.append([center, size])
+	panes.append([center, size, f["out"]])
 	_collider(body, center, _side_size(f, to - from, y1 - y0, layout.wall_thickness))
 
 
@@ -372,6 +413,38 @@ func _ceiling_beams(space: ShipSpace) -> void:
 # --- Pieces ------------------------------------------------------------------
 
 
+## Colliders for the walls of a non-box room: one slab per outline edge, set
+## outward of the outline. The south edge is built by _build_wall.
+func _build_outline_walls(body: StaticBody3D, space: ShipSpace) -> void:
+	var t := layout.wall_thickness
+	var pts := space.outline
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		if is_equal_approx(a.y, space.max_z()) and is_equal_approx(b.y, space.max_z()):
+			continue
+		var dir := (b - a).normalized()
+		var out := Vector2(dir.y, -dir.x)  # clockwise outline: left of the edge is outside
+		var mid := (a + b) / 2 + out * t / 2
+		var size := Vector3(a.distance_to(b) + 2 * t, space.height, t)
+		_collider(body, Vector3(mid.x, space.height / 2, mid.y), size, atan2(-dir.y, dir.x))
+
+
+## The modelled look of a room: its Shell, with the window material on its Glass.
+func _shell_node(space: ShipSpace) -> Node3D:
+	var node: Node3D = space.shell.instantiate()
+	node.name = "ModelShell"
+	for part_name: String in SHELL_PARTS:
+		var part := node.find_child(part_name, true, false) as MeshInstance3D
+		if part == null:
+			push_warning("ShipGreybox: %s shell has no %s part" % [space.id, part_name])
+			continue
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if part_name == "Glass":
+			part.material_override = load(WINDOW_MATERIAL)
+	return node
+
+
 ## Visible and solid.
 func _solid(body: StaticBody3D, color: String, center: Vector3, size: Vector3) -> void:
 	_detail(color, center, size)
@@ -380,13 +453,16 @@ func _solid(body: StaticBody3D, color: String, center: Vector3, size: Vector3) -
 
 ## Visible only.
 func _detail(color: String, center: Vector3, size: Vector3) -> void:
+	if not _visual:
+		return
 	if not _boxes.has(color):
 		_boxes[color] = []
 	_boxes[color].append([center, size])
 
 
-func _collider(body: StaticBody3D, center: Vector3, size: Vector3) -> void:
+func _collider(body: StaticBody3D, center: Vector3, size: Vector3, yaw := 0.0) -> void:
 	var shape := CollisionShape3D.new()
+	shape.rotation.y = yaw
 	var box := BoxShape3D.new()
 	box.size = size
 	shape.shape = box
@@ -416,7 +492,7 @@ func _window_mesh(panes: Array[Array]) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for pane: Array in panes:
-		add_box(st, pane[0], pane[1])
+		add_pane(st, pane[0], pane[1], pane[2])
 	var instance := MeshInstance3D.new()
 	instance.name = "Windows"
 	instance.mesh = st.commit()
