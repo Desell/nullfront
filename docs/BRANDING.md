@@ -184,9 +184,10 @@ outlines and focus.
 
 **UI colour tokens**
 
-When UI is built, these live in one Godot `Theme` resource, the single
-source for UI colours (like `palette.json` for materials). Scenes use the
-tokens, never raw hex values.
+These live in one Godot `Theme` resource, `assets/ui/ui_theme.tres` (theme
+type `Tokens`), the single source for UI colours (like `palette.json` for
+materials). Scenes use the tokens, never raw hex values; the console screens
+(`CrtScreen`) are the first UI built on them.
 
 | Token | Hex | On ink | Use |
 |---|---|---|---|

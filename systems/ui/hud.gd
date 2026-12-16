@@ -57,6 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and event.pressed
 		and not _pause.visible
 		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+		and not (player and player.console)
 	):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -64,7 +65,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if player == null:
 		return
-	var target := player.interactor.target
+	# In console focus the screen is the interface: no prompt or dot.
+	var target := player.interactor.target if player.console == null else null
+	_dot.visible = player.console == null
 	_prompt.text = prompt_for(target) if target else ""
 	_dot.modulate.a = 1.0 if target else DOT_IDLE_ALPHA
 	var progress := target.get_hold_progress() if target else -1.0
@@ -104,12 +107,14 @@ func bind(
 func set_paused(paused: bool) -> void:
 	# The ship keeps running (co-op can't pause the world); only input stops.
 	_pause.visible = paused
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
+	# The cursor stays free in console focus: the mouse points at the screen.
+	var free_cursor := paused or (player != null and player.console != null)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if free_cursor else Input.MOUSE_MODE_CAPTURED
 	if helm:
 		helm.input_suspended = paused
 	if player:
 		player.input_suspended = paused
-		player.interactor.input_suspended = paused or player.at_helm
+		player.interactor.input_suspended = paused or player.at_helm or player.console != null
 		if paused:
 			player.interactor.release_all()
 
@@ -125,18 +130,7 @@ static func prompt_for(target: Interactable) -> String:
 
 ## Display name of the first keyboard key bound to an action ("E").
 static func key_name(action: StringName) -> String:
-	for event: InputEvent in InputMap.action_get_events(action):
-		if event is InputEventKey:
-			var key := event as InputEventKey
-			if key.physical_keycode == KEY_NONE:
-				return OS.get_keycode_string(key.keycode)
-			if DisplayServer.get_name() == "headless":
-				return OS.get_keycode_string(key.physical_keycode)
-			# Bound by position: show the label on this keyboard layout.
-			return OS.get_keycode_string(
-				DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
-			)
-	return String(action)
+	return InputGlyphs.key_name(action)
 
 
 ## Debug flight panel text for a ship (nearest: distance to a rock, m).

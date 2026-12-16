@@ -1,5 +1,5 @@
 {
-  "_doc": "Which input actions the game reads in each input context (docs/QA.md §4, docs/UX.md §2.2). Two actions read in the same context must not share a key (modifiers ignored), mouse button, pad button or stick direction; QaInputConflicts and tests/unit/test_input_conflicts.gd check it. 'global' actions are read in every context. Every action in project.godot's [input] section must be listed exactly once, so a new action has to be placed in a context. Nothing ties this file to the code: whoever makes code read an action in another context (say flashlight at the helm) updates it here. When a new context lands (menus, consoles, star map), add it here; expect UI back (Esc, proposed in UX.md §2.2) to clash with pause first.",
+  "_doc": "Which input actions the game reads in each input context (docs/QA.md §4, docs/UX.md §2.2). Two actions read in the same context must not share a key (modifiers ignored), mouse button, pad button or stick direction; QaInputConflicts and tests/unit/test_input_conflicts.gd check it. 'global' actions are read in every context. Every action in project.godot's [input] section must be listed exactly once, so a new action has to be placed in a context. Nothing ties this file to the code: whoever makes code read an action in another context (say flashlight at the helm) updates it here. When a new context lands (menus, consoles, star map), add it here. The console context (console focus, docs/UX.md §1.4) also reads move_* (to move screen focus) and interact (as confirm) from on_foot; they are listed once, in on_foot, and don't clash with console_leave. Leaving uses F / B like the helm, because Esc is pause.",
   "global": [
     "pause",
     "debug_overlay",
@@ -39,6 +39,10 @@
       "flight_assist_toggle",
       "flight_full_stop",
       "flight_leave_helm"
+    ],
+    "console": [
+      "console_leave",
+      "console_confirm"
     ]
   }
 }

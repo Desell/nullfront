@@ -312,3 +312,31 @@ func test_validate_rejects_broken_scenarios() -> void:
 	}
 	for expected: String in cases:
 		assert_string_contains(QaScenario.validate(cases[expected]), expected)
+
+
+func test_bot_uses_and_leaves_a_console() -> void:
+	# A mode that takes the controls has a bot exit (CODING_STANDARDS §8).
+	assert_true(bot.has_consoles())
+	var star_map: Interactable = main.get_node("Ship/Bridge/StarMap")
+	bot.player.global_position = star_map.global_transform * Vector3(0, 0.05, 0.85)
+	await bot.ticks(2)
+	assert_eq(await bot.use_console(star_map), "")
+	assert_eq(bot.current_console, star_map)
+	assert_eq(await bot.leave_console(), "")
+	assert_null(bot.current_console)
+
+
+func test_bot_reports_a_console_it_cannot_leave() -> void:
+	# A screen whose Back never lets go: the bot says so, it doesn't hang.
+	var star_map: Console = main.get_node("Ship/Bridge/StarMap")
+	var stuck: CrtScreen = load("res://tests/fixtures/console/crt_screen_with_level.gd").new()
+	stuck.open_levels = 100
+	star_map.screen.content.queue_free()
+	star_map.screen.viewport.add_child(stuck)
+	star_map.screen.content = stuck
+	bot.player.global_position = star_map.global_transform * Vector3(0, 0.05, 0.85)
+	await bot.ticks(2)
+	star_map._server_receive(Interactable.Action.PRIMARY_START, bot.player.peer_id)
+	assert_eq(bot.current_console, star_map)
+	assert_eq(await bot.leave_console(3), "still at StarMap")
+	star_map.request_leave()

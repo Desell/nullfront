@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_locker.glb" id="30"]
 [ext_resource type="Material" path="res://assets/materials/palette/metal_grey.tres" id="31"]
 [ext_resource type="Material" path="res://assets/materials/palette/hazard_black.tres" id="32"]
+[ext_resource type="PackedScene" path="res://scenes/props/console.tscn" id="50_console"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1.6, 1.0, 0.8)
@@ -433,6 +434,20 @@ shape = SubResource("BoxShape3D_3")
 
 [node name="Helm" parent="Bridge" instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.4)
+
+[node name="StarMap" parent="Bridge" instance=ExtResource("50_console")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -3.4, 0, -20)
+label = "Star map"
+
+[node name="Screen" parent="Bridge/StarMap" index="0"]
+lines = PackedStringArray("NO CHART DATA")
+
+[node name="Planner" parent="Bridge" instance=ExtResource("50_console")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 3.4, 0, -20)
+label = "Time & Fuel Planner"
+
+[node name="Screen" parent="Bridge/Planner" index="0"]
+lines = PackedStringArray("NO PLAN DATA")
 
 [node name="DriveScreen" type="Label3D" parent="Bridge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -20.57)

@@ -1,0 +1,56 @@
+{
+  "name": "m2_console_focus",
+  "milestone": "M2",
+  "tags": [
+    "ci"
+  ],
+  "why": "M2 console focus (#71): walk to the bridge, use the star map console, leave it with the leave key, and walk on. A mode that takes the controls must have a bot exit (CODING_STANDARDS §8).",
+  "requires": [
+    "consoles"
+  ],
+  "steps": [
+    {
+      "do": "walk_to",
+      "x": 0,
+      "z": -8
+    },
+    {
+      "do": "walk_to",
+      "x": 0,
+      "z": -16,
+      "why": "through the fore hatch to the bridge"
+    },
+    {
+      "do": "walk_to",
+      "x": -3.0,
+      "z": -19.2,
+      "why": "step up to the star map console"
+    },
+    {
+      "do": "use_console",
+      "node": "Ship/Bridge/StarMap"
+    },
+    {
+      "do": "expect",
+      "node": "Ship/Bridge/StarMap",
+      "call": "get_user",
+      "eq": 1,
+      "why": "the server granted it"
+    },
+    {
+      "do": "leave_console"
+    },
+    {
+      "do": "expect",
+      "node": "Ship/Bridge/StarMap",
+      "call": "get_user",
+      "eq": 0
+    },
+    {
+      "do": "walk_to",
+      "x": 0,
+      "z": -16,
+      "why": "back on foot"
+    }
+  ]
+}

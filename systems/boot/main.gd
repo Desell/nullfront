@@ -29,6 +29,9 @@ func _ready() -> void:
 	exterior.flight = ship.flight
 	ship.flight.obstacles = exterior.universe.get_obstacles() if exterior.universe else null
 	ship.helm.pilot_changed.connect(_on_pilot_changed)
+	for node: Node in get_tree().get_nodes_in_group(Console.CONSOLES_GROUP):
+		var console := node as Console
+		console.user_changed.connect(_on_console_user_changed.bind(console))
 	local_player = spawn_player(multiplayer.get_unique_id())
 	hud.bind(local_player, exterior, ship.flight, ship.helm)
 	if DisplayServer.get_name() != "headless":
@@ -67,3 +70,16 @@ func _on_pilot_changed(pilot: int) -> void:
 			player.velocity = Vector3.ZERO
 			player.set_look(player.rotation.y, deg_to_rad(HELM_PITCH_DEGREES))
 		player.set_at_helm(flying)
+
+
+## Puts a console's user in console focus there, and lets the one who left
+## go back on foot.
+func _on_console_user_changed(user: int, console: Console) -> void:
+	for node: Node in players.get_children():
+		var player := node as PlayerController
+		if player == null:
+			continue
+		if player.peer_id == user:
+			player.set_console(console)
+		elif player.console == console:
+			player.set_console(null)

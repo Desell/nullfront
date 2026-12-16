@@ -69,7 +69,7 @@ or a `res://systems/<other>/` path counts as a dependency.
 | Layer | Module | What it is | May use |
 |---|---|---|---|
 | foundation | `art` | Palette and material lookup | nothing |
-| framework | `interaction` | `Interactable` base and kinds (press, toggle, hold, valve), `Interactor` | `art` |
+| framework | `interaction` | `Interactable` base and kinds (press, toggle, hold, valve), `Interactor`; consoles with diegetic screens (`Console`, `ConsoleScreen`, the `CrtScreen` base), `InputGlyphs` | `art` |
 | domain | `flight` | Flight model (`FlightBody`, `FlightModel`), `ShipFlight`, helm, propellant, obstacles (ADR 0009) | `art`, `interaction` |
 | domain | `ship` | Ship layout data, greybox builder, power grid, breakers, hatches, helm screen | `art`, `interaction`, `flight` |
 | domain | `player` | First-person controller, input snapshot, ladders | `art`, `interaction`, `ship` (for `ShipSpace` data) |
@@ -138,6 +138,8 @@ Built network-aware from M1, wired for real in M7 (PLAN ground rules).
 | Ship systems derived from interactables (power grid) | Nobody: computed from replicated state on every peer | — |
 | Ship pose in the universe, system clock, countdown, landing timer | Server (planned, M2/M7) | Replicated state |
 | Cargo, carried objects, Bio-Core | Server (planned, M4/M6/M7) | Replicated state |
+| Who uses a console (`Console.state.user`) | Server | Interactable state, as above |
+| Console screen content (star map destination, planner plan) | Server, in the domain node that owns that state (planned, #72/#73) | The screen sends a request; every peer's screen draws from the replicated state. Focus, cursor and scroll stay local (`CrtScreen` doc) |
 | UI, camera, audio, local settings | Local peer only | Not replicated |
 
 Rules:
