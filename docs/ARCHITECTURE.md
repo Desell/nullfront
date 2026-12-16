@@ -24,7 +24,8 @@ main.tscn (systems/boot/main.gd)        composition root: builds and wires
 │   ├── Flight      ShipFlight          flight model, run on the server (ADR 0009)
 │   └── rooms: Bridge (Helm: HelmControl), Galley, Engineering (breakers,
 │       valve), Cargo; their controls are Interactables, server-authoritative
-├── Exterior    ExteriorView            the universe, its own World3D in a SubViewport
+├── Exterior    ExteriorView            the universe, its own World3D in a SubViewport,
+│                                       showing the generated StarSystem (ADR 0010)
 ├── Players     PlayerController × 1–4  one per peer, owned by that peer
 └── Hud         CanvasLayer             corner HUD, prompts, pause
 ```
@@ -73,7 +74,8 @@ or a `res://systems/<other>/` path counts as a dependency.
 | domain | `flight` | Flight model (`FlightBody`, `FlightModel`), `ShipFlight`, helm, propellant, obstacles (ADR 0009) | `art`, `interaction` |
 | domain | `ship` | Ship layout data, greybox builder, power grid, breakers, hatches, helm screen | `art`, `interaction`, `flight` |
 | domain | `player` | First-person controller, input snapshot, ladders | `art`, `interaction`, `ship` (for `ShipSpace` data) |
-| domain | `exterior` | `ExteriorView`, universe, asteroid field | `art`, `flight` |
+| domain | `star_system` | Generated star systems: rules, biomes, `StarSystemGenerator`, planets, anomalies, countdown length (ADR 0010) | nothing |
+| domain | `exterior` | `ExteriorView`, universe, asteroid field, the system's star and planets (`SystemBodies`) | `art`, `flight`, `star_system` |
 | presentation | `ui` | HUD and menus | everything below it |
 | composition | `boot` | Builds the game, wires modules together | everything |
 | composition | `dev` | Dev-only scenes (test bay, flight range autopilot) | everything |
@@ -137,6 +139,7 @@ Built network-aware from M1, wired for real in M7 (PLAN ground rules).
 | Player movement and look | The player's own peer | Transform replication in M7 |
 | Ship systems derived from interactables (power grid) | Nobody: computed from replicated state on every peer | — |
 | Ship pose in the universe, system clock, countdown, landing timer | Server (planned, M2/M7) | Replicated state |
+| Current star system | Server picks the seed (`Main` in M2, ADR 0010); every peer generates the same `StarSystem` from it | Seed replicated in M7 |
 | Cargo, carried objects, Bio-Core | Server (planned, M4/M6/M7) | Replicated state |
 | Who uses a console (`Console.state.user`) | Server | Interactable state, as above |
 | Console screen content (star map destination, planner plan) | Server, in the domain node that owns that state (planned, #72/#73) | The screen sends a request; every peer's screen draws from the replicated state. Focus, cursor and scroll stay local (`CrtScreen` doc) |

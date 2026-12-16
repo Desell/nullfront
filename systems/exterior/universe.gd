@@ -1,23 +1,24 @@
 class_name Universe
 extends Node3D
 ## The exterior world seen through the viewports: near star dust that
-## streams past, and a far backdrop (stars, planet, moon) that stays at
-## "infinity" and only drifts very slowly so the system feels huge.
+## streams past, a far backdrop of stars that stays at "infinity" and only
+## drifts very slowly, and the current star system's star and planets at
+## their positions (SystemBodies).
 ##
-## M1 placeholder for a star system. The Nothing (purple) is M9 and is not
-## here; purple is reserved for it.
+## The Nothing (purple) is M9 and is not here; purple is reserved for it.
 ##
-## Owner: each peer builds it from a seed (same seed, same sky); it follows
-## the ship pose ExteriorView gives it. GDD §3 and Appendix A (Space).
+## Owner: each peer builds it from a seed (same seed, same sky) and shows
+## the StarSystem it is given; it follows the ship pose ExteriorView gives
+## it. GDD §3 and Appendix A (Space).
 
 ## Smallest near dust speck, in metres.
 const DUST_MIN_SIZE := 0.12
 ## Largest near dust speck, in metres.
 const DUST_MAX_SIZE := 0.35
-## Smallest far backdrop star, in metres.
-const FAR_STAR_MIN_SIZE := 8.0
-## Largest far backdrop star, in metres.
-const FAR_STAR_MAX_SIZE := 26.0
+## Smallest far backdrop star, as a share of far_radius (8 m at 15 km).
+const FAR_STAR_MIN_SHARE := 8.0 / 15000.0
+## Largest far backdrop star, as a share of far_radius (26 m at 15 km).
+const FAR_STAR_MAX_SHARE := 26.0 / 15000.0
 
 @export_group("Dust")
 ## Dust specks around the ship.
@@ -27,8 +28,9 @@ const FAR_STAR_MAX_SIZE := 26.0
 @export_group("Backdrop")
 ## Backdrop stars.
 @export_range(0, 20000, 1, "or_greater") var far_star_count := 900
-## Radius of the backdrop sphere, in metres.
-@export_range(1.0, 30000.0, 10.0, "or_greater", "suffix:m") var far_radius := 15000.0
+## Radius of the backdrop sphere, in metres: beyond every planet, so the
+## stars never show in front of one, and inside ExteriorView.CAMERA_FAR.
+@export_range(1.0, 1000000.0, 10.0, "or_greater", "suffix:m") var far_radius := 900000.0
 ## How much the backdrop slides as the ship moves (0 = fixed sky).
 @export_range(0.0, 1.0, 0.001) var backdrop_parallax := 0.02
 @export_group("")
@@ -40,16 +42,23 @@ var _dust_material: ShaderMaterial
 @onready var _dust: MultiMeshInstance3D = $Dust
 @onready var _far_stars: MultiMeshInstance3D = $Backdrop/FarStars
 @onready var _backdrop: Node3D = $Backdrop
+@onready var _bodies: SystemBodies = $SystemBodies
+@onready var _sun: DirectionalLight3D = $Sun
 
 
 func _ready() -> void:
+	_sun.light_cull_mask &= ~SystemBodies.BODY_LAYER
 	var rng := RandomNumberGenerator.new()
 	rng.seed = random_seed
 	_dust.multimesh = _scatter_box(rng, dust_count, dust_box, DUST_MIN_SIZE, DUST_MAX_SIZE)
 	_dust_material = _dust.material_override as ShaderMaterial
 	_dust_material.set_shader_parameter("box_size", dust_box)
 	_far_stars.multimesh = _scatter_sphere(
-		rng, far_star_count, far_radius, FAR_STAR_MIN_SIZE, FAR_STAR_MAX_SIZE
+		rng,
+		far_star_count,
+		far_radius,
+		FAR_STAR_MIN_SHARE * far_radius,
+		FAR_STAR_MAX_SHARE * far_radius
 	)
 
 
@@ -59,6 +68,21 @@ func set_ship_state(ship: Transform3D, velocity: Vector3) -> void:
 	_dust_material.set_shader_parameter("velocity", velocity)
 	# Backdrop is centred on the ship, minus a tiny parallax drift.
 	_backdrop.position = ship.origin * (1.0 - backdrop_parallax)
+
+
+## Shows `system`'s star and planets (null: none). They are lit by the
+## star's own light (SystemBodies); the directional Sun lights the rest of
+## the universe near the ship (dust, asteroids) from the star's direction as
+## seen from the arrival point.
+func show_system(system: StarSystem) -> void:
+	_bodies.show_system(system)
+	if system and not system.star_position.is_zero_approx():
+		_sun.basis = Basis.looking_at(-system.star_position)
+
+
+## The star system shown, or null.
+func get_system() -> StarSystem:
+	return _bodies.system
 
 
 ## What the ship can collide with out here (null when the scene has none).

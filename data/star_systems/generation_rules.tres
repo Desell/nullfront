@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="StarSystemRules" format=3]
+
+[ext_resource type="Script" path="res://systems/star_system/star_system_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://systems/star_system/biome.gd" id="6_biome"]
+[ext_resource type="Resource" path="res://data/biomes/ice.tres" id="2_ice"]
+[ext_resource type="Resource" path="res://data/biomes/volcanic.tres" id="3_volcanic"]
+[ext_resource type="Resource" path="res://data/biomes/ocean.tres" id="4_ocean"]
+[ext_resource type="Resource" path="res://data/biomes/desert.tres" id="5_desert"]
+
+[resource]
+script = ExtResource("1_rules")
+countdown_hours_min = 24
+countdown_hours_max = 48
+arrival_distance_min_m = 60000.0
+arrival_distance_max_m = 80000.0
+arrival_bearing_min_deg = 40.0
+arrival_bearing_max_deg = 100.0
+star_radius_m = 6000.0
+planet_count_min = 3
+planet_count_max = 3
+orbit_radius_min_m = 14000.0
+orbit_radius_max_m = 50000.0
+orbit_gap_min_m = 9000.0
+orbit_inclination_max_deg = 8.0
+planet_radius_min_m = 1500.0
+planet_radius_max_m = 4000.0
+biomes = Array[ExtResource("6_biome")]([ExtResource("2_ice"), ExtResource("3_volcanic"), ExtResource("4_ocean"), ExtResource("5_desert")])
+landing_window_minutes = PackedInt32Array(10, 15, 20)
+landing_windows_min = 1
+anomaly_count_min = 2
+anomaly_count_max = 4
+clearance_m = 1000.0
+max_flight_distance_m = 130000.0

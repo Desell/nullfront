@@ -16,6 +16,7 @@ why [ARCHITECTURE.md](../ARCHITECTURE.md) and
 | [0007](0007-formatting-and-linting.md) | gdformat, gdlint, ruff, shellcheck and repo rules in CI and a pre-commit hook | Accepted |
 | [0008](0008-autoloads-and-signals.md) | Signals up, calls down; no event bus; autoloads only by ADR | Accepted |
 | [0009](0009-flight-module.md) | In-system flight is its own `flight` module (domain); ship, exterior and ui may use it, it uses neither | Accepted |
+| [0010](0010-star-system-module.md) | Generated star systems are their own `star_system` module (domain); `exterior` may use it, it uses nothing | Proposed |
 
 ## Roles
 

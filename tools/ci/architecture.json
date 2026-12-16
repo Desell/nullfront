@@ -6,7 +6,8 @@
     "ship":        {"layer": "domain",       "may_use": ["art", "interaction", "flight"]},
     "player":      {"layer": "domain",       "may_use": ["art", "interaction", "ship"]},
     "flight":      {"layer": "domain",       "may_use": ["art", "interaction"]},
-    "exterior":    {"layer": "domain",       "may_use": ["art", "flight"]},
+    "star_system": {"layer": "domain",       "may_use": []},
+    "exterior":    {"layer": "domain",       "may_use": ["art", "flight", "star_system"]},
     "ui":          {"layer": "presentation", "may_use": ["art", "interaction", "player", "ship", "exterior", "flight"]},
     "boot":        {"layer": "composition",  "may_use": ["*"]},
     "dev":         {"layer": "composition",  "may_use": ["*"]}

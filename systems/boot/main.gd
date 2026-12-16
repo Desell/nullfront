@@ -6,9 +6,12 @@ extends Node3D
 ## interaction already goes through the server-authoritative path that
 ## co-op (M7) will use.
 ##
-## Composition root (ADR 0008): wires the modules together. Owns no shared
-## state; spawns this peer's player (players for joining peers come with
-## M7). GDD §3 (1–4 players, solo-viable).
+## Composition root (ADR 0008): wires the modules together. Owns the seed
+## of the current star system (server-picked; replicated in M7) and the
+## StarSystem every peer generates from it (ADR 0010), until the clock
+## (#70) and jump (#76) settle its final owner. Spawns this peer's player
+## (players for joining peers come with M7). GDD §3 (1–4 players,
+## solo-viable).
 
 const BOOT_MESSAGE := "Nullfront booted"
 ## One crew member, spawned per peer.
@@ -16,8 +19,16 @@ const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 ## Head pitch (degrees) the pilot gets when taking the helm: eyes on the screen.
 const HELM_PITCH_DEGREES := -2.0
 
+## Rules the star systems are generated from.
+@export var system_rules: StarSystemRules = preload("res://data/star_systems/generation_rules.tres")
+## Seed of the system the ship starts in. TODO(#76): the jump picks the next
+## seed; TODO(M7): the server sends it to joining peers.
+@export var system_seed := 1
+
 ## This peer's own player.
 var local_player: PlayerController
+## The star system the ship is in (null if its rules are broken).
+var current_system: StarSystem
 
 @onready var ship: Ship = $Ship
 @onready var exterior: ExteriorView = $Exterior
@@ -28,6 +39,9 @@ var local_player: PlayerController
 func _ready() -> void:
 	exterior.flight = ship.flight
 	ship.flight.obstacles = exterior.universe.get_obstacles() if exterior.universe else null
+	current_system = StarSystemGenerator.generate(system_rules, system_seed)
+	if exterior.universe:
+		exterior.universe.show_system(current_system)
 	ship.helm.pilot_changed.connect(_on_pilot_changed)
 	for node: Node in get_tree().get_nodes_in_group(Console.CONSOLES_GROUP):
 		var console := node as Console
