@@ -1,0 +1,136 @@
+"""Wall-by-wall plan for the blueprint bridge (docs/art/BRIDGE_ROOM_BRIEF.md section 9).
+
+Pure Python. Frame: aft wall z=0, nose z=-9.4, +x starboard. Every wall is one run of
+modular bays that join edge to edge; the sum of bay widths must equal the wall length.
+`python3 -I tools/blender/bridge_walls_plan.py` draws the sketch and the elevations to
+docs/art/bridge_room/.
+"""
+import math
+import sys
+from pathlib import Path
+
+# code -> (label, body height m, upper detail, colour, depth m)
+UNITS = {
+    "SCAN": ("scanner console", 1.0, "screens", (60, 120, 170), 0.6),
+    "TAC": ("tactical console", 1.0, "screens", (60, 120, 170), 0.6),
+    "SYS": ("systems read-out", 1.0, "screens", (60, 120, 170), 0.6),
+    "PLOT": ("plotting desk", 0.95, "screens", (70, 130, 160), 0.6),
+    "COMMS": ("comms rack", 1.9, "dials", (90, 110, 140), 0.6),
+    "MACH": ("machine bank", 1.9, "dials", (110, 100, 130), 0.6),
+    "CAB": ("cabinet", 1.0, "drawers", (120, 120, 110), 0.6),
+    "PNL": ("breaker panel", 1.9, "breakers", (100, 110, 100), 0.6),
+    "VENT": ("vent and pipe riser", 1.9, "pipes", (90, 90, 90), 0.6),
+    "LKRH": ("wall locker", 1.9, "doors", (125, 115, 95), 0.3),
+    "SEATBAY": ("seat bay (harness panel)", 1.9, "harness", (150, 110, 60), 0.3),
+    "LKRT": ("tall locker", 2.6, "doors", (125, 115, 95), 0.6),
+    "MACHT": ("life-support bank", 2.6, "dials", (110, 100, 130), 0.6),
+    "AIRLOCK": ("airlock doors", 2.5, "hazard", (210, 170, 60), 0.2),
+    "CONW": ("sill console under canopy", 0.95, "screens", (60, 130, 110), 0.6),
+    "PILOT": ("pilot station", 1.0, "screens", (60, 150, 120), 0.6),
+    "COPILOT": ("co-pilot / shields station", 1.0, "screens", (60, 150, 120), 0.6),
+    "CENTRE": ("centre pillar", 1.9, "pipes", (90, 90, 90), 0.6),
+    "FILL": ("filler panel", 1.9, "panel", (100, 100, 100), 0.3),
+}
+OVERHEAD = "overhead lockers 1.95 to 2.6 m, strip light 2.8 m, pipe run and cable tray 2.9 to 3.1 m"
+
+# name -> (start (x, z), end (x, z), inward normal (x, z), bays)
+RUNS = {
+    "starboard wall": ((3.6, -5.5), (3.6, 0.0), (-1, 0),
+                       [("SCAN", 1.2), ("CAB", 0.6), ("MACH", 0.9), ("SYS", 0.9), ("LKRH", 0.6), ("SEATBAY", 0.7), ("LKRH", 0.6)]),
+    "port wall": ((-3.6, -5.5), (-3.6, 0.0), (1, 0),
+                  [("TAC", 1.2), ("COMMS", 0.9), ("CAB", 0.6), ("PLOT", 0.9), ("LKRH", 0.6), ("SEATBAY", 0.7), ("LKRH", 0.6)]),
+    "aft wall": ((-3.6, 0.0), (3.6, 0.0), (0, -1),
+                 [("LKRT", 0.9), ("MACHT", 0.9), ("LKRT", 0.9), ("AIRLOCK", 1.8), ("LKRT", 0.9), ("LKRT", 0.9), ("LKRT", 0.9)]),
+    "bulkhead, aft face, port": ((-3.0, -5.5), (-0.9, -5.5), (0, 1), [("CAB", 0.9), ("PNL", 0.6), ("VENT", 0.6)]),
+    "bulkhead, aft face, starboard": ((0.9, -5.5), (3.0, -5.5), (0, 1), [("VENT", 0.6), ("PNL", 0.6), ("CAB", 0.9)]),
+    "bulkhead, nose face, port": ((-3.6, -5.5), (-0.9, -5.5), (0, -1), [("MACH", 0.9), ("CAB", 0.9), ("PNL", 0.9)]),
+    "bulkhead, nose face, starboard": ((0.9, -5.5), (3.6, -5.5), (0, -1), [("PNL", 0.9), ("CAB", 0.9), ("MACH", 0.9)]),
+    "canopy slope, port": ((-3.6, -6.0), (-1.2, -9.4), (0.82, 0.57), [("CONW", 1.04)] * 4),
+    "canopy slope, starboard": ((3.6, -6.0), (1.2, -9.4), (-0.82, 0.57), [("CONW", 1.04)] * 4),
+    "nose face": ((-1.2, -9.4), (1.2, -9.4), (0, 1), [("COPILOT", 1.1), ("CENTRE", 0.2), ("PILOT", 1.1)]),
+}
+FREE = {"holo table": (0.0, -3.0, 1.4, 2.0), "pilot seat": (0.8, -7.2, 0.6, 0.6), "co-pilot seat": (-0.8, -7.2, 0.6, 0.6),
+        "crew seat 3": (2.9, -1.15, 0.7, 0.7), "crew seat 4": (-2.9, -1.15, 0.7, 0.7)}
+
+
+def length(name: str) -> float:
+    a, b = RUNS[name][0], RUNS[name][1]
+    return math.hypot(b[0] - a[0], b[1] - a[1])
+
+
+def check() -> list[str]:
+    errs = []
+    for n, (_, _, _, bays) in RUNS.items():
+        total = sum(w for _, w in bays)
+        if abs(total - length(n)) > 0.06:
+            errs.append(f"{n}: bays add to {total:.2f} m, wall is {length(n):.2f} m")
+    return errs
+
+
+def draw(out: Path) -> None:
+    from PIL import Image, ImageDraw
+    S = 90
+    W, H = int(9.4 * S) + 140, int(7.2 * S) + 120
+    im = Image.new("RGB", (W, H), (18, 28, 44))
+    d = ImageDraw.Draw(im)
+
+    def P(x, z):
+        return (70 + (9.4 + z) * S, 60 + (3.6 - x) * S)
+
+    hull = [(-1.2, -9.4), (1.2, -9.4), (3.6, -6.0), (3.6, 0), (-3.6, 0), (-3.6, -6.0)]
+    d.polygon([P(x, z) for x, z in hull], fill=(40, 52, 70), outline=(200, 220, 255), width=3)
+    for n, (a, b, nrm, bays) in RUNS.items():
+        ln = length(n)
+        ux, uz = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+        t = 0.0
+        for code, w in bays:
+            lab, _, _, col, dep = UNITS[code]
+            p0 = (a[0] + ux * t, a[1] + uz * t)
+            p1 = (a[0] + ux * (t + w), a[1] + uz * (t + w))
+            q = [p0, p1, (p1[0] + nrm[0] * dep, p1[1] + nrm[1] * dep), (p0[0] + nrm[0] * dep, p0[1] + nrm[1] * dep)]
+            d.polygon([P(x, z) for x, z in q], fill=col, outline=(255, 255, 255))
+            mx, mz = (p0[0] + p1[0]) / 2 + nrm[0] * dep / 2, (p0[1] + p1[1]) / 2 + nrm[1] * dep / 2
+            d.text(P(mx, mz), code, fill=(255, 255, 255), anchor="mm")
+            t += w
+    for n, (x, z, w, dp) in FREE.items():
+        d.rectangle([P(x - w / 2, z - dp / 2)[0], P(x + w / 2, z - dp / 2)[1], P(x + w / 2, z + dp / 2)[0], P(x - w / 2, z + dp / 2)[1]],
+                    fill=(60, 170, 190) if "holo" in n else (150, 110, 60), outline=(255, 255, 255))
+        d.text(P(x, z), n.split()[0] if "seat" not in n else "seat", fill=(255, 255, 255), anchor="mm")
+    d.text((70, 14), "Walls filled end to end (bay codes in the table). Nose left, aft wall right, top = starboard.", fill=(255, 255, 255))
+    im.save(out / "walls_topdown.png")
+
+    # Elevations: one strip per run, looking at the wall from inside the room.
+    strips = list(RUNS.items())
+    K = 140  # px per metre
+    EH = int(3.1 * K) + 50
+    Wd = int(7.4 * K) + 40
+    sheet = Image.new("RGB", (Wd, EH * len(strips)), (18, 28, 44))
+    sd = ImageDraw.Draw(sheet)
+    for i, (n, (_, _, _, bays)) in enumerate(strips):
+        y0 = i * EH + 30
+        sd.text((10, i * EH + 8), f"{n}  ({length(n):.2f} m)  view from inside", fill=(255, 255, 255))
+        floor = y0 + int(3.1 * K)
+        sd.rectangle([20, y0, 20 + int(length(n) * K), floor], outline=(120, 140, 170))
+        x = 20
+        for code, w in bays:
+            lab, h, det, col, _ = UNITS[code]
+            wp = int(w * K)
+            sd.rectangle([x, floor - int(h * K), x + wp, floor], fill=col, outline=(255, 255, 255))
+            if h < 1.2:
+                sd.rectangle([x + 4, floor - int((h + 0.5) * K), x + wp - 4, floor - int(h * K) - 2], fill=(30, 50, 45), outline=(120, 200, 160))
+            if code in ("CONW", "PILOT", "COPILOT"):
+                sd.rectangle([x + 2, floor - int(2.7 * K), x + wp - 2, floor - int(1.6 * K)], fill=(10, 20, 40), outline=(150, 190, 230))
+            elif h < 2.0 and code not in ("AIRLOCK",):
+                sd.rectangle([x + 2, floor - int(2.6 * K), x + wp - 2, floor - int(1.95 * K)], fill=(105, 100, 85), outline=(200, 200, 200))
+            sd.text((x + wp // 2, floor - 6), code, fill=(255, 255, 255), anchor="ms")
+            x += wp
+        sd.rectangle([20, y0, 20 + int(length(n) * K), y0 + int(0.2 * K)], fill=(230, 220, 160))
+    sheet.save(out / "walls_elevations.png")
+
+
+if __name__ == "__main__":
+    e = check()
+    print("\n".join(e) or "all runs add up")
+    if e:
+        sys.exit(1)
+    draw(Path(__file__).resolve().parents[2] / "docs" / "art" / "bridge_room")
