@@ -124,8 +124,15 @@ func _kinds() -> Array:
 
 
 func _go_to_helm() -> String:
-	for z: float in [-8.0, -16.0, -21.6]:
-		var why := await bot.walk_to(0, z)
+	for at: Vector2 in [
+		Vector2(0, -8.0),
+		Vector2(0, -14.8),
+		Vector2(1.5, -16.0),
+		Vector2(1.5, -18.6),
+		Vector2(0, -19.8),
+		Vector2(0, -21.6)
+	]:
+		var why := await bot.walk_to(at.x, at.y)
 		if why != "":
 			return why
 	return await bot.take_helm()

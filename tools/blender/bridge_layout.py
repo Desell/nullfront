@@ -12,72 +12,79 @@ points to (sin yaw, cos yaw) in (x, z). Chairs face their local -Z.
 from __future__ import annotations
 
 import math
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ship_bridge_spec as spec  # noqa: E402
+import bridge_walls_plan as plan  # noqa: E402
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "ship" / "bridge_props.tres"
 # The named parts of the shell trim (bridge_shell_trim.py).
 TRIM_PARTS = [
-    "baseboard", "ribs", "rails", "window_frames", "window_struts", "overhead_lockers",
-    "pipes", "ceiling_ribs", "cable_tray", "duct", "strip_lights", "door_frame",
+    "baseboard", "ribs", "rails", "window_frames", "window_struts",
+    "pipes", "ceiling_ribs", "cable_tray", "strip_lights", "door_frame",
     "sign_plate", "floor_plates",
 ]  # fmt: skip
-GAP = 0.035  # clearance between a wall and the back of a console
+Z0 = -14.0  # ship z of the bridge's aft wall (the plan's z = 0)
+COLLIDER_H = {"SYS": 1.0, "TAC": 1.0, "CAB": 1.0, "CONW": 0.95, "MACH": 1.9, "COMMS": 1.9, "PNL": 1.9,
+              "VENT": 1.9, "LKRH": 1.9, "SEATBAY": 1.9, "LKRT": 2.6, "MACHT": 2.6}  # fmt: skip
+STATIONS = {"STNMAP": "console_port", "STNPLAN": "console_starboard", "STNHELM": "helm_console"}
 
 
-def inward_yaw(edge_index: int) -> float:
-    _, _, _, _, n = spec.edge(edge_index)
-    return math.degrees(math.atan2(-n[0], -n[1]))
+def bay_id(run: str, i: int) -> str:
+    return (
+        re.sub(r"_+", "_", "".join(c if c.isalnum() else "_" for c in run.lower())).strip("_")
+        + f"_{i}"
+    )
 
 
-def on_edge(edge_index: int, along: float, depth: float, shift: float = 0.0):
-    """Centre of a wall prop (x, z) and its yaw: `along` the edge, half its depth + a gap in."""
-    (x0, z0), _, t, _, n = spec.edge(edge_index)
-    off = depth / 2 + GAP
-    a = along + shift
-    return (x0 + t[0] * a - n[0] * off, z0 + t[1] * a - n[1] * off), inward_yaw(edge_index)
+def runs() -> list[dict]:
+    """Every bay of every wall run: id, code, width, depth, centre (x, z in ship space) and yaw."""
+    out = []
+    for run, ((x0, z0), (x1, z1), (nx, nz), bays) in plan.RUNS.items():
+        ln = math.hypot(x1 - x0, z1 - z0)
+        ux, uz = (x1 - x0) / ln, (z1 - z0) / ln
+        yaw = math.degrees(math.atan2(nx, nz))
+        t = 0.0
+        for i, (code, w) in enumerate(bays):
+            if code == "GAP":
+                t += w
+                continue
+            depth = plan.UNITS[code][4]
+            m = t + w / 2
+            out.append(
+                {
+                    "id": bay_id(run, i), "code": code, "w": round(w, 3), "depth": depth, "run": run,
+                    "x": round(x0 + ux * m + nx * depth / 2, 3),
+                    "z": round(Z0 + z0 + uz * m + nz * depth / 2, 3),
+                    "yaw": round(yaw, 2),
+                }
+            )  # fmt: skip
+            t += w
+    return out
 
 
-# id, model name, (x, z), yaw, collider size (x, y, z), collider centre y
 def placements() -> list[dict]:
+    """Props the dressing node builds: the wall bays and the free-standing chairs and table."""
     out: list[dict] = []
-
-    def add(pid, model, pos, yaw, size, tag=""):
+    for b in runs():
+        if b["code"] in STATIONS:
+            continue
         out.append(
             {
-                "id": pid,
-                "model": model,
-                "x": round(pos[0], 3),
-                "z": round(pos[1], 3),
-                "yaw": round(yaw, 2),
-                "size": size,
-                "tag": tag,
+                "id": b["id"], "model": "bay_" + b["id"], "x": b["x"], "z": b["z"], "yaw": b["yaw"],
+                "size": (b["w"], COLLIDER_H[b["code"]], b["depth"]), "tag": "bay",
             }
-        )
-
-    # seats: pilot and co-pilot behind the helm, one behind each station bank
-    add("chair_pilot", "crew_chair", (-0.8, -22.3), 0.0, (0.4, 0.8, 0.4), "seat")
-    add("chair_copilot", "crew_chair", (0.8, -22.3), 0.0, (0.4, 0.8, 0.4), "seat")
-    add("chair_star_map", "crew_chair", (-1.88, -22.09), 25.0, (0.4, 0.8, 0.4), "seat")
-    add("chair_planner", "crew_chair", (1.88, -22.09), -25.0, (0.4, 0.8, 0.4), "seat")
-    add("holo_table", "holo_table", (0.0, -26.4), 0.0, (1.8, 0.95, 1.8), "table")
-    # window-sill runs (heights stay under the 1.0 m sill)
-    p, yw = on_edge(1, 2.0, 0.45)
-    add("wall_console_port_aft", "wall_console_long", p, yw, (3.2, 0.95, 0.45), "sill")
-    p, yw = on_edge(7, 2.0, 0.45)
-    add("wall_console_starboard_aft", "wall_console_long", p, yw, (3.2, 0.95, 0.45), "sill")
-    p, yw = on_edge(3, 1.15, 0.45)
-    add("wall_console_port_fore", "wall_console_short", p, yw, (2.0, 0.95, 0.45), "sill")
-    p, yw = on_edge(5, 1.77, 0.45)
-    add("wall_console_starboard_fore", "wall_console_short", p, yw, (2.0, 0.95, 0.45), "sill")
-    p, yw = on_edge(4, 1.6, 0.5)
-    add("nose_station", "nose_station", p, yw, (3.0, 1.0, 0.5), "nose")
-    # aft wall (outline edge 9, door in the middle)
-    add("aft_console_shelf", "aft_console_shelf", (-2.9, -14.265), 180.0, (1.6, 2.2, 0.45), "aft")
-    add("storage_locker", "storage_locker", (2.9, -14.28), 180.0, (1.2, 2.1, 0.5), "aft")
+        )  # fmt: skip
+    for name, (x, z, _w, _d, yaw) in plan.FREE.items():
+        pid = name.replace(" ", "_").replace("-", "")
+        if "seat" in name:
+            out.append({"id": "chair_" + pid, "model": "crew_chair", "x": x, "z": Z0 + z, "yaw": float(yaw),
+                        "size": (0.4, 0.8, 0.4), "tag": "seat"})  # fmt: skip
+        else:
+            out.append({"id": "holo_table", "model": "holo_table", "x": x, "z": Z0 + z, "yaw": 0.0,
+                        "size": (1.8, 0.95, 1.9), "tag": "table"})  # fmt: skip
     return out
 
 
@@ -111,11 +118,24 @@ def overlap(a: list, b: list, margin: float = 0.0) -> bool:
     return True
 
 
-FIXED = [  # existing stations (ship.tscn): id, x, z, yaw, collider size
-    {"id": "helm_console", "x": 0.0, "z": -23.4, "yaw": 0.0, "size": (1.6, 1.0, 0.8)},
-    {"id": "console_port", "x": -2.3, "z": -23.0, "yaw": 25.0, "size": (1.6, 1.0, 0.8)},
-    {"id": "console_starboard", "x": 2.3, "z": -23.0, "yaw": -25.0, "size": (1.6, 1.0, 0.8)},
-]
+def _fixed() -> list[dict]:
+    """The three gameplay stations (ship.tscn keeps their nodes); same footprint as their bays."""
+    out = []
+    for b in runs():
+        if b["code"] in STATIONS:
+            out.append(
+                {
+                    "id": STATIONS[b["code"]],
+                    "x": b["x"],
+                    "z": b["z"],
+                    "yaw": b["yaw"],
+                    "size": (1.6, 1.0, 0.8),
+                }
+            )
+    return out
+
+
+FIXED = _fixed()
 
 
 def to_tres(items: list[dict]) -> str:

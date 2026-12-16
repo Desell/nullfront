@@ -104,3 +104,12 @@ Beam and nose width now follow the blueprint drawing (5.0 m beam, 1.6 m flat nos
 Rules: consoles 1.0 m high with screens above to 1.5 m; tall machine banks 1.9 m; overhead lockers 1.95 to 2.6 m over every run; strip light at 2.8 m; pipe run and cable tray 2.9 to 3.1 m. Bays are 0.6, 0.9 or 1.2 m wide with the same trim and plinth, so any two neighbours join. Seat bays hold a shallow harness panel behind each crew seat.
 
 Open: aft bulkhead corner strip z -6.0 to -5.5 needs a filler panel; the existing Time and Fuel Planner becomes the plotting desk on the port wall unless Michael prefers it in the next room.
+
+## 10. As built (wall bays)
+
+Michael approved the wall plan (7.2 m beam, "good for an MVP") and said everything must feel handcrafted, with no copy-pasted detail.
+
+- Shell: `tools/blender/ship_bridge_spec.py` (9.4 x 7.2 x 3.1 m, canopy glass on the slopes and nose). The hull canopy block was shortened to match.
+- Bays: `tools/blender/make_bridge_bays.py` builds 32 separate models (`prop_bridge_bay_<run>_<n>.glb`), one per bay of `bridge_walls_plan.py`. Detail (gauges, breakers, lamps, sliders, vents, screens, doors, labels, pipes, cables, valves, desk props, locker doors) is drawn per bay from a pool by seed, and a bay is rebuilt until its detail differs from its neighbours (worst neighbour similarity 0.15 on a 0 to 1 scale; the build fails above 0.39). No two bays share a model (GUT test).
+- Placement and collision: `bridge_layout.py` writes `data/ship/bridge_props.tres` (visual and collision are separate nodes). Stations keep their nodes in `ship.tscn`: helm at the nose, star map on the port wall, planner on the starboard wall.
+- Not done: the blueprint's two stools, red extinguisher lockers, hazard stripes beside the door, the floor grating strip, and a holo table at 1.0 x 1.4 m (the existing model is 1.8 x 1.9 m). The canopy slopes leave 1 m of open wall beside the helm.

@@ -4,122 +4,374 @@
 
 [ext_resource type="Script" path="res://systems/ship/bridge_dressing_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://systems/ship/bridge_prop.gd" id="2_prop"]
-[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_aft_console_shelf.glb" id="m_aft_console_shelf"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_aft_wall_port_0.glb" id="m_bay_aft_wall_port_0"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_aft_wall_port_1.glb" id="m_bay_aft_wall_port_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_aft_wall_port_2.glb" id="m_bay_aft_wall_port_2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_aft_wall_starboard_0.glb" id="m_bay_aft_wall_starboard_0"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_aft_wall_starboard_1.glb" id="m_bay_aft_wall_starboard_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_aft_wall_starboard_2.glb" id="m_bay_aft_wall_starboard_2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_aft_face_port_0.glb" id="m_bay_bulkhead_aft_face_port_0"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_aft_face_port_1.glb" id="m_bay_bulkhead_aft_face_port_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_aft_face_port_2.glb" id="m_bay_bulkhead_aft_face_port_2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_aft_face_starboard_0.glb" id="m_bay_bulkhead_aft_face_starboard_0"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_aft_face_starboard_1.glb" id="m_bay_bulkhead_aft_face_starboard_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_aft_face_starboard_2.glb" id="m_bay_bulkhead_aft_face_starboard_2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_nose_face_port_0.glb" id="m_bay_bulkhead_nose_face_port_0"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_nose_face_port_1.glb" id="m_bay_bulkhead_nose_face_port_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_nose_face_starboard_0.glb" id="m_bay_bulkhead_nose_face_starboard_0"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_bulkhead_nose_face_starboard_1.glb" id="m_bay_bulkhead_nose_face_starboard_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_canopy_slope_port_1.glb" id="m_bay_canopy_slope_port_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_canopy_slope_port_2.glb" id="m_bay_canopy_slope_port_2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_canopy_slope_port_3.glb" id="m_bay_canopy_slope_port_3"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_canopy_slope_starboard_1.glb" id="m_bay_canopy_slope_starboard_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_canopy_slope_starboard_2.glb" id="m_bay_canopy_slope_starboard_2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_canopy_slope_starboard_3.glb" id="m_bay_canopy_slope_starboard_3"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_port_wall_1.glb" id="m_bay_port_wall_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_port_wall_2.glb" id="m_bay_port_wall_2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_port_wall_3.glb" id="m_bay_port_wall_3"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_port_wall_4.glb" id="m_bay_port_wall_4"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_port_wall_5.glb" id="m_bay_port_wall_5"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_starboard_wall_1.glb" id="m_bay_starboard_wall_1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_starboard_wall_2.glb" id="m_bay_starboard_wall_2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_starboard_wall_3.glb" id="m_bay_starboard_wall_3"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_starboard_wall_4.glb" id="m_bay_starboard_wall_4"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_bay_starboard_wall_5.glb" id="m_bay_starboard_wall_5"]
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_crew_chair.glb" id="m_crew_chair"]
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_holo_table.glb" id="m_holo_table"]
-[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_nose_station.glb" id="m_nose_station"]
-[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_storage_locker.glb" id="m_storage_locker"]
-[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_wall_console_long.glb" id="m_wall_console_long"]
-[ext_resource type="PackedScene" path="res://assets/models/props/prop_bridge_wall_console_short.glb" id="m_wall_console_short"]
 
-[sub_resource type="Resource" id="P_chair_pilot"]
+[sub_resource type="Resource" id="P_starboard_wall_1"]
 script = ExtResource("2_prop")
-id = &"chair_pilot"
-model = ExtResource("m_crew_chair")
-position = Vector3(-0.8, 0, -22.3)
+id = &"starboard_wall_1"
+model = ExtResource("m_bay_starboard_wall_1")
+position = Vector3(3.3, 0, -17.45)
+yaw_degrees = -90.0
+collider_size = Vector3(0.9, 1.9, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_starboard_wall_2"]
+script = ExtResource("2_prop")
+id = &"starboard_wall_2"
+model = ExtResource("m_bay_starboard_wall_2")
+position = Vector3(3.3, 0, -16.45)
+yaw_degrees = -90.0
+collider_size = Vector3(1.1, 1.0, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_starboard_wall_3"]
+script = ExtResource("2_prop")
+id = &"starboard_wall_3"
+model = ExtResource("m_bay_starboard_wall_3")
+position = Vector3(3.45, 0, -15.6)
+yaw_degrees = -90.0
+collider_size = Vector3(0.6, 1.9, 0.3)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_starboard_wall_4"]
+script = ExtResource("2_prop")
+id = &"starboard_wall_4"
+model = ExtResource("m_bay_starboard_wall_4")
+position = Vector3(3.45, 0, -14.95)
+yaw_degrees = -90.0
+collider_size = Vector3(0.7, 1.9, 0.3)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_starboard_wall_5"]
+script = ExtResource("2_prop")
+id = &"starboard_wall_5"
+model = ExtResource("m_bay_starboard_wall_5")
+position = Vector3(3.45, 0, -14.3)
+yaw_degrees = -90.0
+collider_size = Vector3(0.6, 1.9, 0.3)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_port_wall_1"]
+script = ExtResource("2_prop")
+id = &"port_wall_1"
+model = ExtResource("m_bay_port_wall_1")
+position = Vector3(-3.3, 0, -17.45)
+yaw_degrees = 90.0
+collider_size = Vector3(0.9, 1.9, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_port_wall_2"]
+script = ExtResource("2_prop")
+id = &"port_wall_2"
+model = ExtResource("m_bay_port_wall_2")
+position = Vector3(-3.3, 0, -16.45)
+yaw_degrees = 90.0
+collider_size = Vector3(1.1, 1.0, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_port_wall_3"]
+script = ExtResource("2_prop")
+id = &"port_wall_3"
+model = ExtResource("m_bay_port_wall_3")
+position = Vector3(-3.45, 0, -15.6)
+yaw_degrees = 90.0
+collider_size = Vector3(0.6, 1.9, 0.3)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_port_wall_4"]
+script = ExtResource("2_prop")
+id = &"port_wall_4"
+model = ExtResource("m_bay_port_wall_4")
+position = Vector3(-3.45, 0, -14.95)
+yaw_degrees = 90.0
+collider_size = Vector3(0.7, 1.9, 0.3)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_port_wall_5"]
+script = ExtResource("2_prop")
+id = &"port_wall_5"
+model = ExtResource("m_bay_port_wall_5")
+position = Vector3(-3.45, 0, -14.3)
+yaw_degrees = 90.0
+collider_size = Vector3(0.6, 1.9, 0.3)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_aft_wall_port_0"]
+script = ExtResource("2_prop")
+id = &"aft_wall_port_0"
+model = ExtResource("m_bay_aft_wall_port_0")
+position = Vector3(-2.9, 0, -14.3)
+yaw_degrees = 180.0
+collider_size = Vector3(0.8, 2.6, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_aft_wall_port_1"]
+script = ExtResource("2_prop")
+id = &"aft_wall_port_1"
+model = ExtResource("m_bay_aft_wall_port_1")
+position = Vector3(-2.1, 0, -14.3)
+yaw_degrees = 180.0
+collider_size = Vector3(0.8, 2.6, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_aft_wall_port_2"]
+script = ExtResource("2_prop")
+id = &"aft_wall_port_2"
+model = ExtResource("m_bay_aft_wall_port_2")
+position = Vector3(-1.3, 0, -14.3)
+yaw_degrees = 180.0
+collider_size = Vector3(0.8, 2.6, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_aft_wall_starboard_0"]
+script = ExtResource("2_prop")
+id = &"aft_wall_starboard_0"
+model = ExtResource("m_bay_aft_wall_starboard_0")
+position = Vector3(1.3, 0, -14.3)
+yaw_degrees = 180.0
+collider_size = Vector3(0.8, 2.6, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_aft_wall_starboard_1"]
+script = ExtResource("2_prop")
+id = &"aft_wall_starboard_1"
+model = ExtResource("m_bay_aft_wall_starboard_1")
+position = Vector3(2.1, 0, -14.3)
+yaw_degrees = 180.0
+collider_size = Vector3(0.8, 2.6, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_aft_wall_starboard_2"]
+script = ExtResource("2_prop")
+id = &"aft_wall_starboard_2"
+model = ExtResource("m_bay_aft_wall_starboard_2")
+position = Vector3(2.9, 0, -14.3)
+yaw_degrees = 180.0
+collider_size = Vector3(0.8, 2.6, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_bulkhead_aft_face_port_0"]
+script = ExtResource("2_prop")
+id = &"bulkhead_aft_face_port_0"
+model = ExtResource("m_bay_bulkhead_aft_face_port_0")
+position = Vector3(-2.35, 0, -19.2)
 yaw_degrees = 0.0
-collider_size = Vector3(0.4, 0.8, 0.4)
-role = &"seat"
+collider_size = Vector3(0.9, 1.0, 0.6)
+role = &"bay"
 
-[sub_resource type="Resource" id="P_chair_copilot"]
+[sub_resource type="Resource" id="P_bulkhead_aft_face_port_1"]
 script = ExtResource("2_prop")
-id = &"chair_copilot"
-model = ExtResource("m_crew_chair")
-position = Vector3(0.8, 0, -22.3)
+id = &"bulkhead_aft_face_port_1"
+model = ExtResource("m_bay_bulkhead_aft_face_port_1")
+position = Vector3(-1.65, 0, -19.2)
 yaw_degrees = 0.0
-collider_size = Vector3(0.4, 0.8, 0.4)
-role = &"seat"
+collider_size = Vector3(0.5, 1.9, 0.6)
+role = &"bay"
 
-[sub_resource type="Resource" id="P_chair_star_map"]
+[sub_resource type="Resource" id="P_bulkhead_aft_face_port_2"]
 script = ExtResource("2_prop")
-id = &"chair_star_map"
-model = ExtResource("m_crew_chair")
-position = Vector3(-1.88, 0, -22.09)
-yaw_degrees = 25.0
-collider_size = Vector3(0.4, 0.8, 0.4)
-role = &"seat"
+id = &"bulkhead_aft_face_port_2"
+model = ExtResource("m_bay_bulkhead_aft_face_port_2")
+position = Vector3(-1.15, 0, -19.2)
+yaw_degrees = 0.0
+collider_size = Vector3(0.5, 1.9, 0.6)
+role = &"bay"
 
-[sub_resource type="Resource" id="P_chair_planner"]
+[sub_resource type="Resource" id="P_bulkhead_aft_face_starboard_0"]
 script = ExtResource("2_prop")
-id = &"chair_planner"
-model = ExtResource("m_crew_chair")
-position = Vector3(1.88, 0, -22.09)
-yaw_degrees = -25.0
-collider_size = Vector3(0.4, 0.8, 0.4)
-role = &"seat"
+id = &"bulkhead_aft_face_starboard_0"
+model = ExtResource("m_bay_bulkhead_aft_face_starboard_0")
+position = Vector3(1.15, 0, -19.2)
+yaw_degrees = 0.0
+collider_size = Vector3(0.5, 1.9, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_bulkhead_aft_face_starboard_1"]
+script = ExtResource("2_prop")
+id = &"bulkhead_aft_face_starboard_1"
+model = ExtResource("m_bay_bulkhead_aft_face_starboard_1")
+position = Vector3(1.65, 0, -19.2)
+yaw_degrees = 0.0
+collider_size = Vector3(0.5, 1.9, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_bulkhead_aft_face_starboard_2"]
+script = ExtResource("2_prop")
+id = &"bulkhead_aft_face_starboard_2"
+model = ExtResource("m_bay_bulkhead_aft_face_starboard_2")
+position = Vector3(2.35, 0, -19.2)
+yaw_degrees = 0.0
+collider_size = Vector3(0.9, 1.0, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_bulkhead_nose_face_port_0"]
+script = ExtResource("2_prop")
+id = &"bulkhead_nose_face_port_0"
+model = ExtResource("m_bay_bulkhead_nose_face_port_0")
+position = Vector3(-2.05, 0, -19.8)
+yaw_degrees = 180.0
+collider_size = Vector3(0.5, 1.0, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_bulkhead_nose_face_port_1"]
+script = ExtResource("2_prop")
+id = &"bulkhead_nose_face_port_1"
+model = ExtResource("m_bay_bulkhead_nose_face_port_1")
+position = Vector3(-1.35, 0, -19.8)
+yaw_degrees = 180.0
+collider_size = Vector3(0.9, 1.9, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_bulkhead_nose_face_starboard_0"]
+script = ExtResource("2_prop")
+id = &"bulkhead_nose_face_starboard_0"
+model = ExtResource("m_bay_bulkhead_nose_face_starboard_0")
+position = Vector3(1.35, 0, -19.8)
+yaw_degrees = 180.0
+collider_size = Vector3(0.9, 1.9, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_bulkhead_nose_face_starboard_1"]
+script = ExtResource("2_prop")
+id = &"bulkhead_nose_face_starboard_1"
+model = ExtResource("m_bay_bulkhead_nose_face_starboard_1")
+position = Vector3(2.05, 0, -19.8)
+yaw_degrees = 180.0
+collider_size = Vector3(0.5, 1.0, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_canopy_slope_port_1"]
+script = ExtResource("2_prop")
+id = &"canopy_slope_port_1"
+model = ExtResource("m_bay_canopy_slope_port_1")
+position = Vector3(-2.744, 0, -20.178)
+yaw_degrees = 54.32
+collider_size = Vector3(1.1, 0.95, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_canopy_slope_port_2"]
+script = ExtResource("2_prop")
+id = &"canopy_slope_port_2"
+model = ExtResource("m_bay_canopy_slope_port_2")
+position = Vector3(-2.102, 0, -21.072)
+yaw_degrees = 54.32
+collider_size = Vector3(1.1, 0.95, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_canopy_slope_port_3"]
+script = ExtResource("2_prop")
+id = &"canopy_slope_port_3"
+model = ExtResource("m_bay_canopy_slope_port_3")
+position = Vector3(-1.461, 0, -21.965)
+yaw_degrees = 54.32
+collider_size = Vector3(1.1, 0.95, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_canopy_slope_starboard_1"]
+script = ExtResource("2_prop")
+id = &"canopy_slope_starboard_1"
+model = ExtResource("m_bay_canopy_slope_starboard_1")
+position = Vector3(2.744, 0, -20.178)
+yaw_degrees = -54.32
+collider_size = Vector3(1.1, 0.95, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_canopy_slope_starboard_2"]
+script = ExtResource("2_prop")
+id = &"canopy_slope_starboard_2"
+model = ExtResource("m_bay_canopy_slope_starboard_2")
+position = Vector3(2.102, 0, -21.072)
+yaw_degrees = -54.32
+collider_size = Vector3(1.1, 0.95, 0.6)
+role = &"bay"
+
+[sub_resource type="Resource" id="P_canopy_slope_starboard_3"]
+script = ExtResource("2_prop")
+id = &"canopy_slope_starboard_3"
+model = ExtResource("m_bay_canopy_slope_starboard_3")
+position = Vector3(1.461, 0, -21.965)
+yaw_degrees = -54.32
+collider_size = Vector3(1.1, 0.95, 0.6)
+role = &"bay"
 
 [sub_resource type="Resource" id="P_holo_table"]
 script = ExtResource("2_prop")
 id = &"holo_table"
 model = ExtResource("m_holo_table")
-position = Vector3(0.0, 0, -26.4)
+position = Vector3(0.0, 0, -17.0)
 yaw_degrees = 0.0
-collider_size = Vector3(1.8, 0.95, 1.8)
+collider_size = Vector3(1.8, 0.95, 1.9)
 role = &"table"
 
-[sub_resource type="Resource" id="P_wall_console_port_aft"]
+[sub_resource type="Resource" id="P_chair_pilot_seat"]
 script = ExtResource("2_prop")
-id = &"wall_console_port_aft"
-model = ExtResource("m_wall_console_long")
-position = Vector3(-3.442, 0, -19.964)
-yaw_degrees = 84.29
-collider_size = Vector3(3.2, 0.95, 0.45)
-role = &"sill"
+id = &"chair_pilot_seat"
+model = ExtResource("m_crew_chair")
+position = Vector3(0.7, 0, -21.5)
+yaw_degrees = 0.0
+collider_size = Vector3(0.4, 0.8, 0.4)
+role = &"seat"
 
-[sub_resource type="Resource" id="P_wall_console_starboard_aft"]
+[sub_resource type="Resource" id="P_chair_copilot_seat"]
 script = ExtResource("2_prop")
-id = &"wall_console_starboard_aft"
-model = ExtResource("m_wall_console_long")
-position = Vector3(3.44, 0, -19.984)
-yaw_degrees = -84.29
-collider_size = Vector3(3.2, 0.95, 0.45)
-role = &"sill"
+id = &"chair_copilot_seat"
+model = ExtResource("m_crew_chair")
+position = Vector3(-0.7, 0, -21.5)
+yaw_degrees = 0.0
+collider_size = Vector3(0.4, 0.8, 0.4)
+role = &"seat"
 
-[sub_resource type="Resource" id="P_wall_console_port_fore"]
+[sub_resource type="Resource" id="P_chair_crew_seat_3"]
 script = ExtResource("2_prop")
-id = &"wall_console_port_fore"
-model = ExtResource("m_wall_console_short")
-position = Vector3(-2.285, 0, -27.852)
-yaw_degrees = 59.04
-collider_size = Vector3(2.0, 0.95, 0.45)
-role = &"sill"
+id = &"chair_crew_seat_3"
+model = ExtResource("m_crew_chair")
+position = Vector3(2.85, 0, -15.15)
+yaw_degrees = 90.0
+collider_size = Vector3(0.4, 0.8, 0.4)
+role = &"seat"
 
-[sub_resource type="Resource" id="P_wall_console_starboard_fore"]
+[sub_resource type="Resource" id="P_chair_crew_seat_4"]
 script = ExtResource("2_prop")
-id = &"wall_console_starboard_fore"
-model = ExtResource("m_wall_console_short")
-position = Vector3(2.288, 0, -27.848)
-yaw_degrees = -59.04
-collider_size = Vector3(2.0, 0.95, 0.45)
-role = &"sill"
-
-[sub_resource type="Resource" id="P_nose_station"]
-script = ExtResource("2_prop")
-id = &"nose_station"
-model = ExtResource("m_nose_station")
-position = Vector3(0.0, 0, -29.215)
-yaw_degrees = -0.0
-collider_size = Vector3(3.0, 1.0, 0.5)
-role = &"nose"
-
-[sub_resource type="Resource" id="P_aft_console_shelf"]
-script = ExtResource("2_prop")
-id = &"aft_console_shelf"
-model = ExtResource("m_aft_console_shelf")
-position = Vector3(-2.9, 0, -14.265)
-yaw_degrees = 180.0
-collider_size = Vector3(1.6, 2.2, 0.45)
-role = &"aft"
-
-[sub_resource type="Resource" id="P_storage_locker"]
-script = ExtResource("2_prop")
-id = &"storage_locker"
-model = ExtResource("m_storage_locker")
-position = Vector3(2.9, 0, -14.28)
-yaw_degrees = 180.0
-collider_size = Vector3(1.2, 2.1, 0.5)
-role = &"aft"
+id = &"chair_crew_seat_4"
+model = ExtResource("m_crew_chair")
+position = Vector3(-2.85, 0, -15.15)
+yaw_degrees = -90.0
+collider_size = Vector3(0.4, 0.8, 0.4)
+role = &"seat"
 
 [resource]
 script = ExtResource("1_data")
-props = Array[ExtResource("2_prop")]([SubResource("P_chair_pilot"), SubResource("P_chair_copilot"), SubResource("P_chair_star_map"), SubResource("P_chair_planner"), SubResource("P_holo_table"), SubResource("P_wall_console_port_aft"), SubResource("P_wall_console_starboard_aft"), SubResource("P_wall_console_port_fore"), SubResource("P_wall_console_starboard_fore"), SubResource("P_nose_station"), SubResource("P_aft_console_shelf"), SubResource("P_storage_locker")])
+props = Array[ExtResource("2_prop")]([SubResource("P_starboard_wall_1"), SubResource("P_starboard_wall_2"), SubResource("P_starboard_wall_3"), SubResource("P_starboard_wall_4"), SubResource("P_starboard_wall_5"), SubResource("P_port_wall_1"), SubResource("P_port_wall_2"), SubResource("P_port_wall_3"), SubResource("P_port_wall_4"), SubResource("P_port_wall_5"), SubResource("P_aft_wall_port_0"), SubResource("P_aft_wall_port_1"), SubResource("P_aft_wall_port_2"), SubResource("P_aft_wall_starboard_0"), SubResource("P_aft_wall_starboard_1"), SubResource("P_aft_wall_starboard_2"), SubResource("P_bulkhead_aft_face_port_0"), SubResource("P_bulkhead_aft_face_port_1"), SubResource("P_bulkhead_aft_face_port_2"), SubResource("P_bulkhead_aft_face_starboard_0"), SubResource("P_bulkhead_aft_face_starboard_1"), SubResource("P_bulkhead_aft_face_starboard_2"), SubResource("P_bulkhead_nose_face_port_0"), SubResource("P_bulkhead_nose_face_port_1"), SubResource("P_bulkhead_nose_face_starboard_0"), SubResource("P_bulkhead_nose_face_starboard_1"), SubResource("P_canopy_slope_port_1"), SubResource("P_canopy_slope_port_2"), SubResource("P_canopy_slope_port_3"), SubResource("P_canopy_slope_starboard_1"), SubResource("P_canopy_slope_starboard_2"), SubResource("P_canopy_slope_starboard_3"), SubResource("P_holo_table"), SubResource("P_chair_pilot_seat"), SubResource("P_chair_copilot_seat"), SubResource("P_chair_crew_seat_3"), SubResource("P_chair_crew_seat_4")])

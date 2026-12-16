@@ -77,7 +77,11 @@ func test_done_when_walk_all_rooms_flip_breaker_fly_stars_move() -> void:
 
 	# Galley (spawn) -> Bridge
 	assert_true(await walk_to(0, -8), "cross the galley")
-	assert_true(await walk_to(0, -16), "through the fore hatch to the bridge")
+	assert_true(await walk_to(0, -14.8), "through the fore hatch to the bridge")
+	# Round the holo table, through the bulkhead door, up to the helm
+	assert_true(await walk_to(1.5, -16.0), "round the holo table")
+	assert_true(await walk_to(1.5, -18.6), "past the table")
+	assert_true(await walk_to(0, -19.8), "through the bulkhead door")
 	# Take the helm and burn the main engine for 2 s
 	assert_true(await walk_to(0, -21.6), "step up to the helm")
 	var helm := ship.helm
@@ -95,6 +99,10 @@ func test_done_when_walk_all_rooms_flip_breaker_fly_stars_move() -> void:
 	assert_false(player.at_helm, "walking again")
 
 	# Back through the galley to Engineering
+	assert_true(await walk_to(0, -19.8), "back through the bulkhead door")
+	assert_true(await walk_to(1.5, -18.6), "round the holo table")
+	assert_true(await walk_to(1.5, -16.0), "along the table")
+	assert_true(await walk_to(0, -14.8), "to the bridge door")
 	assert_true(await walk_to(0, -12), "back through the fore corridor")
 	assert_true(await walk_to(0, 0.5), "through the galley to the mid corridor")
 	assert_true(await walk_to(0, 3.2), "through the mid hatch into engineering")

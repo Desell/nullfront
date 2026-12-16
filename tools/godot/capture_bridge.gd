@@ -5,14 +5,16 @@ extends SceneTree
 
 const OUT_DIR := "/run/media/michael/Code/nullfront/_shots"
 const VIEWS := [
-	["aft_looking_forward", Vector3(0.0, 0, -15.4), 0.0, -3.0],
-	["helm_wide", Vector3(0.0, 0, -20.6), 0.0, -8.0],
-	["helm_close", Vector3(0.0, 0, -22.0), 0.0, -22.0],
-	["table_and_seats", Vector3(0.0, 0, -24.8), 180.0, -12.0],
-	["fore_looking_aft", Vector3(1.0, 0, -28.2), 180.0, -4.0],
-	["port_side", Vector3(2.4, 0, -19.0), 90.0, -6.0],
-	["nose_station", Vector3(0.0, 0, -26.6), 0.0, -18.0],
-	["aft_wall", Vector3(0.0, 0, -18.0), 180.0, 4.0],
+	["aft_looking_forward", Vector3(0.0, 0, -15.2), 0.0, -3.0],
+	["helm_wide", Vector3(0.0, 0, -17.2), 0.0, -6.0],
+	["nose_looking_aft", Vector3(0.0, 0, -22.3), 180.0, -3.0],
+	["helm_close", Vector3(0.0, 0, -21.2), 0.0, -20.0],
+	["table_and_seats", Vector3(0.0, 0, -20.4), 180.0, -8.0],
+	["port_wall", Vector3(1.6, 0, -17.2), 90.0, -4.0],
+	["starboard_wall", Vector3(-1.6, 0, -17.2), -90.0, -4.0],
+	["aft_wall", Vector3(0.0, 0, -19.0), 180.0, 2.0],
+	["bulkhead_aft_face", Vector3(0.0, 0, -15.6), 0.0, -2.0],
+	["canopy_port", Vector3(1.4, 0, -20.5), 55.0, -4.0],
 ]
 
 

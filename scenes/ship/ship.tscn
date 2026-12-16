@@ -413,7 +413,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -4.5)
 [node name="Bridge" type="Node3D" parent="."]
 
 [node name="HelmConsole" type="StaticBody3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23)
 collision_layer = 1
 collision_mask = 0
 
@@ -424,7 +424,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_1")
 
 [node name="ConsolePort" type="StaticBody3D" parent="Bridge"]
-transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.3, 0, -23)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.2, 0, -18.7)
 collision_layer = 1
 collision_mask = 0
 
@@ -435,7 +435,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_2")
 
 [node name="ConsoleStarboard" type="StaticBody3D" parent="Bridge"]
-transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.3, 0, -23)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0, -18.7)
 collision_layer = 1
 collision_mask = 0
 
@@ -451,24 +451,24 @@ data = ExtResource("5e")
 station_model_paths = Array[NodePath]([NodePath("../HelmConsole/Model"), NodePath("../ConsolePort/Model"), NodePath("../ConsoleStarboard/Model")])
 
 [node name="Helm" parent="Bridge" instance=ExtResource("6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23)
 
 [node name="StarMap" parent="Bridge" instance=ExtResource("50_console")]
-transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.3, 0, -23)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.2, 0, -18.7)
 label = "Star map"
 
 [node name="Screen" parent="Bridge/StarMap" index="0"]
 content_scene = ExtResource("51_star_map")
 
 [node name="Planner" parent="Bridge" instance=ExtResource("50_console")]
-transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.3, 0, -23)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0, -18.7)
 label = "Time & Fuel Planner"
 
 [node name="Screen" parent="Bridge/Planner" index="0"]
 content_scene = ExtResource("52_planner")
 
 [node name="DriveScreen" type="Label3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -23.57)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -23.17)
 pixel_size = 0.0024
 modulate = Color(0.02, 0.16, 0.07, 1)
 outline_size = 0
@@ -477,7 +477,7 @@ text = "HELM  FREE"
 double_sided = false
 
 [node name="BridgeTag" type="Label3D" parent="Bridge"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.95, -14.12)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.8, -14.12)
 pixel_size = 0.004
 modulate = Color(0.9, 0.7, 0.2, 1)
 outline_size = 0
@@ -486,25 +486,25 @@ text = "BRIDGE / HELM"
 double_sided = false
 
 [node name="LampPort" parent="Bridge" instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -2.5, 5.0, -20)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1.2, 3.1, -17.5)
 
 [node name="Light" parent="Bridge/LampPort"]
 circuit_id = &"lights_bridge"
 
 [node name="LampStarboard" parent="Bridge" instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2.5, 5.0, -20)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.2, 3.1, -17.5)
 
 [node name="Light" parent="Bridge/LampStarboard"]
 circuit_id = &"lights_bridge"
 
 [node name="ScreenGlow" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -22.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -22.4)
 light_color = Color(0.18, 0.77, 0.71, 1)
 light_energy = 0.6
 omni_range = 4.0
 
 [node name="StripPortAft" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 4.6, -19.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.85, -16.5)
 light_color = Color(0.35, 0.85, 0.8, 1)
 light_energy = 0.9
 omni_range = 6.0
@@ -512,7 +512,7 @@ script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
 [node name="StripStarboardAft" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 4.6, -19.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.85, -16.5)
 light_color = Color(0.35, 0.85, 0.8, 1)
 light_energy = 0.9
 omni_range = 6.0
@@ -520,7 +520,7 @@ script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
 [node name="StripPortFore" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 4.6, -23.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.85, -20.5)
 light_color = Color(0.35, 0.85, 0.8, 1)
 light_energy = 0.9
 omni_range = 6.0
@@ -528,7 +528,7 @@ script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
 [node name="StripStarboardFore" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 4.6, -23.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.85, -20.5)
 light_color = Color(0.35, 0.85, 0.8, 1)
 light_energy = 0.9
 omni_range = 6.0
@@ -536,7 +536,7 @@ script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
 [node name="WarmFore" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -24.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -21.0)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.8
 omni_range = 9.0
@@ -547,7 +547,7 @@ script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
 [node name="WarmMid" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -19.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -17.5)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.4
 omni_range = 8.0
@@ -558,7 +558,7 @@ script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
 [node name="WarmNose" type="OmniLight3D" parent="Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -28.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -22.4)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.0
 omni_range = 6.0
@@ -569,7 +569,7 @@ script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
 [node name="LampFore" parent="Bridge" instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 5.0, -15)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 3.1, -15.5)
 
 [node name="Light" parent="Bridge/LampFore"]
 circuit_id = &"lights_bridge"

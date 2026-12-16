@@ -77,13 +77,12 @@ def build_trim(k: bk.Kit) -> None:
             wb(k, i, 0.0, spec.edge(i)[3], 0.0, 0.16, 0.0, 0.06, "gunmetal")
     ribs_at = {i: rib_positions(i, spec.edge(i)[3]) for i in range(n_edges)}
     with k.part("ribs"):
-        for i in range(n_edges):
+        for i in (1, 2, 3):  # the other walls are covered by the bay runs
             for s in ribs_at[i]:
                 wb(k, i, s - 0.05, s + 0.05, 0.1, H - 0.08, 0.0, 0.07, "metal_grey", 0.01)
     with k.part("rails"):
         for i in range(n_edges):
             length = spec.edge(i)[3]
-            wb(k, i, 0.0, length, 2.52, 2.62, 0.0, 0.1, "gunmetal", 0.01)  # above the windows
             wb(k, i, 0.0, length, H - 0.16, H - 0.04, 0.0, 0.12, "gunmetal", 0.01)  # cornice
     # window frames: stepped, with cut corners (gussets) and a centre mullion
     with k.part("window_frames"):
@@ -113,115 +112,29 @@ def build_trim(k: bk.Kit) -> None:
                     p0 = point(i, a + sgn * 1.55, 0.04, y0 + 0.05)
                     p1 = point(i, a + sgn * 0.05, 0.04, y1 - 0.05)
                     k.cyl(p0, p1, 0.028, "gunmetal", 6)
-    # overhead lockers above head height on the aft side walls and the aft wall
-    with k.part("overhead_lockers"):
-        for i, y0, s_lo, s_hi in (
-            (0, 2.3, 0.15, 3.85),
-            (8, 2.3, 0.15, 3.85),
-            (1, 2.62, 0.2, 3.8),
-            (7, 2.62, 0.2, 3.8),
-        ):
-            n = max(1, round((s_hi - s_lo) / 0.95))
-            w = (s_hi - s_lo) / n
-            for j in range(n):
-                a0 = s_lo + j * w
-                wb(k, i, a0 + 0.01, a0 + w - 0.01, y0, 3.5, 0.0, 0.36, "gunmetal", 0.02)
-                wb(
-                    k,
-                    i,
-                    a0 + 0.06,
-                    a0 + w - 0.06,
-                    y0 + 0.06,
-                    3.44,
-                    0.36,
-                    0.39,
-                    "metal_grey",
-                    0.012,
-                )
-                wb(
-                    k,
-                    i,
-                    a0 + w / 2 - 0.1,
-                    a0 + w / 2 + 0.1,
-                    3.3,
-                    3.34,
-                    0.39,
-                    0.41,
-                    "panel_light",
-                    0.0,
-                )  # pocket
-                wb(
-                    k,
-                    i,
-                    a0 + 0.2,
-                    a0 + w - 0.2,
-                    y0 + 0.15,
-                    y0 + 0.3,
-                    0.39,
-                    0.41,
-                    "panel_light",
-                    0.0,
-                )  # vent
-        # aft wall (edge 9, runs from x = 4 to -4): either side of the sign
-        for s_lo, s_hi in ((0.1, 2.9), (5.1, 7.9)):
-            n = round((s_hi - s_lo) / 0.95)
-            w = (s_hi - s_lo) / n
-            for j in range(n):
-                a0 = s_lo + j * w
-                wb(k, 9, a0 + 0.01, a0 + w - 0.01, 2.62, 3.5, 0.0, 0.36, "gunmetal", 0.02)
-                wb(k, 9, a0 + 0.06, a0 + w - 0.06, 2.68, 3.44, 0.36, 0.39, "metal_grey", 0.012)
-                wb(
-                    k,
-                    9,
-                    a0 + w / 2 - 0.1,
-                    a0 + w / 2 + 0.1,
-                    3.3,
-                    3.34,
-                    0.39,
-                    0.41,
-                    "panel_light",
-                    0.0,
-                )
-    # pipe runs on the fore side walls at y 3.35 (between the sill band and the clerestory)
+    # pipe runs above the wall bays (their lockers top out at 2.6 m): along both side walls
     with k.part("pipes"):
-        for i in (1, 2, 3, 5, 6, 7):
-            length = spec.edge(i)[3]
-            if i in (1, 7):
-                continue  # lockers occupy this wall
-            p0 = point(i, 0.05, 0.1, 3.35)
-            p1 = point(i, length - 0.05, 0.1, 3.35)
-            k.cyl(p0, p1, 0.06, "metal_grey", 8)
-            k.cyl(point(i, 0.05, 0.1, 3.5), point(i, length - 0.05, 0.1, 3.5), 0.03, "amber", 6)
-            for s in ribs_at[i]:
-                if 0.2 < s < length - 0.2:
-                    c = point(i, s, 0.1, 3.35)
-                    k.cyl((c[0] - 0.0, 3.29, c[2]), (c[0], 3.41, c[2]), 0.085, "gunmetal", 8)
-                    wb(k, i, s - 0.03, s + 0.03, 3.2, 3.5, 0.0, 0.12, "gunmetal", 0.004)
-        # risers at the aft corners, floor rail to cornice
         for sx in (-1, 1):
-            k.cyl((sx * 3.75, 0.2, -14.2), (sx * 3.75, H - 0.1, -14.2), 0.05, "metal_grey", 8)
-            k.box((sx * 3.75, 1.6, -14.07), (0.14, 3.2, 0.14), "gunmetal", 0.004)
-            k.box((sx * 3.75, 4.5, -14.07), (0.14, 0.7, 0.14), "gunmetal", 0.004)
+            k.cyl((sx * 3.5, 2.85, -14.15), (sx * 3.5, 2.85, -19.4), 0.06, "metal_grey", 8)
+            k.cyl((sx * 3.5, 2.97, -14.15), (sx * 3.5, 2.97, -19.4), 0.03, "amber", 6)
+            for z in (-15.0, -16.8, -18.6):
+                k.cyl((sx * 3.5, 2.78, z), (sx * 3.5, 2.92, z), 0.085, "gunmetal", 8)
+                k.box((sx * 3.5, 2.7, z), (0.12, 0.2, 0.06), "gunmetal", 0.004)
     # ceiling: ribs across the room, a cable tray, a duct over the nose, strip lights
     with k.part("ceiling_ribs"):
-        for z in (-25.0, -21.0, -17.0):
+        for z in (-22.6, -19.0, -15.6):
             half = _half_width(z) - 0.08
             k.box((0, H - 0.08, z), (2 * half, 0.16, 0.2), "panel_light", 0.012)
             k.box((0, H - 0.17, z), (2 * half, 0.04, 0.1), "gunmetal", 0.004)
     with k.part("cable_tray"):
-        k.box((0, H - 0.2, -21.0), (0.34, 0.08, 8.2), "gunmetal", 0.01)
-        for z in (-17.0, -21.0, -25.0):
+        k.box((0, H - 0.2, -18.8), (0.34, 0.08, 8.8), "gunmetal", 0.01)
+        for z in (-15.6, -19.0, -22.6):
             k.box((0, H - 0.1, z), (0.4, 0.14, 0.12), "gunmetal", 0.008)
         for j, m in enumerate(("amber", "rust_orange", "teal_paint")):
-            k.cyl((-0.1 + j * 0.1, H - 0.2, -17.2), (-0.1 + j * 0.1, H - 0.2, -24.8), 0.025, m, 6)
-    with k.part("duct"):
-        k.box((0, H - 0.325, -27.6), (1.5, 0.65, 1.6), "gunmetal", 0.02)
-        k.box((0, H - 0.4, -27.6), (1.62, 0.1, 1.72), "panel_light", 0.012)
-        for j in range(4):
-            k.box((-0.5 + j * 0.33, H - 0.66, -27.6), (0.14, 0.02, 1.0), "hazard_black", 0.0)
+            k.cyl((-0.1 + j * 0.1, H - 0.2, -14.6), (-0.1 + j * 0.1, H - 0.2, -23.0), 0.025, m, 6)
     with k.part("strip_lights"):
-        for x in (-2.0, 2.0):
-            for z0, z1 in ((-17.4, -20.6), (-21.4, -24.6)):
+        for x in (-1.5, 1.5):
+            for z0, z1 in ((-14.8, -18.2), (-18.8, -22.2)):
                 zc = (z0 + z1) / 2
                 k.box((x, H - 0.2, zc), (0.2, 0.06, abs(z1 - z0) + 0.1), "gunmetal", 0.008)
                 k.box((x, H - 0.25, zc), (0.12, 0.04, abs(z1 - z0)), "teal_glow", 0.0)
@@ -245,15 +158,15 @@ def build_trim(k: bk.Kit) -> None:
         k.box((0, dh + 0.3, z - 0.0), (0.3, 0.1, 0.12), "gunmetal", 0.01)  # status light housing
         k.box((0, dh + 0.3, z + 0.07), (0.12, 0.04, 0.02), "amber_glow", 0.0)
     with k.part("sign_plate"):
-        k.box((0, 2.95, -14.06), (1.5, 0.34, 0.08), "gunmetal", 0.012)
-        k.box((0, 2.95, -14.1), (1.4, 0.26, 0.02), "hazard_black", 0.0)
+        k.box((0, 2.8, -14.06), (1.5, 0.34, 0.08), "gunmetal", 0.012)
+        k.box((0, 2.8, -14.1), (1.4, 0.26, 0.02), "hazard_black", 0.0)
     with k.part("floor_plates"):
         for xi in range(-3, 4):
-            for zi in range(0, 14):
+            for zi in range(0, 9):
                 x, z = xi * 1.1, -14.7 - zi * 1.1
                 if abs(x) > _half_width(z) - 0.6:
                     continue
-                if z < -29.1:
+                if z < -22.9:
                     continue
                 bk.plate(k, x, z, 0.5, 0.5, "gunmetal", 0.0, 0.02, 0.1)
                 k.box((x - 0.36, 0.02, z - 0.36), (0.04, 0.012, 0.04), "panel_light", 0.0)

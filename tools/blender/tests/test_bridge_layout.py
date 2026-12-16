@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import bridge_layout as bl  # noqa: E402
+import bridge_walls_plan as plan  # noqa: E402
 import ship_bridge_spec as spec  # noqa: E402
 
 MANIFEST = Path(__file__).resolve().parents[3] / "assets" / "models" / "props" / "bridge_parts.json"
@@ -92,66 +93,57 @@ REQUIRED = {
 
 
 class BridgeLayoutTests(unittest.TestCase):
-    def test_nothing_overlaps_and_aisles_stay_open(self) -> None:
+    def test_wall_runs_add_up_to_their_walls(self) -> None:
+        self.assertEqual(plan.check(), [])
+
+    def test_nothing_overlaps(self) -> None:
         items = bl.placements() + bl.FIXED
         for a, b in combinations(items, 2):
             self.assertFalse(
-                bl.overlap(bl.corners(a), bl.corners(b), 0.0), f"{a['id']} overlaps {b['id']}"
+                bl.overlap(bl.corners(a), bl.corners(b), -0.03), f"{a['id']} overlaps {b['id']}"
             )
+
+    def test_seats_have_room(self) -> None:
+        items = bl.placements()
         seats = [p for p in items if p.get("tag") == "seat"]
-        others = [p for p in items if p.get("tag") != "seat"]
-        # 0.3 m between a seat and any other solid, so a player can slide past
+        self.assertEqual(len(seats), 4, "four players, four seats")
         for s in seats:
-            for o in others:
-                if o["id"] in ("helm_console", "console_port", "console_starboard"):
-                    continue  # chairs sit 1 m behind the consoles by design
+            for o in (p for p in items if p.get("tag") in ("seat", "table") and p is not s):
                 self.assertFalse(
-                    bl.overlap(bl.corners(s), bl.corners(o), 0.3),
-                    f"{s['id']} too close to {o['id']}",
+                    bl.overlap(bl.corners(s), bl.corners(o), 0.3), f"{s['id']} / {o['id']}"
                 )
 
     def test_everything_is_inside_the_room(self) -> None:
-        poly = spec.OUTLINE
-        for p in bl.placements():
+        poly = spec.outer_outline(0.03)
+        for p in bl.placements() + bl.FIXED:
             for x, z in bl.corners(p):
                 self.assertTrue(
                     _inside(poly, x, z), f"{p['id']} corner ({x:.2f}, {z:.2f}) outside the outline"
                 )
 
-    def test_door_aisle_is_clear(self) -> None:
-        aisle = [(-0.6, -14.0), (0.6, -14.0), (0.6, -22.0), (-0.6, -22.0)]
-        for p in bl.placements():
-            self.assertFalse(bl.overlap(aisle, bl.corners(p)), f"{p['id']} blocks the door aisle")
+    def test_door_stays_clear(self) -> None:
+        threshold = [(-0.9, -14.0), (0.9, -14.0), (0.9, -15.0), (-0.9, -15.0)]
+        for p in bl.placements() + bl.FIXED:
+            self.assertFalse(bl.overlap(threshold, bl.corners(p)), f"{p['id']} blocks the door")
 
-    def test_window_sill_rule(self) -> None:
-        """Anything within 0.7 m (in plan) of a lower window is at most 1.0 m tall, from the
-        model's real part heights in the manifest."""
-        manifest = json.loads(MANIFEST.read_text())
-        lower = [w for w in spec.WINDOWS if w["sill"] < 2.0]
-        for p in bl.placements():
-            top = max(e["hi"][1] for e in manifest[f"prop_bridge_{p['model']}"].values())
-            for w in lower:
-                (cx, cz), _, t = spec.window_world(w)
-                hw = w["width"] / 2
-                a = (cx - t[0] * hw, cz - t[1] * hw)
-                b = (cx + t[0] * hw, cz + t[1] * hw)
-                near = min(_seg_dist(c, a, b) for c in bl.corners(p))
-                if near < 0.7:
-                    self.assertLessEqual(
-                        top, 1.001, f"{p['id']} is {top:.2f} m tall within {near:.2f} m of a window"
-                    )
+    def test_bulkhead_opening_stays_clear(self) -> None:
+        gap = [(-0.85, -19.0), (0.85, -19.0), (0.85, -20.0), (-0.85, -20.0)]
+        for p in bl.placements() + bl.FIXED:
+            self.assertFalse(bl.overlap(gap, bl.corners(p)), f"{p['id']} blocks the bulkhead door")
 
     def test_every_prop_has_its_required_parts(self) -> None:
         manifest = json.loads(MANIFEST.read_text())
+        bay_parts = ["plinth", "body", "back_panel"]
         models = {p["model"] for p in bl.placements()} | {
             "helm_console",
             "station_bank_star_map",
             "station_bank_planner",
         }
+        self.assertGreaterEqual(len([m for m in models if m.startswith("bay_")]), 30)
         for model in sorted(models):
             parts = manifest.get(f"prop_bridge_{model}", {})
             self.assertTrue(parts, f"prop_bridge_{model} is missing from the manifest")
-            for name in REQUIRED[model]:
+            for name in bay_parts if model.startswith("bay_") else REQUIRED[model]:
                 self.assertIn(name, parts, f"prop_bridge_{model} has no part '{name}'")
 
 

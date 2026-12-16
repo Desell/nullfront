@@ -4,18 +4,24 @@ extends GutTest
 const DATA := "res://data/ship/bridge_props.tres"
 const SHIP_SCENE := "res://scenes/ship/ship.tscn"
 const REQUIRED_IDS: Array[StringName] = [
-	&"chair_pilot",
-	&"chair_copilot",
-	&"chair_star_map",
-	&"chair_planner",
+	&"chair_pilot_seat",
+	&"chair_copilot_seat",
+	&"chair_crew_seat_3",
+	&"chair_crew_seat_4",
 	&"holo_table",
-	&"wall_console_port_aft",
-	&"wall_console_starboard_aft",
-	&"wall_console_port_fore",
-	&"wall_console_starboard_fore",
-	&"nose_station",
-	&"aft_console_shelf",
-	&"storage_locker",
+]
+## Every wall run (tools/blender/bridge_walls_plan.py) must have bays on the ship.
+const WALL_RUNS: Array[String] = [
+	"starboard_wall_",
+	"port_wall_",
+	"aft_wall_port_",
+	"aft_wall_starboard_",
+	"bulkhead_aft_face_port_",
+	"bulkhead_aft_face_starboard_",
+	"bulkhead_nose_face_port_",
+	"bulkhead_nose_face_starboard_",
+	"canopy_slope_port_",
+	"canopy_slope_starboard_",
 ]
 
 var data: BridgeDressingData
@@ -33,6 +39,26 @@ func test_has_every_required_prop_once() -> void:
 		assert_not_null(prop.model, "%s has no model" % prop.id)
 	for id: StringName in REQUIRED_IDS:
 		assert_not_null(data.find(id), "missing prop %s" % id)
+
+
+func test_every_wall_run_has_bays() -> void:
+	for prefix: String in WALL_RUNS:
+		var count := 0
+		for prop: BridgeProp in data.props:
+			if String(prop.id).begins_with(prefix) and prop.role == &"bay":
+				count += 1
+		assert_gt(count, 1, "wall run %s has bays" % prefix)
+
+
+func test_bays_are_individual_models() -> void:
+	## No two bays share a model: each is drawn on its own (no copy-pasted detail).
+	var seen: Dictionary = {}
+	for prop: BridgeProp in data.props:
+		if prop.role != &"bay":
+			continue
+		var key := prop.model.resource_path
+		assert_false(seen.has(key), "%s reuses the model of %s" % [prop.id, seen.get(key)])
+		seen[key] = prop.id
 
 
 func test_seats_four_players() -> void:
