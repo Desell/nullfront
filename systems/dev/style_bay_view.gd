@@ -2,7 +2,8 @@ class_name StyleBayView
 extends Node3D
 ## Walk-around view of the style-test wall bay (docs/art/STYLE_BAY.md).
 ## Dev only: lights, ink outline and painted look are applied here.
-## Fly: WASD, Q/E down/up, hold right mouse to look, Shift fast, Tab toggles ink, P toggles paint, Esc quits.
+## Fly: WASD, Q/E down/up, hold right mouse to look, Shift fast.
+## Tab toggles the ink outline, P the paint look, Esc quits.
 
 const PAINTED := preload("res://assets/materials/painted_flat.gdshader")
 const INK := preload("res://assets/materials/ink_outline.gdshader")

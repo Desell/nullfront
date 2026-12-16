@@ -89,7 +89,16 @@ class Acc:
         for pt, rr in ((p, r), (q, r2 if r2 is not None else r)):
             rings.append(
                 [
-                    bm.verts.new(conv(pt + rr * (math.cos(2 * math.pi * i / segs) * x + math.sin(2 * math.pi * i / segs) * y)))
+                    bm.verts.new(
+                        conv(
+                            pt
+                            + rr
+                            * (
+                                math.cos(2 * math.pi * i / segs) * x
+                                + math.sin(2 * math.pi * i / segs) * y
+                            )
+                        )
+                    )
                     for i in range(segs)
                 ]
             )
@@ -111,19 +120,29 @@ class Acc:
 
 def on_slope(u: float) -> Vector:
     """Point on the sloped wall plane, u in 0..1 from base to ceiling, as Godot (z, y)."""
-    return Vector((SLOPE_BASE[0] + (SLOPE_TOP[0] - SLOPE_BASE[0]) * u, SLOPE_BASE[1] + (SLOPE_TOP[1] - SLOPE_BASE[1]) * u))
+    return Vector(
+        (
+            SLOPE_BASE[0] + (SLOPE_TOP[0] - SLOPE_BASE[0]) * u,
+            SLOPE_BASE[1] + (SLOPE_TOP[1] - SLOPE_BASE[1]) * u,
+        )
+    )
 
 
 # --------------------------------------------------------------------------
 def build(a: Acc) -> None:
     # Floor slab, plates, hazard stripe, vent
     a.box((0, -0.1, 1.35), (3.5, 0.2, 2.7), "gunmetal", 0.03)
-    for ix, px in enumerate((-0.88, 0.0, 0.88)):
-        for iz, pz in enumerate((0.55, 1.45)):
+    for px in (-0.88, 0.0, 0.88):
+        for pz in (0.55, 1.45):
             a.box((px, 0.012, pz), (0.82, 0.026, 0.84), "metal_grey", 0.012)
     for i in range(10):  # diagonal hazard stripes along the front edge
         x0 = -1.7 + i * 0.34
-        quad = [(x0, 0.027, 2.4), (x0 + 0.17, 0.027, 2.4), (x0 + 0.37, 0.027, 2.68), (x0 + 0.2, 0.027, 2.68)]
+        quad = [
+            (x0, 0.027, 2.4),
+            (x0 + 0.17, 0.027, 2.4),
+            (x0 + 0.37, 0.027, 2.68),
+            (x0 + 0.2, 0.027, 2.68),
+        ]
         a.extrude(quad, (0, 0.006, 0), "hazard_yellow" if i % 2 == 0 else "hazard_black")
     for i in range(6):  # floor vent slats
         a.box((0.0, 0.03, 1.1 + i * 0.075), (0.8, 0.012, 0.04), "hazard_black", 0.0)
@@ -135,7 +154,7 @@ def build(a: Acc) -> None:
 
     # Back wall: backing, lower seamed panels, upper leaning panels
     a.box((0, 1.2, -0.02), (2.7, 2.4, 0.04), "gunmetal", 0.0)
-    for i, px in enumerate((-0.9, 0.0, 0.9)):
+    for px in (-0.9, 0.0, 0.9):
         a.box((px, 1.2, 0.03), (0.86, 1.52, 0.06), "metal_grey", 0.03)
         for sx in (-1, 1):  # rivets at the panel corners
             for sy in (0.55, 1.75):
@@ -145,9 +164,17 @@ def build(a: Acc) -> None:
     for px in (-0.9, 0.0, 0.9):
         for k in range(2):
             m = on_slope((k * (seg + 0.03) + seg / 2 + 0.03) / slope_len) + Vector((0.04, 0))
-            a.box((px, m.y, m.x), (0.86, seg - 0.02, 0.07), "metal_grey" if k == 0 else "panel_light", 0.03, rot=(SLOPE_DEG, 0, 0))
+            a.box(
+                (px, m.y, m.x),
+                (0.86, seg - 0.02, 0.07),
+                "metal_grey" if k == 0 else "panel_light",
+                0.03,
+                rot=(SLOPE_DEG, 0, 0),
+            )
             h = m + Vector((0.05, 0))
-            a.box((px, h.y - 0.05, h.x), (0.3, 0.05, 0.05), "gunmetal", 0.012, rot=(SLOPE_DEG, 0, 0))
+            a.box(
+                (px, h.y - 0.05, h.x), (0.3, 0.05, 0.05), "gunmetal", 0.012, rot=(SLOPE_DEG, 0, 0)
+            )
     # Pipe run along the lower wall, with brackets
     a.cyl((-1.3, 0.62, 0.1), (1.3, 0.62, 0.1), 0.04, "gunmetal", 6)
     for bx in (-0.9, 0.0, 0.9):
@@ -184,7 +211,12 @@ def build(a: Acc) -> None:
         a.box((sx, sy, 0.1), (w + 0.1, h + 0.1, 0.07), "gunmetal", 0.02)
         a.box((sx, sy, 0.142), (w, h, 0.012), "teal_glow", 0.0)
         for k in range(3):
-            a.box((sx - w * 0.12, sy - h * 0.3 + k * h * 0.28, 0.152), (w * (0.6 - 0.12 * k), 0.02, 0.006), "gunmetal", 0.0)
+            a.box(
+                (sx - w * 0.12, sy - h * 0.3 + k * h * 0.28, 0.152),
+                (w * (0.6 - 0.12 * k), 0.02, 0.006),
+                "gunmetal",
+                0.0,
+            )
 
     # Junction box with warm indicator lights and hanging cables
     a.box((0.85, 1.62, 0.1), (0.5, 0.5, 0.12), "gunmetal", 0.025)
@@ -200,7 +232,13 @@ def build(a: Acc) -> None:
             a.cyl(p, q, 0.028, "rust_orange", 5)
 
     # Console: body, sloped top, controls
-    body = [(0.0, 0.0, 0.05), (0.0, 0.0, 0.78), (0.0, 0.82, 0.78), (0.0, 1.14, 0.38), (0.0, 1.14, 0.05)]
+    body = [
+        (0.0, 0.0, 0.05),
+        (0.0, 0.0, 0.78),
+        (0.0, 0.82, 0.78),
+        (0.0, 1.14, 0.38),
+        (0.0, 1.14, 0.05),
+    ]
     a.extrude([(-1.05, y, z) for _, y, z in body], (2.1, 0, 0), "metal_grey", 0.03)
     a.box((0, 0.3, 0.45), (2.1, 0.12, 0.62), "gunmetal", 0.0)  # toe recess
     slope_a, slope_b = Vector((0.78, 0.82)), Vector((0.38, 1.14))  # (z, y)
@@ -224,10 +262,20 @@ def build(a: Acc) -> None:
         p = Vector(sp(0.55, gx, 0.012))
         q = p + Vector((0, n.y, n.x)) * 0.03
         a.cyl(p, q, 0.1, "gunmetal", 8)
-        a.cyl(q, q + Vector((0, n.y, n.x)) * 0.012, 0.075, "teal_glow" if k != 1 else "amber_glow", 8)
+        a.cyl(
+            q, q + Vector((0, n.y, n.x)) * 0.012, 0.075, "teal_glow" if k != 1 else "amber_glow", 8
+        )
     for k in range(3):  # slider track and caps
-        a.box(sp(0.2, 0.25 + k * 0.28, 0.02), (0.05, 0.015, 0.34), "gunmetal", 0.0, rot=(tilt, 0, 0))
-        a.box(sp(0.25 + k * 0.1, 0.25 + k * 0.28, 0.04), (0.1, 0.03, 0.05), "panel_light", 0.01, rot=(tilt, 0, 0))
+        a.box(
+            sp(0.2, 0.25 + k * 0.28, 0.02), (0.05, 0.015, 0.34), "gunmetal", 0.0, rot=(tilt, 0, 0)
+        )
+        a.box(
+            sp(0.25 + k * 0.1, 0.25 + k * 0.28, 0.04),
+            (0.1, 0.03, 0.05),
+            "panel_light",
+            0.01,
+            rot=(tilt, 0, 0),
+        )
     a.cyl(sp(0.9, 0.62, 0.02), sp(0.9, 0.62, 0.2), 0.022, "gunmetal", 6)  # joystick
     a.ico(sp(0.9, 0.62, 0.22), 0.05, "rust_orange")
 

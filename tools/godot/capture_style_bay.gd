@@ -1,6 +1,6 @@
 extends SceneTree
 ## Renders the style-test wall bay (docs/art/STYLE_BAY.md) in game-style lighting.
-## Needs a display: xvfb-run -s "-screen 0 1600x900x24" godot --path . -s res://tools/godot/capture_style_bay.gd
+## Needs a display: xvfb-run -a godot --path . -s res://tools/godot/capture_style_bay.gd
 ## Args after "--": "flat" skips the painted look, "noink" skips the outline pass.
 
 const OUT_DIR := "/run/media/michael/Code/nullfront/_shots"
