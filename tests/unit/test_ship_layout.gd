@@ -74,7 +74,9 @@ func test_spaces_do_not_overlap() -> void:
 
 func test_every_room_has_a_viewport() -> void:
 	for room in layout.rooms():
-		assert_gt(room.windows.size(), 0, "%s has a window to watch the stars" % room.id)
+		# A modelled shell lists its windows in the model (tools/blender/ship_bridge_spec.py).
+		var has_view := room.shell != null or not room.windows.is_empty()
+		assert_true(has_view, "%s has a window to watch the stars" % room.id)
 
 
 func test_greybox_builds_shell_collision_hatches_and_windows() -> void:
@@ -82,7 +84,8 @@ func test_greybox_builds_shell_collision_hatches_and_windows() -> void:
 	await wait_physics_frames(2)
 	for space in layout.spaces:
 		var node := ship.greybox.get_node(String(space.id))
-		assert_not_null(node.get_node_or_null("Shell"), "%s has a mesh" % space.id)
+		var look := "ModelShell" if space.shell != null else "Shell"
+		assert_not_null(node.get_node_or_null(look), "%s has a mesh" % space.id)
 		assert_gt(node.get_node("Collision").get_child_count(), 4, "%s has walls" % space.id)
 		if not space.windows.is_empty():
 			assert_not_null(node.get_node_or_null("Windows"), "%s has glass" % space.id)
@@ -137,3 +140,19 @@ func test_stacked_windows_leave_the_wall_between_them() -> void:
 	spans = ShipGreybox._cut_span(spans, 1.0, 1.5)
 	spans = ShipGreybox._cut_span(spans, 2.0, 2.5)
 	assert_eq(spans, [[0.0, 1.0], [1.5, 2.0], [2.5, 3.0]] as Array[Array], "two stacked holes")
+
+
+func test_bridge_shell_has_the_parts_the_greybox_looks_up() -> void:
+	var bridge := layout.get_space(&"bridge")
+	assert_not_null(bridge.shell, "the bridge is a modelled shell")
+	var node: Node = bridge.shell.instantiate()
+	add_child_autofree(node)
+	for part_name: String in ShipGreybox.SHELL_PARTS:
+		assert_not_null(node.find_child(part_name, true, false), "shell has %s" % part_name)
+	assert_false(bridge.outline.is_empty(), "collision follows the tapered outline")
+
+
+func test_bridge_is_walkable_inside_its_outline_only() -> void:
+	var bridge := layout.get_space(&"bridge")
+	assert_true(bridge.contains_point(Vector3(0, 1, -20)), "the helm area")
+	assert_false(bridge.contains_point(Vector3(3.8, 1, -28.5)), "the cut-off corner of the nose")

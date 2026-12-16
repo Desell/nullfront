@@ -419,7 +419,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_1")
 
 [node name="ConsolePort" type="StaticBody3D" parent="Bridge"]
-transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.5, 0, -23)
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.3, 0, -23)
 collision_layer = 1
 collision_mask = 0
 
@@ -430,7 +430,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_2")
 
 [node name="ConsoleStarboard" type="StaticBody3D" parent="Bridge"]
-transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.5, 0, -23)
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.3, 0, -23)
 collision_layer = 1
 collision_mask = 0
 
@@ -444,14 +444,14 @@ shape = SubResource("BoxShape3D_3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23.4)
 
 [node name="StarMap" parent="Bridge" instance=ExtResource("50_console")]
-transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.5, 0, -23)
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.3, 0, -23)
 label = "Star map"
 
 [node name="Screen" parent="Bridge/StarMap" index="0"]
 content_scene = ExtResource("51_star_map")
 
 [node name="Planner" parent="Bridge" instance=ExtResource("50_console")]
-transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.5, 0, -23)
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.3, 0, -23)
 label = "Time & Fuel Planner"
 
 [node name="Screen" parent="Bridge/Planner" index="0"]

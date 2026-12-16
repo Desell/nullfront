@@ -3,81 +3,20 @@
 [ext_resource type="Script" path="res://systems/ship/ship_layout.gd" id="1_layout"]
 [ext_resource type="Script" path="res://systems/ship/ship_space.gd" id="2_space"]
 [ext_resource type="Script" path="res://systems/ship/ship_window.gd" id="3_window"]
-
-[sub_resource type="Resource" id="Window_1"]
-script = ExtResource("3_window")
-side = 0
-center = -2.0
-width = 1.8
-sill = 4.2
-height = 1.2
-
-[sub_resource type="Resource" id="Window_2"]
-script = ExtResource("3_window")
-side = 0
-center = 0.0
-width = 1.8
-sill = 4.2
-height = 1.2
-
-[sub_resource type="Resource" id="Window_3"]
-script = ExtResource("3_window")
-side = 0
-center = 2.0
-width = 1.8
-sill = 4.2
-height = 1.2
-
-[sub_resource type="Resource" id="Window_4"]
-script = ExtResource("3_window")
-side = 2
-center = -21.0
-width = 6.0
-sill = 4.2
-height = 1.2
-
-[sub_resource type="Resource" id="Window_5"]
-script = ExtResource("3_window")
-side = 3
-center = -21.0
-width = 6.0
-sill = 4.2
-height = 1.2
-
-[sub_resource type="Resource" id="Window_12"]
-script = ExtResource("3_window")
-side = 0
-center = 0.0
-width = 5.0
-sill = 1.0
-height = 1.8
-
-[sub_resource type="Resource" id="Window_13"]
-script = ExtResource("3_window")
-side = 2
-center = -20.5
-width = 5.5
-sill = 1.0
-height = 1.6
-
-[sub_resource type="Resource" id="Window_14"]
-script = ExtResource("3_window")
-side = 3
-center = -20.5
-width = 5.5
-sill = 1.0
-height = 1.6
+[ext_resource type="PackedScene" path="res://assets/models/ship/ship_bridge.glb" id="4_shell"]
 
 [sub_resource type="Resource" id="Space_bridge"]
 script = ExtResource("2_space")
 id = &"bridge"
 display_name = "Bridge / Helm"
 is_room = true
-rect = Rect2(-3.2, -27, 6.4, 13)
-height = 5.4
+rect = Rect2(-4, -29.5, 8, 15.5)
+outline = PackedVector2Array(-4, -14, -3.9, -18, -3.5, -22, -3.1, -27, -1.6, -29.5, 1.6, -29.5, 3.1, -27, 3.5, -22, 3.9, -18, 4, -14)
+shell = ExtResource("4_shell")
+height = 5.0
 wall_color = "metal_grey"
 floor_color = "metal_grey"
-windows = Array[ExtResource("3_window")]([SubResource("Window_1"), SubResource("Window_2"), SubResource("Window_3"), SubResource("Window_4"), SubResource("Window_5"), SubResource("Window_12"), SubResource("Window_13"), SubResource("Window_14")])
+windows = Array[ExtResource("3_window")]([])
 hatch_sides = Array[int]([])
 
 [sub_resource type="Resource" id="Space_corridor_fore"]

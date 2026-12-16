@@ -22,7 +22,7 @@
     },
     {
       "do": "walk_to",
-      "x": -2.0,
+      "x": -1.8,
       "z": -22.2,
       "why": "step up to the star map console"
     },

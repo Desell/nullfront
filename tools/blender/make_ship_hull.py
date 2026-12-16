@@ -24,18 +24,22 @@ import sys
 from pathlib import Path
 
 import bpy  # must come before bmesh
+from mathutils import Vector
 import bmesh  # noqa: I001
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nullfront_export  # noqa: E402
+import ship_bridge_spec  # noqa: E402
 
 LAYOUT = Path(__file__).resolve().parents[2] / "data" / "ship" / "ship_layout.tres"
 BLEND = nullfront_export.BLENDER_SOURCE_ROOT / "ship" / "ship_hull.blend"
 
 SECTIONS = [
-    [-27.3, 4.6, -0.3, 4.3, 0.6],
-    [-21.5, 4.6, -0.7, 4.7, 0.6],
-    [-13.0, 4.6, -0.8, 4.6, 0.6],
+    [-37.0, 1.8, 0.8, 2.8, 0.5],
+    [-32.0, 3.4, 0.2, 3.6, 0.9],
+    [-27.0, 4.6, -0.3, 4.3, 1.2],
+    [-21.5, 6.0, -0.7, 4.7, 1.4],
+    [-13.0, 6.4, -0.8, 4.6, 1.5],
     [-12.9, 6.9, -0.8, 4.6, 1.5],
     [3.0, 6.9, -0.8, 4.9, 1.5],
     [3.1, 6.6, -0.8, 5.2, 1.5],
@@ -107,7 +111,6 @@ class Part:
 
     def build(self, parent):
         mesh = bpy.data.meshes.new(self.name)
-        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
         for f in self.bm.faces:
             f.smooth = False
         self.bm.to_mesh(mesh)
@@ -149,20 +152,32 @@ def model_hull(p: Part) -> None:
     p.box((0, -1.1, 0), (4.0, 0.7, 54.0), "gunmetal")
     p.box((0, 5.5, -2.0), (3.2, 0.5, 14.0), "olive_khaki")
     p.box((0, 7.5, 21.0), (5.6, 0.5, 14.0), "olive_khaki")
-    for z in (-13.0, 3.05, 14.05, 24.0):
+    for z in (-23.0, -13.0, 3.05, 14.05, 24.0):
         top = 4.6 if z < 3.0 else (5.2 if z < 14.0 else 7.2)
         half = 6.4 if z < -13.0 else 6.9
         p.box((0, (top - 0.8) / 2, z), (half * 2 + 0.2, top + 0.9, 0.5), "gunmetal")
     for sx in (-1, 1):
-        p.hazard((sx * 4.65, 0.0, -17.0), (0.2, 0.7, 6.0), "z", 8)
+        p.hazard((sx * 6.99, 0.0, -17.0), (0.2, 0.7, 6.0), "z", 8)
         p.box((sx * 8.1, 0.6, 9.0), (3.6, 2.4, 3.2), "gunmetal")
         p.box((sx * 8.1, 1.9, 9.0), (3.0, 0.3, 2.6), "hazard_yellow")
+    p.solid(
+        rings(
+            [
+                [-50.0, 0.4, 1.3, 2.1, 0.15],
+                [-44.0, 1.1, 1.0, 2.6, 0.3],
+                [-37.0, 1.6, 0.8, 3.0, 0.5],
+                [-32.0, 2.2, 0.4, 3.2, 0.6],
+            ]
+        ),
+        "gunmetal",
+    )
     # Canopy: raised bridge block with a sloped glazed front.
     p.solid(
         rings(
             [
-                [-27.3, 3.6, 4.0, 5.9, 0.3],
-                [-18.0, 4.2, 4.5, 6.3, 0.3],
+                [-31.0, 1.4, 3.4, 4.2, 0.4],
+                [-27.0, 3.6, 4.0, 5.9, 0.9],
+                [-18.0, 4.2, 4.5, 6.3, 1.0],
                 [-13.0, 4.4, 4.5, 5.6, 0.8],
             ]
         ),
@@ -218,7 +233,7 @@ def model_hull(p: Part) -> None:
         for z in (22.0, -10.0):
             p.box((sx * 4.0, -1.6, z), (0.6, 1.0, 5.0), "gunmetal")
             p.box((sx * 4.0, -2.2, z), (1.4, 0.3, 7.0), "hazard_black")
-        p.box((sx * 4.9, 1.2, -25.0), (0.7, 0.7, 1.0), "gunmetal")
+        p.box((sx * 5.4, 1.2, -25.0), (0.7, 0.7, 1.0), "gunmetal")
     # Three stern engine bells.
     for x in (-4.4, 0.0, 4.4):
         p.solid(
@@ -250,6 +265,9 @@ def model_details(p: Part) -> None:
             top = 4.4 if z < -13 else (4.8 if z < 14 else 6.8)
             p.box((sx * 6.95, top - 1.3 - (i % 2) * 0.9, z + 0.5), (0.35, 1.5, 3.6), mats[i % 3])
             p.box((sx * 6.95, 0.0 + (i % 2) * 0.5, z + 2.0), (0.3, 0.5, 1.4), "gunmetal")
+        # Bow cheek wedges and chin armour.
+        p.box((sx * 2.7, 1.8, -34.0), (0.4, 1.2, 4.0), "olive_khaki")
+        p.box((sx * 0.9, 2.45, -43.0), (0.3, 0.5, 6.0), "gunmetal")
         # Nacelle ribs, intake vents and hazard collars.
         cx = sx * NX
         for z in (6.0, 14.0, 20.0, 30.0, 34.0):
@@ -264,6 +282,8 @@ def model_details(p: Part) -> None:
                 (cx + sx * (NR + 0.05), NY - 1.0 + a * 1.0, 28.0), (0.3, 0.5, 4.0), "hazard_black"
             )
     # Bow and cockpit deck armour, dorsal ridge, vents.
+    for i, z in enumerate(range(-44, -26, 4)):
+        p.box((0, 2.65 + 0.17 * i, z), (1.6 + 0.4 * i, 0.3, 3.0), mats[i % 3])
     for i in range(7):
         p.box((-5.0, 5.0, -10.0 + i * 3.6), (1.0, 0.4, 2.4), "olive_khaki")
         p.box((5.0, 5.0, -10.0 + i * 3.6), (1.0, 0.4, 2.4), "gunmetal")
@@ -280,8 +300,9 @@ def model_glow(p: Part) -> None:
     p.solid(
         rings(
             [
-                [-27.25, 3.75, 4.1, 6.1, 0.3],
-                [-21.0, 4.3, 4.6, 6.45, 0.3],
+                [-30.5, 1.5, 3.8, 4.45, 0.2],
+                [-26.5, 3.75, 4.1, 6.1, 0.8],
+                [-21.0, 4.3, 4.6, 6.45, 0.9],
             ]
         ),
         "teal_glow",
@@ -291,7 +312,7 @@ def model_glow(p: Part) -> None:
     for sx in (-1, 1):
         cx = sx * NX
         p.solid([rnd(NZ1 + 1.6, cx, NY, NR), rnd(NZ1 + 1.9, cx, NY, NR * 0.9)], "amber_glow")
-        p.box((sx * 4.9, 1.2, -25.6), (0.5, 0.5, 0.15), "amber_glow")
+        p.box((sx * 5.4, 1.2, -25.6), (0.5, 0.5, 0.15), "amber_glow")
         p.box(
             (sx * (NX + 7.1), NY - 0.4, NZ0 + 10.5),
             (0.3, 0.3, 0.3),
@@ -377,14 +398,54 @@ def _islands(bm):
     return groups
 
 
+def _bounds(w: dict):
+    if "prism" in w:
+        xs, zs = [q[0] for q in w["prism"]], [q[1] for q in w["prism"]]
+        return (min(xs), w["y0"], min(zs)), (max(xs), w["y1"], max(zs))
+    return w["lo"], w["hi"]
+
+
 def _hits(group, wells, margin=0.01) -> bool:
     pts = [_godot(v) for f in group for v in f.verts]
     lo = [min(p[i] for p in pts) for i in range(3)]
     hi = [max(p[i] for p in pts) for i in range(3)]
     return any(
-        all(lo[i] < w["hi"][i] + margin and hi[i] > w["lo"][i] - margin for i in range(3))
+        all(
+            lo[i] < _bounds(w)[1][i] + margin and hi[i] > _bounds(w)[0][i] - margin
+            for i in range(3)
+        )
         for w in wells
     )
+
+
+def bridge_wells() -> list[dict]:
+    """Wells for the bridge's windows (its model lives in make_ship_bridge.py)."""
+    wells = []
+    for w in ship_bridge_spec.WINDOWS:
+        (cx, cz), n, t = ship_bridge_spec.window_world(w)
+        hw = w["width"] / 2
+        y0, y1 = w["sill"] - 0.14, w["sill"] + w["height"] + 0.14
+        if abs(n[0]) > abs(n[1]):
+            sign = 1 if n[0] > 0 else -1
+            near, far = cx - sign * 0.4, sign * CUT_OUT
+            a0, a1 = sorted((near, far))
+            half = hw * abs(t[1]) + 0.14
+            lo, hi, axis = (a0, y0, cz - half), (a1, y1, cz + half), 0
+        else:
+            sign = 1 if n[1] > 0 else -1
+            near, far = cz - sign * 0.4, cz + sign * 6.0
+            a0, a1 = sorted((near, far))
+            half = hw * abs(t[0]) + 0.14
+            lo, hi, axis = (cx - half, y0, a0), (cx + half, y1, a1), 2
+        wells.append({"lo": lo, "hi": hi, "axis": axis, "cap": near})
+    return wells
+
+
+def bridge_cavity() -> dict:
+    """The bridge's room volume (to mid-wall), so the canopy block over it is
+    hollow inside but keeps its outer skin."""
+    h = ship_bridge_spec.HEIGHT + 0.1
+    return {"prism": ship_bridge_spec.outer_outline(0.1), "y0": 3.5, "y1": h}
 
 
 def cut(obj, wells: list[dict]) -> None:
@@ -406,7 +467,10 @@ def cut(obj, wells: list[dict]) -> None:
         for v in f.verts:
             if v.index not in vmap:
                 vmap[v.index] = part.verts.new(v.co)
-        nf = part.faces.new([vmap[v.index] for v in f.verts])
+        try:
+            nf = part.faces.new([vmap[v.index] for v in f.verts])
+        except ValueError:  # a duplicate face left by an earlier cut
+            continue
         nf.material_index = f.material_index
     bmesh.ops.delete(bm, geom=hit, context="FACES")
     pmesh = bpy.data.meshes.new("_part")
@@ -419,6 +483,24 @@ def cut(obj, wells: list[dict]) -> None:
 
     cbm = bmesh.new()
     for w in wells:
+        if "prism" in w:
+            for y in (w["y0"], w["y1"]):
+                ring = [cbm.verts.new((x, -z, y)) for x, z in w["prism"]]
+                if y == w["y0"]:
+                    low = ring
+            high = ring
+            n = len(low)
+            faces = [
+                cbm.faces.new((low[i], low[(i + 1) % n], high[(i + 1) % n], high[i]))
+                for i in range(n)
+            ]
+            faces += [cbm.faces.new(low), cbm.faces.new(high)]
+            bmesh.ops.recalc_face_normals(cbm, faces=faces)
+            mid = sum((v.co for v in low + high), Vector()) / (2 * n)
+            out = sum(f.calc_area() * f.normal.dot(f.calc_center_median() - mid) for f in faces)
+            if out < 0:  # normals must face out of the prism for the boolean
+                bmesh.ops.reverse_faces(cbm, faces=faces)
+            continue
         bmesh.ops.create_cube(cbm, size=1.0)
         for v in cbm.verts[-8:]:
             lo, hi = w["lo"], w["hi"]
@@ -445,6 +527,8 @@ def cut(obj, wells: list[dict]) -> None:
     for f in pb.faces:
         pts = [_godot(v) for v in f.verts]
         for w in wells:
+            if "prism" in w:
+                continue
             ax, lo, hi = w["axis"], w["lo"], w["hi"]
             if all(abs(pt[ax] - w["cap"]) < eps for pt in pts) and all(
                 all(lo[i] - eps <= pt[i] <= hi[i] + eps for i in range(3)) for pt in pts
@@ -468,7 +552,9 @@ def main() -> None:
     for name, fn in (("Hull", model_hull), ("Glow", model_glow)):
         part = Part(name, mats)
         fn(part)
-        cut(part.build(root), window_wells(load_layout()))
+        obj = part.build(root)
+        cut(obj, window_wells(load_layout()) + bridge_wells())
+        cut(obj, [bridge_cavity()])  # its own pass: the cutters would overlap the wells
     BLEND.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     nullfront_export.export_scene(nullfront_export.default_out_dir(BLEND))
