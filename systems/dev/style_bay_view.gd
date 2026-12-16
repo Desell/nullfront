@@ -3,7 +3,7 @@ extends Node3D
 ## Walk-around view of the style-test wall bay (docs/art/STYLE_BAY.md).
 ## Dev only: lights, ink outline and painted look are applied here.
 ## Fly: WASD, Q/E down/up, hold right mouse to look, Shift fast.
-## Tab toggles the ink outline, P the paint look, Esc quits.
+## Tab toggles an optional ink outline (off by default), P the paint look, Esc quits.
 
 const PAINTED := preload("res://assets/materials/painted_flat.gdshader")
 const INK := preload("res://assets/materials/ink_outline.gdshader")
@@ -26,21 +26,21 @@ func _ready() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.06, 0.08, 0.11)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.45, 0.52, 0.58)
-	env.ambient_light_energy = 0.9
+	env.ambient_light_color = Color(0.5, 0.58, 0.54)
+	env.ambient_light_energy = 0.8
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
 	env.ssao_radius = 0.6
-	env.ssao_intensity = 2.5
+	env.ssao_intensity = 2.0
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
 	we.environment = env
 	add_child(we)
-	_add_omni(Vector3(0, 3.0, 0.4), Color(0.7, 0.95, 0.92), 1.1, 6.0, true)
-	_add_omni(Vector3(0.5, 1.9, 0.5), Color(1.0, 0.7, 0.4), 1.4, 3.5, false)
+	_add_omni(Vector3(0, 3.0, 0.4), Color(0.55, 1.0, 0.9), 2.4, 6.0, true)
+	_add_omni(Vector3(0.5, 1.9, 0.5), Color(1.0, 0.7, 0.4), 0.8, 3.5, false)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-40, 25, 0)
-	fill.light_energy = 0.9
+	fill.light_energy = 0.35
 	fill.light_color = Color(0.75, 0.82, 1.0)
 	add_child(fill)
 	_cam = Camera3D.new()
@@ -56,6 +56,7 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = INK
 	_ink.material_override = mat
+	_ink.visible = false
 	_cam.add_child(_ink)
 	_apply_look()
 

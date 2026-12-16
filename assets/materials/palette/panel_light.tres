@@ -6,7 +6,7 @@
 resource_name = "panel_light"
 render_priority = 0
 shader = ExtResource("1_hb6b8")
-shader_parameter/albedo = Color(0.5529412, 0.5764706, 0.5882353, 1)
+shader_parameter/albedo = Color(0.63529414, 0.654902, 0.62352943, 1)
 shader_parameter/roughness = 0.7
 shader_parameter/metallic = 0.2
 shader_parameter/emission_energy = 0.0
