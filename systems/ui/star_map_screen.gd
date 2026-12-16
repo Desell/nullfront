@@ -102,10 +102,9 @@ func select_planet(index: int) -> void:
 		return
 	selected_planet = index
 	_chart.selected_planet = index
+	_chart.arrived = false
 	_chart.queue_redraw()
-	_destination.text = (
-		tr("DESTINATION: PLANET %d") % (index + 1) if index >= 0 else tr("DESTINATION: NONE")
-	)
+	_show_destination(flight.body.position if flight and flight.body else Vector3.ZERO)
 	destination_selected.emit(index)
 
 
@@ -132,6 +131,23 @@ func refresh() -> void:
 		gaps.append(at.distance_to(planet.position) - planet.radius_m)
 	for i: int in mini(gaps.size(), _distances.size()):
 		_distances[i].text = distance_text(gaps[i])
+	_show_destination(at)
+
+
+## Writes the destination line: the pick, or ARRIVED once the ship is there.
+func _show_destination(at: Vector3) -> void:
+	if selected_planet < 0:
+		_destination.text = tr("DESTINATION: NONE")
+		return
+	var speed := flight.body.velocity.length() if flight and flight.body else 0.0
+	var arrived := Arrival.has_arrived(at, speed, system.planets[selected_planet])
+	_destination.text = (
+		(tr("ARRIVED: PLANET %d") if arrived else tr("DESTINATION: PLANET %d"))
+		% (selected_planet + 1)
+	)
+	if _chart.arrived != arrived:
+		_chart.arrived = arrived
+		_chart.queue_redraw()
 
 
 ## A distance as the screens write it: "850 M", "42.5 KM", "128 KM".

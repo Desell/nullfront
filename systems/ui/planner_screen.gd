@@ -91,7 +91,7 @@ func refresh() -> void:
 	if not planned:
 		return
 	var planet: PlanetData = system.planets[destination]
-	var gap := flight.body.position.distance_to(planet.position) - planet.radius_m
+	var gap := Arrival.gap(flight.body.position, planet)
 	var trip := TravelEstimate.estimate(flight.body.model, flight.body.mass(), gap)
 	var aboard := flight.body.fuel.amount
 	_show("DESTINATION", tr("PLANET %d") % (destination + 1))
@@ -100,6 +100,10 @@ func refresh() -> void:
 	_show("FUEL COST", fuel_text(trip.fuel_kg))
 	_show("FUEL ABOARD", fuel_text(aboard))
 	var enough := trip.fuel_kg <= aboard
+	if Arrival.has_arrived(flight.body.position, flight.body.velocity.length(), planet):
+		status.text = tr("ARRIVED AT PLANET %d") % (destination + 1)
+		status.add_theme_color_override(&"font_color", token(&"ui_cyan"))
+		return
 	status.text = tr("FUEL OK") if enough else tr("NOT ENOUGH FUEL")
 	status.add_theme_color_override(
 		&"font_color", readout_color() if enough else token(&"ui_accent")
