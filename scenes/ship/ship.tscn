@@ -540,6 +540,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -24.5)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.8
 omni_range = 9.0
+shadow_enabled = true
+shadow_blur = 2.5
+shadow_bias = 0.04
 script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
@@ -548,6 +551,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -19.5)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.4
 omni_range = 8.0
+shadow_enabled = true
+shadow_blur = 2.5
+shadow_bias = 0.04
 script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
@@ -556,6 +562,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -28.2)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.0
 omni_range = 6.0
+shadow_enabled = true
+shadow_blur = 2.5
+shadow_bias = 0.04
 script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 

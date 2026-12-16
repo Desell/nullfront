@@ -11,8 +11,9 @@ const PARAMS: Array[String] = ["albedo", "roughness", "metallic", "emission_ener
 const LOOK: Dictionary = {
 	"wear_strength": 0.3,
 	"paint_strength": 0.08,
-	"grime_strength": 0.2,
+	"grime_strength": 0.1,
 	"dirt_strength": 0.2,
+	"edge_highlight": 0.3,
 }
 
 
