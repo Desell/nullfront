@@ -130,3 +130,10 @@ func test_no_void_purple_inside_the_ship() -> void:
 					Palette.is_void(mat.resource_path.get_file().get_basename()),
 					"purple is reserved for The Nothing"
 				)
+
+
+func test_stacked_windows_leave_the_wall_between_them() -> void:
+	var spans: Array[Array] = [[0.0, 3.0]]
+	spans = ShipGreybox._cut_span(spans, 1.0, 1.5)
+	spans = ShipGreybox._cut_span(spans, 2.0, 2.5)
+	assert_eq(spans, [[0.0, 1.0], [1.5, 2.0], [2.5, 3.0]] as Array[Array], "two stacked holes")

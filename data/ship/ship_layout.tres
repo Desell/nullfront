@@ -44,6 +44,30 @@ width = 6.0
 sill = 4.2
 height = 1.2
 
+[sub_resource type="Resource" id="Window_12"]
+script = ExtResource("3_window")
+side = 0
+center = 0.0
+width = 5.0
+sill = 1.0
+height = 1.8
+
+[sub_resource type="Resource" id="Window_13"]
+script = ExtResource("3_window")
+side = 2
+center = -20.5
+width = 5.5
+sill = 1.0
+height = 1.6
+
+[sub_resource type="Resource" id="Window_14"]
+script = ExtResource("3_window")
+side = 3
+center = -20.5
+width = 5.5
+sill = 1.0
+height = 1.6
+
 [sub_resource type="Resource" id="Space_bridge"]
 script = ExtResource("2_space")
 id = &"bridge"
@@ -53,7 +77,7 @@ rect = Rect2(-3.2, -27, 6.4, 13)
 height = 5.4
 wall_color = "metal_grey"
 floor_color = "metal_grey"
-windows = Array[ExtResource("3_window")]([SubResource("Window_1"), SubResource("Window_2"), SubResource("Window_3"), SubResource("Window_4"), SubResource("Window_5")])
+windows = Array[ExtResource("3_window")]([SubResource("Window_1"), SubResource("Window_2"), SubResource("Window_3"), SubResource("Window_4"), SubResource("Window_5"), SubResource("Window_12"), SubResource("Window_13"), SubResource("Window_14")])
 hatch_sides = Array[int]([])
 
 [sub_resource type="Resource" id="Space_corridor_fore"]
@@ -155,26 +179,18 @@ hatch_sides = Array[int]([1])
 [sub_resource type="Resource" id="Window_9"]
 script = ExtResource("3_window")
 side = 2
-center = 18.5
-width = 1.6
-sill = 4.1
-height = 1.2
+center = 23.5
+width = 2.2
+sill = 1.0
+height = 1.6
 
 [sub_resource type="Resource" id="Window_10"]
 script = ExtResource("3_window")
 side = 2
-center = 23.5
-width = 1.6
-sill = 4.1
-height = 1.2
-
-[sub_resource type="Resource" id="Window_11"]
-script = ExtResource("3_window")
-side = 1
-center = 0.0
-width = 3.0
-sill = 3.6
-height = 1.2
+center = 26.5
+width = 2.2
+sill = 1.0
+height = 1.6
 
 [sub_resource type="Resource" id="Space_cargo"]
 script = ExtResource("2_space")
@@ -185,7 +201,7 @@ rect = Rect2(-6, 15, 12, 13)
 height = 6.0
 wall_color = "olive_khaki"
 floor_color = "metal_grey"
-windows = Array[ExtResource("3_window")]([SubResource("Window_9"), SubResource("Window_10"), SubResource("Window_11")])
+windows = Array[ExtResource("3_window")]([SubResource("Window_9"), SubResource("Window_10")])
 hatch_sides = Array[int]([])
 
 [resource]
