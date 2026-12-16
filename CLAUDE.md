@@ -34,3 +34,4 @@ The Game Design Document, docs/GDD.md, is the source of truth for the game: read
 - All concept images from Michael live in `docs/art/reference/` (read its README first). They are CONCEPT ART: label them so in file names, notes and docs, and never ship them as assets.
 - Approved in-game target art (how the game should look) goes in `docs/art/reference/target-art/`, labelled TARGET ART.
 - Before any art work, read the relevant reference images; before showing Michael, compare screenshots to them. A reviewer who has not looked at the images cannot approve art.
+- **Spec first:** before modelling any ship or prop asset from a concept image, the `concept-to-spec` agent (`.claude/agents/concept-to-spec.md`) writes `docs/specs/<asset_name>.md`; the modeller must build from that spec, not from the image.

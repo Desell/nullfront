@@ -28,3 +28,6 @@ Every art task and every art review starts here. Rule: handcrafted, no copy-past
 - `17_CONCEPT_bridge_blueprint_v2_labelled.png` + `17_CONCEPT_notes.md`: CONCEPT ART, the newest bridge blueprint (supersedes 13 for layout). Pilot and co-pilot side by side on a stepped platform behind the canopy with a centre throttle and Emergency Jump Lever pedestal; wide bulkhead opening (two short stubs) into the mid-bridge; holo-nav table on the centreline with walking lanes; sensor and comms alcove (port) and power and shields alcove (starboard) recessed into angled ribs with flush glass screens, levers and dials, no CRT boxes; aft door to the planning room. Star map and planner are NOT on the bridge.
 - `15_blender_drawer_unit_review_sheet.png`: the standard for one prop: reference crops on top, then close ups and views of the modelled drawer. Panels with chamfered frames, recessed grips, real thickness.
 - `16_current_ingame_bridge_not_a_target.png`: an earlier in-game bridge. This is what NOT to ship (boxy, clunky, random furniture look).
+
+## Added 2026-12-16
+- `19_CONCEPT_bridge_kit_pieces.png`: CONCEPT ART, sheet of six bridge kit pieces (the angled console is piece 3, top right). Layout and proportion reference for kit modules; style is inspiration only, never traced or used as a texture.
