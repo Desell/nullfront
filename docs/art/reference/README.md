@@ -25,5 +25,6 @@ Every art task and every art review starts here. Rule: handcrafted, no copy-past
 
 ## Plans and standards
 - `13_bridge_blueprint_layout.png`: bridge plan. Hull drawn about 2:1 but labelled 9.4 x 7.2 x 3.1 m; Michael chose 7.2 m wide. Pilot and co-pilot at the nose, bulkhead and door, sensor and power consoles on the walls, tactical console, holo table in the middle, two seats aft.
+- `17_CONCEPT_bridge_blueprint_v2_labelled.png` + `17_CONCEPT_notes.md`: CONCEPT ART, the newest bridge blueprint (supersedes 13 for layout). Pilot and co-pilot side by side on a stepped platform behind the canopy with a centre throttle and Emergency Jump Lever pedestal; wide bulkhead opening (two short stubs) into the mid-bridge; holo-nav table on the centreline with walking lanes; sensor and comms alcove (port) and power and shields alcove (starboard) recessed into angled ribs with flush glass screens, levers and dials, no CRT boxes; aft door to the planning room. Star map and planner are NOT on the bridge.
 - `15_blender_drawer_unit_review_sheet.png`: the standard for one prop: reference crops on top, then close ups and views of the modelled drawer. Panels with chamfered frames, recessed grips, real thickness.
 - `16_current_ingame_bridge_not_a_target.png`: an earlier in-game bridge. This is what NOT to ship (boxy, clunky, random furniture look).

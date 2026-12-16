@@ -113,3 +113,19 @@ Michael approved the wall plan (7.2 m beam, "good for an MVP") and said everythi
 - Bays: `tools/blender/make_bridge_bays.py` builds 32 separate models (`prop_bridge_bay_<run>_<n>.glb`), one per bay of `bridge_walls_plan.py`. Detail (gauges, breakers, lamps, sliders, vents, screens, doors, labels, pipes, cables, valves, desk props, locker doors) is drawn per bay from a pool by seed, and a bay is rebuilt until its detail differs from its neighbours (worst neighbour similarity 0.15 on a 0 to 1 scale; the build fails above 0.39). No two bays share a model (GUT test).
 - Placement and collision: `bridge_layout.py` writes `data/ship/bridge_props.tres` (visual and collision are separate nodes). Stations keep their nodes in `ship.tscn`: helm at the nose, star map on the port wall, planner on the starboard wall.
 - Not done: the blueprint's two stools, red extinguisher lockers, hazard stripes beside the door, the floor grating strip, and a holo table at 1.0 x 1.4 m (the existing model is 1.8 x 1.9 m). The canopy slopes leave 1 m of open wall beside the helm.
+
+## 11. Reference-fidelity check against CONCEPT ART 17 (blueprint v2) and 14
+
+Read from `docs/art/reference/17_CONCEPT_*` and `14_*`; sketch: `docs/art/reference/target-art/helm_sketch_v2.png`.
+
+| Seen in the concept | Current build | Change |
+|---|---|---|
+| Pilot and co-pilot side by side on a stepped platform, centre pedestal with throttle and flip-guard Jump lever | Seats at x +/-0.7 on flat floor, no pedestal | Platform +0.2 m, pedestal with jump lever |
+| Consoles wrap each seat along the nose and slopes, flush glass panels, angled desk, no CRT boxes | One boxy-ish 1.6 m nose console plus slope bays | Rebuild nose and wing consoles as wrap units with flush glass |
+| Bulkhead is two short stubs with a very wide opening | 1.8 m door in a full bulkhead with bays | Open it to about 4.8 m |
+| Sensor and comms alcove (port), power and shields alcove (starboard), recessed in angled ribs, 45 degrees inward, a seat each | Star map and planner stations on the side walls | Star map and planner leave the bridge; the two alcoves replace them |
+| Holo table on the centreline, wide lanes, two stools | Table there, no stools | Keep, add stools |
+| Aft wall lockers and machine bays, door | Done | Keep, re-detail |
+| Ceiling pipes, strip lights, grating and hazard lines on the floor | Partly | Add grating and hazard lines |
+
+Planning room: star map and planner must move there, but `ship_layout.tres` has no planning room (rooms: bridge, galley, engineering, cargo, corridors). Decision needed for where they go until it exists.
