@@ -19,3 +19,7 @@ Material and surface caps for visual models (`ship_`, `prop_`, `crew_`, `equip_`
 
 ## Where it still falls short
 Still hand-placed boxes: soft items are coarse, panels have no fine surface texture or decals, and the global light is dynamic rather than baked. The remaining gap to the concept is texture and decal detail on panels (labels, scratches, stencils) and softer smoothed shading on soft items.
+
+## Construction rule (added after "good from the front, horrible close up")
+Parts must be attached, not placed near each other. `tools/blender/attach_check.py` finds floating parts (every part's bounding box must touch the rest of the model within 2 mm, chained back to the floor); `make_ship_style_bay.py` refuses to export if any part floats, and `tools/blender/tests/test_ship_style_bay.py` checks the same. Handles are built by `handle()` (two posts buried in the surface plus a bar); cabinets mount on a backing plate; drawers sit in a face frame with a gap and a dark cavity behind. Views `close_*` and `bay_side` in `tools/godot/capture_style_bay.gd` are the close and side checks.
+Limit: the check uses bounding boxes, so it catches parts hovering in air but not a part that only touches at a box corner.

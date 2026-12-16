@@ -21,6 +21,7 @@ from mathutils import Euler, Vector
 import bmesh  # noqa: I001
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import attach_check  # noqa: E402
 import nullfront_export  # noqa: E402
 
 BLEND = nullfront_export.BLENDER_SOURCE_ROOT / "ship" / "ship_room_style_bay.blend"
@@ -38,6 +39,7 @@ def conv(p) -> tuple[float, float, float]:
 class Acc:
     def __init__(self) -> None:
         self.b: dict[str, bmesh.types.BMesh] = {}
+        self.parts: list[tuple[attach_check.Box, str, int]] = []
 
     def add(self, mat: str, bm, bevel: float) -> None:
         """Merges a part into the material's mesh. Bevel faces get vertex colour 1 (edge wear
@@ -60,6 +62,13 @@ class Acc:
             v = 1.0 if f in worn else 0.0
             for loop in f.loops:
                 loop[layer] = (v, v, v, 1.0)
+        xs = [(v.co.x, v.co.z, -v.co.y) for v in bm.verts]  # back to Godot axes
+        lo = tuple(min(p[i] for p in xs) for i in range(3))
+        hi = tuple(max(p[i] for p in xs) for i in range(3))
+        frame = sys._getframe(1)
+        while frame and frame.f_code.co_name != "build":
+            frame = frame.f_back
+        self.parts.append(((lo, hi), mat, frame.f_lineno if frame else 0))
         me = bpy.data.meshes.new("tmp")
         bm.to_mesh(me)
         bm.free()
@@ -187,7 +196,7 @@ def framed_panel(
         for sx in (-1, 1):
             for sy in (-1, 1):
                 a.box(
-                    (cx + sx * (w / 2 - 0.12), cy + sy * (h / 2 - 0.12), 0.095),
+                    (cx + sx * (w / 2 - 0.12), cy + sy * (h / 2 - 0.12), 0.07),
                     (0.035, 0.035, 0.03),
                     "gunmetal",
                     0.0,
@@ -245,6 +254,16 @@ def plate(a: Acc, cx, cz, w, d, mat, y0=0.0, h=0.026, ch=0.12) -> None:
     a.extrude(pts, (0, h, 0), mat, 0.008)
 
 
+def handle(a: Acc, p, n, d, length: float, mat: str = "metal_grey") -> None:
+    """A real handle: two posts buried in the surface at p (normal n) and a bar across them."""
+    p, n, d = Vector(p), Vector(n).normalized(), Vector(d).normalized()
+    top = p + n * 0.04
+    for sgn in (-1, 1):
+        base = p + d * (sgn * length / 2) - n * 0.012
+        a.cyl(base, base + n * 0.052, 0.012, mat, 6)
+    a.cyl(top - d * length / 2, top + d * length / 2, 0.014, mat, 6)
+
+
 def build(a: Acc) -> None:
     # ---- Floor: slab, chamfered dark plates with light seams and bolts, hazard stripe, vents, rug
     a.box((0, -0.1, 1.45), (5.2, 0.2, 2.9), "metal_grey", 0.03)
@@ -258,10 +277,10 @@ def build(a: Acc) -> None:
             x0 = -2.45 + i * 0.36
             a.extrude(
                 [
-                    (x0, 0.03, 2.5),
-                    (x0 + 0.18, 0.03, 2.5),
-                    (x0 + 0.38, 0.03, 2.8),
-                    (x0 + 0.2, 0.03, 2.8),
+                    (x0, 0.0, 2.5),
+                    (x0 + 0.18, 0.0, 2.5),
+                    (x0 + 0.38, 0.0, 2.8),
+                    (x0 + 0.2, 0.0, 2.8),
                 ],
                 (0, 0.006, 0),
                 "hazard_yellow",
@@ -302,47 +321,44 @@ def build(a: Acc) -> None:
         (-0.2, 1.3),
     ):
         a.box((-0.45 + sx, sy, 0.012), (0.016, 0.016, 0.006), "teal_glow", 0.0)
-    for k in range(4):  # window sill clutter
-        a.box(
-            (-0.8 + k * 0.1, 1.17 + 0.03, 0.2),
-            (0.07, 0.06, 0.07),
-            ("book_red", "book_blue", "wood_brown", "cream_plastic")[k],
-            0.01,
-        )
+    a.box((-0.45, 0.99, 0.15), (1.1, 0.04, 0.3), "wood_brown", 0.01)  # sill ledge
+    for k, bm in enumerate(("book_red", "book_blue", "wood_brown", "cream_plastic")):
+        a.box((-0.8 + k * 0.1, 1.04, 0.15), (0.07, 0.06, 0.07), bm, 0.01)
 
-    # ---- Leaning upper wall: two rows of cabinets per column, handles, rivets, seams
+    # ---- Leaning upper wall: backing plate, then two rows of cabinets mounted on it
     slope_len = math.hypot(SLOPE_TOP[0] - SLOPE_BASE[0], SLOPE_TOP[1] - SLOPE_BASE[1])
     seg = (slope_len - 0.08) / 2
+    tan = Vector(
+        (SLOPE_TOP[0] - SLOPE_BASE[0], SLOPE_TOP[1] - SLOPE_BASE[1])
+    ).normalized()  # (z, y)
+    nrm = Vector((tan.y, -tan.x))  # points into the room (z, y)
+    mid = on_slope(0.5)
+    a.box((0, mid.y, mid.x), (2 * XW, slope_len, 0.08), "gunmetal", 0.0, rot=(SLOPE_DEG, 0, 0))
     for px in (-1.8, -0.6, 0.6, 1.8):
         for k in range(2):
-            m = on_slope((k * (seg + 0.03) + seg / 2 + 0.04) / slope_len) + Vector((0.045, 0))
+            u = (k * (seg + 0.03) + seg / 2 + 0.04) / slope_len
+            c = on_slope(u) + nrm * 0.075
             a.box(
-                (px, m.y, m.x),
-                (1.12, seg - 0.02, 0.08),
+                (px, c.y, c.x),
+                (1.16, seg - 0.02, 0.08),
                 "panel_light" if k else "metal_grey",
                 0.035,
                 rot=(SLOPE_DEG, 0, 0),
             )
-            h = m + Vector((0.07, 0))
-            a.box(
-                (px, h.y - 0.08, h.x), (0.3, 0.035, 0.05), "gunmetal", 0.012, rot=(SLOPE_DEG, 0, 0)
-            )
+            face = on_slope(u) + nrm * 0.115
+            edge = tan * (seg / 2 - 0.1)
+            hp = face - edge if k else face + edge
+            handle(a, (px, hp.y, hp.x), (0, nrm.y, nrm.x), (1, 0, 0), 0.3, "gunmetal")
             for sx in (-1, 1):
-                r = m + Vector((0.09, 0))
-                a.box(
-                    (px + sx * 0.5, r.y + seg / 2 - 0.1, r.x + 0.06),
-                    (0.03, 0.03, 0.025),
-                    "gunmetal",
-                    0.0,
-                    rot=(SLOPE_DEG, 0, 0),
-                )
-                a.box(
-                    (px + sx * 0.5, r.y - seg / 2 + 0.1, r.x + 0.06),
-                    (0.03, 0.03, 0.025),
-                    "gunmetal",
-                    0.0,
-                    rot=(SLOPE_DEG, 0, 0),
-                )
+                for sy in (-1, 1):
+                    rp = face + tan * (sy * (seg / 2 - 0.05)) + nrm * 0.006
+                    a.box(
+                        (px + sx * 0.52, rp.y, rp.x),
+                        (0.03, 0.03, 0.025),
+                        "gunmetal",
+                        0.0,
+                        rot=(SLOPE_DEG, 0, 0),
+                    )
 
     # ---- Ribs with handle rail
     for sx in (-1, 1):
@@ -363,9 +379,9 @@ def build(a: Acc) -> None:
             a.cyl((hx, y, 0.42), (hx, y, 0.5), 0.04, "gunmetal", 6)
 
     # ---- Ceiling: slab, panel seams, two tube lights, conduits
-    a.box((0, 3.3, 0.55), (2 * XW + 0.3, 0.14, 1.2), "metal_grey", 0.03)
+    a.box((0, 3.25, 0.55), (2 * XW + 0.3, 0.14, 1.2), "metal_grey", 0.03)
     for cx in (-1.6, -0.5, 0.6, 1.7):
-        a.box((cx, 3.22, 0.85), (1.0, 0.012, 0.01), "gunmetal", 0.0)
+        a.box((cx, 3.176, 0.85), (1.0, 0.012, 0.01), "gunmetal", 0.0)
     for cx, ln in ((-0.9, 2.3), (1.45, 1.8)):
         a.box((cx, 3.215, 0.42), (ln, 0.08, 0.3), "gunmetal", 0.02)
         a.box((cx, 3.165, 0.42), (ln - 0.3, 0.03, 0.18), "teal_glow", 0.0)
@@ -374,9 +390,9 @@ def build(a: Acc) -> None:
     for ax in (-1.6, -0.6, 0.5, 1.5):
         a.box((ax, 2.04, 0.13), (0.7, 0.035, 0.05), "amber_glow", 0.0)
     a.cyl((-2.3, 3.12, 1.05), (2.3, 3.12, 1.05), 0.04, "gunmetal", 6)
-    a.cyl((-2.3, 3.04, 1.15), (2.3, 3.04, 1.15), 0.03, "metal_grey", 6)
+    a.cyl((-2.3, 3.12, 1.125), (2.3, 3.12, 1.125), 0.035, "metal_grey", 6)
     for bx in (-1.8, -0.4, 1.0, 2.2):
-        a.box((bx, 3.09, 1.1), (0.06, 0.1, 0.16), "gunmetal", 0.008)
+        a.box((bx, 3.15, 1.1), (0.06, 0.1, 0.16), "gunmetal", 0.008)
 
     # ---- Desk corner: top with edge band, support with vent, stool, old computer, keyboard, mug, shelf, books, plant
     top = [
@@ -390,7 +406,7 @@ def build(a: Acc) -> None:
     a.extrude([(x, 0.885, z) for x, _, z in top], (0, 0.018, 0), "wood_brown", 0.0)
     a.box((-1.95, 0.45, 0.36), (0.75, 0.9, 0.66), "metal_grey", 0.025)
     for i in range(7):
-        a.box((-1.95, 0.52 + i * 0.05, 0.7), (0.42, 0.02, 0.012), "gunmetal", 0.0)
+        a.box((-1.95, 0.52 + i * 0.05, 0.695), (0.42, 0.02, 0.012), "gunmetal", 0.0)
     a.box((-1.75, 1.05, 0.3), (0.52, 0.12, 0.4), "cream_plastic", 0.02)
     a.box((-1.75, 1.28, 0.32), (0.44, 0.38, 0.36), "cream_plastic", 0.04)
     a.box((-1.75, 1.26, 0.08), (0.3, 0.28, 0.2), "cream_plastic", 0.03)
@@ -398,7 +414,7 @@ def build(a: Acc) -> None:
     for k in range(3):
         a.box((-1.83, 1.24 + k * 0.07, 0.514), (0.16 - k * 0.03, 0.02, 0.005), "gunmetal", 0.0)
     for k in range(3):  # floppy slot, buttons
-        a.box((-1.9 + k * 0.1, 1.05, 0.505), (0.06, 0.012, 0.005), "gunmetal", 0.0)
+        a.box((-1.9 + k * 0.1, 1.05, 0.499), (0.06, 0.012, 0.005), "gunmetal", 0.0)
     a.box((-1.65, 0.945, 0.64), (0.42, 0.03, 0.15), "cream_plastic", 0.01, rot=(-8, 0, 0))
     for r in range(3):
         for c in range(9):
@@ -409,7 +425,7 @@ def build(a: Acc) -> None:
                 0.0,
                 rot=(-8, 0, 0),
             )
-    a.box((-1.3, 0.935, 0.62), (0.07, 0.025, 0.1), "cream_plastic", 0.01)  # mouse
+    a.box((-1.42, 0.935, 0.5), (0.07, 0.025, 0.1), "cream_plastic", 0.01)  # mouse
     a.cyl((-1.38, 0.935, 0.3), (-1.38, 1.02, 0.3), 0.04, "cream_plastic", 8)  # mug
     a.cyl((-1.38, 1.02, 0.3), (-1.38, 1.025, 0.3), 0.032, "wood_brown", 8)
     a.cyl((-1.55, 0.0, 1.2), (-1.55, 0.5, 1.2), 0.045, "gunmetal", 6)  # stool
@@ -430,14 +446,14 @@ def build(a: Acc) -> None:
         )
     ):
         a.box((-2.25 + k * 0.08, 1.84 + bh / 2, 0.12), (bw, bh, 0.15), bm, 0.008)
-    a.box((-1.75, 1.89, 0.13), (0.14, 0.1, 0.12), "wood_brown", 0.01)
+    a.box((-1.75, 1.885, 0.13), (0.14, 0.1, 0.12), "wood_brown", 0.01)
     a.cyl((-1.25, 0.95, 0.4), (-1.25, 1.05, 0.4), 0.065, "gunmetal", 7, r2=0.085)  # plant
     for k in range(8):
         ang = k * 45.0
         lx = -1.25 + 0.05 * math.cos(math.radians(ang))
         lz = 0.4 + 0.05 * math.sin(math.radians(ang))
         a.box(
-            (lx, 1.2 + (k % 2) * 0.04, lz),
+            (lx, 1.13 + (k % 2) * 0.04, lz),
             (0.06, 0.24, 0.02),
             "leaf_green",
             0.0,
@@ -449,7 +465,7 @@ def build(a: Acc) -> None:
         (-2.18, 1.45, "book_blue"),
         (-2.3, 1.38, "book_red"),
     ):
-        a.box((px, py, 0.075), (0.09, 0.11, 0.006), mt, 0.0)
+        a.box((px, py, 0.062), (0.09, 0.11, 0.006), mt, 0.0)
 
     # ---- Bunk niche: end panels, lintel, back shelf lamp, drawers, bed, pillow, blanket
     a.box((0.55, 0.9, 0.5), (0.1, 1.8, 1.0), "metal_grey", 0.02)
@@ -457,10 +473,17 @@ def build(a: Acc) -> None:
     a.box((1.425, 1.62, 0.5), (1.85, 0.22, 1.0), "panel_light", 0.03)
     a.box((1.425, 0.9, 0.02), (1.75, 1.35, 0.04), "panel_light", 0.02)  # niche back
     ring(a, 1.425, 0.9, 0.98, 0.04, (0.98, 0.92, 0.28), (0.9, 0.84, 0.22), "metal_grey")
-    a.box((1.425, 0.2, 0.5), (1.75, 0.4, 0.96), "metal_grey", 0.025)  # base with drawers
+    # base: dark cavity core, face frame (stiles, rails) and two inset drawers with real handles
+    a.box((1.425, 0.2, 0.46), (1.75, 0.4, 0.88), "gunmetal", 0.0)
+    for fx, fw in ((0.575, 0.05), (1.425, 0.07), (2.275, 0.05)):
+        a.box((fx, 0.2, 0.94), (fw, 0.4, 0.08), "metal_grey", 0.012)
+    a.box((1.425, 0.38, 0.94), (1.75, 0.04, 0.08), "metal_grey", 0.012)
+    a.box((1.425, 0.025, 0.94), (1.75, 0.05, 0.08), "metal_grey", 0.012)
     for dx in (1.0, 1.85):
-        a.box((dx, 0.2, 0.985), (0.78, 0.3, 0.03), "gunmetal", 0.015)
-        a.box((dx, 0.26, 1.01), (0.26, 0.04, 0.03), "metal_grey", 0.01)
+        a.box(
+            (dx, 0.205, 0.93), (0.75, 0.29, 0.06), "metal_grey", 0.015
+        )  # drawer front, 2 cm behind the frame
+        handle(a, (dx, 0.27, 0.96), (0, 0, 1), (1, 0, 0), 0.26)
     a.box((1.425, 0.46, 0.5), (1.65, 0.12, 0.85), "cream_plastic", 0.03)  # mattress
     lumpy(a, (1.62, 0.55, 0.52), (1.2, 0.08, 0.8), 8, 5, 0.025, "blue_cloth", 5)  # folded blanket
     a.box((0.88, 0.56, 0.5), (0.34, 0.1, 0.5), "cream_plastic", 0.04, rot=(0, 0, 4))  # pillow
@@ -468,14 +491,14 @@ def build(a: Acc) -> None:
     a.box((1.42, 1.07, 0.145), (0.24, 0.03, 0.012), "amber_glow", 0.0)
     a.box((2.1, 1.0, 0.08), (0.34, 0.26, 0.1), "gunmetal", 0.02)  # wall cubby with a tin
     a.box((2.1, 0.94, 0.12), (0.2, 0.08, 0.08), "rust_orange", 0.015)
-    a.box((0.75, 0.82, 0.07), (0.16, 0.2, 0.05), "metal_grey", 0.01)  # headboard plate
+    a.box((0.75, 0.82, 0.06), (0.16, 0.2, 0.05), "metal_grey", 0.01)  # headboard plate
 
     # ---- Cargo case, small floor props
     a.box((0.1, 0.2, 1.95), (0.7, 0.4, 0.46), "panel_light", 0.05)
     for sx in (-0.18, 0.18):
         a.box((0.1 + sx, 0.205, 1.95), (0.06, 0.42, 0.48), "gunmetal", 0.01)
     a.box((0.1, 0.22, 2.185), (0.12, 0.1, 0.03), "metal_grey", 0.01)
-    a.box((0.1, 0.405, 2.19), (0.2, 0.1, 0.012), "hazard_yellow", 0.0)
+    a.box((0.1, 0.25, 2.18), (0.2, 0.1, 0.012), "hazard_yellow", 0.0)
 
 
 def main() -> None:
@@ -483,6 +506,16 @@ def main() -> None:
     mats = nullfront_export.ensure_palette_materials()
     acc = Acc()
     build(acc)
+    floating = attach_check.find_floating([p[0] for p in acc.parts], anchors=[0], eps=0.002)
+    for i in floating:
+        (lo, hi), mat_name, line = acc.parts[i]
+        print(
+            f"FLOATING part from build() line {line}: {mat_name} at x {lo[0]:.2f}..{hi[0]:.2f} y {lo[1]:.2f}..{hi[1]:.2f} z {lo[2]:.2f}..{hi[2]:.2f}"
+        )
+    if floating:
+        raise SystemExit(
+            f"{len(floating)} floating parts: every part must touch the rest of the model"
+        )
     root = bpy.data.objects.new("ship_room_style_bay", None)
     bpy.context.scene.collection.objects.link(root)
     for name, bm in acc.b.items():
