@@ -98,6 +98,8 @@ func spawn_player(peer_id: int) -> PlayerController:
 	player.peer_id = peer_id
 	player.name = "Player_%d" % peer_id
 	player.transform = ship.spawn_point.global_transform
+	if "--spawn=bridge" in OS.get_cmdline_user_args():  # dev: start at the bridge door
+		player.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.05, -15.2))
 	players.add_child(player)
 	return player
 

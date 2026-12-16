@@ -26,6 +26,9 @@ func _run() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await _frames(10)
+	if "gi" in args:
+		_enable_gi(main)
+		args.remove_at(args.find("gi"))
 	var player: PlayerController = main.local_player
 	for hatch: Hatch in main.ship.greybox.hatches:
 		hatch.server_set_on(true)
@@ -40,6 +43,22 @@ func _run() -> void:
 		root.get_texture().get_image().save_png(path)
 		print("saved ", path)
 	quit()
+
+
+## Proof: the lighting features the walking game does not use today.
+func _enable_gi(main: Node) -> void:
+	var env := (main.get_node("WorldEnvironment") as WorldEnvironment).environment
+	env.ssao_enabled = true
+	env.ssao_radius = 0.8
+	env.ssao_intensity = 2.0
+	env.ssil_enabled = true
+	env.sdfgi_enabled = true
+	env.sdfgi_use_occlusion = true
+	env.ambient_light_energy = 0.35
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	for light: Light3D in main.find_children("*", "Light3D", true, false):
+		if light is OmniLight3D and light.omni_range > 5.0:
+			light.shadow_enabled = true
 
 
 func _frames(count: int) -> void:
