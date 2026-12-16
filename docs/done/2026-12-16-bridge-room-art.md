@@ -1,0 +1,1 @@
+Bridge rebuilt in the detailed low-poly style from a room brief (docs/art/BRIDGE_ROOM_BRIEF.md): ten named props, new shell trim, four seats, data-driven placement with separate collision (docs/art/bridge_room/)
