@@ -27,6 +27,8 @@ const FLASH_TIME := 2.0
 @export var drive_screen: Label3D
 ## Where new players appear.
 @export var spawn_point: Marker3D
+## The bridge star map console (Main binds its chart to the star system).
+@export var star_map: Console
 
 var _flash_left := 0.0
 

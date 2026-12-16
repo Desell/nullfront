@@ -472,13 +472,15 @@ func test_spinning_ship_scraping_a_rock_keeps_moving_and_stays_out() -> void:
 func test_weaving_through_the_real_field_never_glues() -> void:
 	var field_node := AsteroidField.new()
 	var field := field_node.build_field()
+	# Start on the field's near side, flying (-Z) through its middle.
+	var entry := field_node.field_center + Vector3(0, 0, field_node.field_radius * 0.5)
 	field_node.free()
 	var deepest := 0.0
 	var frozen := 0
 	for run in 6:
 		var body := FlightBody.new(model)
 		body.assist = run % 2 == 0
-		body.position = Vector3(run * 40.0 - 100.0, 0, -900)
+		body.position = entry + Vector3(run * 40.0 - 100.0, 0, 0)
 		for i in 60 * 30:
 			var t := i * DT
 			var input := _in(

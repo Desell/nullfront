@@ -73,11 +73,30 @@ func set_ship_state(ship: Transform3D, velocity: Vector3) -> void:
 ## Shows `system`'s star and planets (null: none). They are lit by the
 ## star's own light (SystemBodies); the directional Sun lights the rest of
 ## the universe near the ship (dust, asteroids) from the star's direction as
-## seen from the arrival point.
+## seen from the arrival point. The asteroid field keeps a clear lane from
+## the arrival point to the star, every planet and every anomaly, so the
+## crew can fly straight to any of them; take get_obstacles() again after.
 func show_system(system: StarSystem) -> void:
 	_bodies.show_system(system)
 	if system and not system.star_position.is_zero_approx():
 		_sun.basis = Basis.looking_at(-system.star_position)
+	var rocks := get_node_or_null("Asteroids") as AsteroidField
+	if rocks:
+		rocks.set_lanes(lane_targets(system))
+
+
+## Where the crew may fly in `system` (star, planets, anomalies), in
+## universe space; empty for null.
+static func lane_targets(system: StarSystem) -> PackedVector3Array:
+	var targets := PackedVector3Array()
+	if system == null:
+		return targets
+	targets.append(system.star_position)
+	for planet: PlanetData in system.planets:
+		targets.append(planet.position)
+	for anomaly: AnomalyData in system.anomalies:
+		targets.append(anomaly.position)
+	return targets
 
 
 ## The star system shown, or null.

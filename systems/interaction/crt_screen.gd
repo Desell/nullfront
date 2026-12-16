@@ -139,6 +139,11 @@ func token(token_name: StringName) -> Color:
 	return get_theme_color(token_name, TOKENS)
 
 
+## Monospace font of the readouts.
+func readout_font() -> Font:
+	return _font
+
+
 ## CRT readout colour: green text (palette "screen_green").
 func readout_color() -> Color:
 	return Palette.color("screen_green")
@@ -223,17 +228,17 @@ func _build() -> void:
 	var header := HBoxContainer.new()
 	header.name = "Header"
 	column.add_child(header)
+	# The title (a short GDD name) always shows whole; the user slot takes
+	# what is left, and a long name (real peer ids before M7 names) ends in
+	# "…" inside the frame. Two equal halves cut "TIME & FUEL PLANNER".
 	_title_label = _header_label(tr(title).to_upper(), token(&"ui_text"))
-	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_label)
 	_user_label = _header_label("", token(&"ui_cyan"))
 	_user_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_user_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_user_label.clip_text = true
+	_user_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	header.add_child(_user_label)
-	# Long names (real peer ids before M7 names) end in "…" inside the frame.
-	for label: Label in [_title_label, _user_label]:
-		label.clip_text = true
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	var rule := ColorRect.new()
 	rule.color = token(&"ui_cyan")
