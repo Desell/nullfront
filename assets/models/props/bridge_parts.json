@@ -1805,24 +1805,24 @@
    ],
    "materials": [
     "gunmetal",
-    "metal_grey"
+    "panel_light"
    ]
   },
   "overhead_lockers": {
    "hi": [
-    3.9954700469970703,
+    3.9954702854156494,
     3.5,
     -14.0
    ],
    "lo": [
-    -3.9955012798309326,
+    -3.9955015182495117,
     2.3000001907348633,
     -21.789052963256836
    ],
    "materials": [
+    "gunmetal",
     "metal_grey",
-    "panel_light",
-    "gunmetal"
+    "panel_light"
    ]
   },
   "pipes": {
@@ -1869,7 +1869,7 @@
     -29.5
    ],
    "materials": [
-    "panel_light"
+    "metal_grey"
    ]
   },
   "sign_plate": {

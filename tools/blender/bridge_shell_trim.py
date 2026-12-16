@@ -79,7 +79,7 @@ def build_trim(k: bk.Kit) -> None:
     with k.part("ribs"):
         for i in range(n_edges):
             for s in ribs_at[i]:
-                wb(k, i, s - 0.05, s + 0.05, 0.1, H - 0.08, 0.0, 0.07, "panel_light", 0.01)
+                wb(k, i, s - 0.05, s + 0.05, 0.1, H - 0.08, 0.0, 0.07, "metal_grey", 0.01)
     with k.part("rails"):
         for i in range(n_edges):
             length = spec.edge(i)[3]
@@ -125,7 +125,7 @@ def build_trim(k: bk.Kit) -> None:
             w = (s_hi - s_lo) / n
             for j in range(n):
                 a0 = s_lo + j * w
-                wb(k, i, a0 + 0.01, a0 + w - 0.01, y0, 3.5, 0.0, 0.42, "metal_grey", 0.02)
+                wb(k, i, a0 + 0.01, a0 + w - 0.01, y0, 3.5, 0.0, 0.36, "gunmetal", 0.02)
                 wb(
                     k,
                     i,
@@ -133,16 +133,34 @@ def build_trim(k: bk.Kit) -> None:
                     a0 + w - 0.06,
                     y0 + 0.06,
                     3.44,
-                    0.42,
-                    0.45,
-                    "panel_light",
+                    0.36,
+                    0.39,
+                    "metal_grey",
                     0.012,
                 )
                 wb(
-                    k, i, a0 + w / 2 - 0.1, a0 + w / 2 + 0.1, 3.3, 3.34, 0.45, 0.47, "gunmetal", 0.0
+                    k,
+                    i,
+                    a0 + w / 2 - 0.1,
+                    a0 + w / 2 + 0.1,
+                    3.3,
+                    3.34,
+                    0.39,
+                    0.41,
+                    "panel_light",
+                    0.0,
                 )  # pocket
                 wb(
-                    k, i, a0 + 0.2, a0 + w - 0.2, y0 + 0.15, y0 + 0.3, 0.45, 0.47, "gunmetal", 0.0
+                    k,
+                    i,
+                    a0 + 0.2,
+                    a0 + w - 0.2,
+                    y0 + 0.15,
+                    y0 + 0.3,
+                    0.39,
+                    0.41,
+                    "panel_light",
+                    0.0,
                 )  # vent
         # aft wall (edge 9, runs from x = 4 to -4): either side of the sign
         for s_lo, s_hi in ((0.1, 2.9), (5.1, 7.9)):
@@ -150,9 +168,20 @@ def build_trim(k: bk.Kit) -> None:
             w = (s_hi - s_lo) / n
             for j in range(n):
                 a0 = s_lo + j * w
-                wb(k, 9, a0 + 0.01, a0 + w - 0.01, 2.62, 3.5, 0.0, 0.42, "metal_grey", 0.02)
-                wb(k, 9, a0 + 0.06, a0 + w - 0.06, 2.68, 3.44, 0.42, 0.45, "panel_light", 0.012)
-                wb(k, 9, a0 + w / 2 - 0.1, a0 + w / 2 + 0.1, 3.3, 3.34, 0.45, 0.47, "gunmetal", 0.0)
+                wb(k, 9, a0 + 0.01, a0 + w - 0.01, 2.62, 3.5, 0.0, 0.36, "gunmetal", 0.02)
+                wb(k, 9, a0 + 0.06, a0 + w - 0.06, 2.68, 3.44, 0.36, 0.39, "metal_grey", 0.012)
+                wb(
+                    k,
+                    9,
+                    a0 + w / 2 - 0.1,
+                    a0 + w / 2 + 0.1,
+                    3.3,
+                    3.34,
+                    0.39,
+                    0.41,
+                    "panel_light",
+                    0.0,
+                )
     # pipe runs on the fore side walls at y 3.35 (between the sill band and the clerestory)
     with k.part("pipes"):
         for i in (1, 2, 3, 5, 6, 7):
@@ -227,8 +256,8 @@ def build_trim(k: bk.Kit) -> None:
                 if z < -29.1:
                     continue
                 bk.plate(k, x, z, 0.5, 0.5, "gunmetal", 0.0, 0.02, 0.1)
-                k.box((x - 0.36, 0.02, z - 0.36), (0.04, 0.012, 0.04), "metal_grey", 0.0)
-                k.box((x + 0.36, 0.02, z + 0.36), (0.04, 0.012, 0.04), "metal_grey", 0.0)
+                k.box((x - 0.36, 0.02, z - 0.36), (0.04, 0.012, 0.04), "panel_light", 0.0)
+                k.box((x + 0.36, 0.02, z + 0.36), (0.04, 0.012, 0.04), "panel_light", 0.0)
 
 
 def _half_width(z: float) -> float:

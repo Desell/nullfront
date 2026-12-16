@@ -7,6 +7,13 @@ extends RefCounted
 
 const PAINTED := preload("res://assets/materials/painted_flat.gdshader")
 const PARAMS: Array[String] = ["albedo", "roughness", "metallic", "emission_energy"]
+## Subtler than the style-bay defaults: wear chips only the edges, paint barely varies.
+const LOOK: Dictionary = {
+	"wear_strength": 0.3,
+	"paint_strength": 0.08,
+	"grime_strength": 0.2,
+	"dirt_strength": 0.2,
+}
 
 
 ## Applies the painted look to `node` and everything under it. `on = false` removes it.
@@ -27,4 +34,6 @@ static func apply(node: Node, on: bool = true) -> void:
 		m.shader = PAINTED
 		for p: String in PARAMS:
 			m.set_shader_parameter(p, base.get_shader_parameter(p))
+		for key: String in LOOK:
+			m.set_shader_parameter(key, LOOK[key])
 		mi.set_surface_override_material(s, m)

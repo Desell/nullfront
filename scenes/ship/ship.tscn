@@ -535,6 +535,30 @@ omni_range = 6.0
 script = ExtResource("5f")
 circuit_id = &"lights_bridge"
 
+[node name="WarmFore" type="OmniLight3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -24.5)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.8
+omni_range = 9.0
+script = ExtResource("5f")
+circuit_id = &"lights_bridge"
+
+[node name="WarmMid" type="OmniLight3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -19.5)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.4
+omni_range = 8.0
+script = ExtResource("5f")
+circuit_id = &"lights_bridge"
+
+[node name="WarmNose" type="OmniLight3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -28.2)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.0
+omni_range = 6.0
+script = ExtResource("5f")
+circuit_id = &"lights_bridge"
+
 [node name="LampFore" parent="Bridge" instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 5.0, -15)
 
