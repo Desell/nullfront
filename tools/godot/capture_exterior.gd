@@ -3,7 +3,7 @@ extends SceneTree
 ## dev-only sun and backdrop (the game has no outside lighting of its own).
 ## Needs a display: xvfb-run godot --path . -s res://tools/godot/capture_exterior.gd
 
-const OUT_DIR := "/tmp/shots"
+const OUT_DIR := "/run/media/michael/Code/nullfront/_shots"
 
 
 func _initialize() -> void:
@@ -18,14 +18,20 @@ func _run() -> void:
 		await process_frame
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, -40, 0)
+	sun.light_energy = 2.2
 	main.add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-20, 140, 0)
+	fill.light_energy = 1.0
+	fill.light_color = Color(0.7, 0.8, 1.0)
+	main.add_child(fill)
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.03, 0.04, 0.08)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.5, 0.55, 0.7)
-	e.ambient_light_energy = 1.0
+	e.ambient_light_energy = 1.8
 	we.environment = e
 	main.add_child(we)
 	var player: PlayerController = main.local_player
