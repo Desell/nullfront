@@ -6,7 +6,7 @@
     "default": { "triangles": 5000, "surfaces": 8, "materials": 8 },
     "ship_": { "triangles": 6000, "surfaces": 12, "materials": 8 },
     "prop_": { "triangles": 6000, "surfaces": 24, "materials": 12 },
-    "crew_": { "triangles": 8000, "surfaces": 12, "materials": 8 },
+    "crew_": { "triangles": 12000, "surfaces": 12, "materials": 8 },
     "equip_": { "triangles": 3000, "surfaces": 8, "materials": 6 },
     "terrain_": { "triangles": 5000, "surfaces": 4, "materials": 4 },
     "world_": { "triangles": 10000, "surfaces": 10, "materials": 8 },
