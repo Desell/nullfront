@@ -28,3 +28,23 @@ The Game Design Document, docs/GDD.md, is the source of truth for the game: read
 - Engine: Godot 4.8-stable (pinned in `.godot-version`). Setup, layout and commands: README.md.
 - Repo settings, branch rules, CI, LFS, PR titles (`<Scope>: <summary>`) and releases: docs/REPO.md.
 - Tests: `godot --headless -s res://addons/gut/gut_cmdln.gd`; Blender: `python -m unittest discover -s tools/blender/tests`.
+
+## 3D Asset Routing (Blender `bpy` vs. TRELLIS.2)
+- `bpy` directly: hard-surface architecture, ship rooms, bulkheads, consoles, doors, headsets, pouches, EVA backpacks, mechanical props.
+- Local TRELLIS.2 → Blender cleanup: organic/complex silhouettes (crew/EVA base bodies, rounded gear shells, alien flora, mineral artifacts, irregular relics). If the shape is describable as boxes, cylinders and bevels, use `bpy`.
+
+## How to Run TRELLIS.2 (Nobara / RTX 5080 16GB)
+- Check `nvidia-smi` first; if `ollama`/`llama-server` holds VRAM, run `sudo systemctl stop ollama` before generating.
+- Conda env `trellis2` (`$HOME/ai-3d/TRELLIS.2`). No `flash_attn`: dense attention is `sdpa`, sparse is `xformers` (with `mslk`), `transformers==4.57.6`.
+- Single: `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONNOUSERSITE=1 ATTN_BACKEND=sdpa SPARSE_ATTN_BACKEND=xformers conda run -n trellis2 python scripts/trellis_generate.py --input <img> --output assets/models/raw/<name>_raw.glb`
+- Batch (one model load; skips existing, `--overwrite` to redo): same prefix, then `--batch-dir <folder> --out-dir assets/models/raw`. Optional `--seed 42 --decimation 15000 --texture-size 1024`.
+- Input: one isolated object/character on a plain background. Never multi-view sheets, grids or labeled collages: crop first.
+
+## Mandatory Blender Cleanup Pass (after every TRELLIS.2 export)
+1. Import `assets/models/raw/<asset_name>_raw.glb`.
+2. Scale to exact metric size (1 Blender unit = 1 m; e.g. 1.80 m male, 1.70 m female, or `docs/specs/<asset_name>.md`).
+3. Origin at bottom-center (0, 0, 0), facing +Y, +Z up.
+4. Decimate to budget: under 2,000 tris for props/modules; ~1,800–2,400 for crew/EVA base meshes.
+5. `shade_flat()` (no smooth shading); standardize material slots (`Hull_Primary`, `Hull_Trim`, `Screen_Main`, `Screen_Aux`, `Light_Cyan`, `Light_Amber`, `Glass_Canopy`, or suit equivalents).
+6. Add crisp hard-surface details (headsets, pouches, chest panels, backpacks, brackets) in `bpy` as clean child objects.
+7. Export to `assets/models/<category>/<asset_name>.glb`; render front + 3/4 check views.
