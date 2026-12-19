@@ -10,10 +10,10 @@ from mathutils import Vector
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
-def ring_pts(c, e1, e2, r1, r2, n, exp):
+def ring_pts(c, e1, e2, r1, r2, n, exp, phase=0.0):
     pts = []
     for k in range(n):
-        t = 2 * math.pi * (k + 0.5) / n
+        t = 2 * math.pi * (k + 0.5 + phase) / n
         ct, st = math.cos(t), math.sin(t)
         x = math.copysign(abs(ct) ** (2 / exp), ct)
         y = math.copysign(abs(st) ** (2 / exp), st)
@@ -35,6 +35,11 @@ def refine(rings, step):
 
 def loft_mesh(name, rings, n, exp, step, bevel=0.0, cap_top=False):
     """Closed loft through rings (bottom cap, top cap). bevel > 0 adds inset end rings (natural rounded edge)."""
+    verts, faces = loft_geom(rings, n, exp, step, bevel, cap_top)
+    return finish_mesh(name, verts, faces)
+
+
+def loft_geom(rings, n, exp, step, bevel=0.0, cap_top=False, stagger=False):
     rings = refine(rings, step)
     seq = list(rings)
     if bevel > 0:
@@ -49,16 +54,28 @@ def loft_mesh(name, rings, n, exp, step, bevel=0.0, cap_top=False):
         c, e1, e2, r1, r2 = seq[-1]
         ax = (c - seq[-2][0]).normalized()
         seq.append((c + ax * min(0.012, r1 * 0.3), e1, e2, r1 * 0.45, r2 * 0.45))
-    verts, faces = [], []
-    for r in seq:
-        verts += [tuple(p) for p in ring_pts(*r, n, exp)]
-    for i in range(len(seq) - 1):
+    pts = [ring_pts(*r, n, exp, 0.5 * (i % 2) if stagger else 0.0) for i, r in enumerate(seq)]
+    return strip_geom(pts, stagger)
+
+
+def strip_geom(pts, stagger=False):
+    """Faces between consecutive point rings (n points each) plus fan-free end caps.
+    stagger: alternate rings are rotated half a step, giving triangle facets instead of quads."""
+    n = len(pts[0])
+    verts = [tuple(p) for ring in pts for p in ring]
+    faces = []
+    for i in range(len(pts) - 1):
         for k in range(n):
             a, b = i * n + k, i * n + (k + 1) % n
-            faces.append((a, b, b + n, a + n))
+            if not stagger:
+                faces.append((a, b, b + n, a + n))
+            elif i % 2 == 0:
+                faces += [(a, b, a + n), (b, b + n, a + n)]
+            else:
+                faces += [(a + n, a, b + n), (a, b, b + n)]
     faces.append(tuple(reversed(range(n))))
-    faces.append(tuple(range((len(seq) - 1) * n, len(seq) * n)))
-    return finish_mesh(name, verts, faces)
+    faces.append(tuple(range((len(pts) - 1) * n, len(pts) * n)))
+    return verts, faces
 
 
 def box_mesh(name, center, size):
@@ -175,3 +192,13 @@ def add_planes(P, here):
         o.data.materials.append(m)
         o.hide_select = True
         o.hide_render = True
+
+
+def join_geoms(name, geoms):
+    """Merge several (verts, faces) lists into one mesh (overlapping shells stay separate islands)."""
+    verts, faces = [], []
+    for v, f in geoms:
+        off = len(verts)
+        verts += v
+        faces += [tuple(i + off for i in face) for face in f]
+    return finish_mesh(name, verts, faces)

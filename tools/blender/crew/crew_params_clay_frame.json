@@ -1,0 +1,37 @@
+{
+ "name": "crew_male_clay_base_frame",
+ "render": {
+  "px_per_m": 300.0,
+  "w": 640,
+  "h": 640,
+  "ground_y": 600,
+  "view_cx": {
+   "front": 320,
+   "side": 320,
+   "back": 320
+  }
+ },
+ "views": {
+  "front": {
+   "source": "37_CONCEPT_trellis_input_male_candidate.png",
+   "ppm_src": 570.6,
+   "axis_src": 431.5,
+   "top": 69,
+   "bottom": 1096
+  },
+  "side": {
+   "source": "40_CONCEPT_clay_male_side.png",
+   "ppm_src": 569.4,
+   "axis_src": 432.5,
+   "top": 71,
+   "bottom": 1096
+  },
+  "back": {
+   "source": "41_CONCEPT_clay_male_back.png",
+   "ppm_src": 568.3,
+   "axis_src": 431.5,
+   "top": 69,
+   "bottom": 1092
+  }
+ }
+}
