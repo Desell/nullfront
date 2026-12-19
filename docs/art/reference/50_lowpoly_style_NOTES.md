@@ -1,0 +1,1 @@
+CONCEPT ART (style reference): four low-poly stylised characters (knight, rogue, wizard, pirate). Chunky faceted planes, flat per-face shading, simple readable faces, painterly colour. Style reference for crew look, not layout. Shared by Michael 2026-12-19.
