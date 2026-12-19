@@ -17,6 +17,8 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 
 def parse() -> argparse.Namespace:
     p = argparse.ArgumentParser()
@@ -41,6 +43,11 @@ def parse() -> argparse.Namespace:
         "--palette-image",
         default="",
         help="with --lowpoly: take the colour palette from this concept image",
+    )
+    p.add_argument(
+        "--clay-regions",
+        action="store_true",
+        help="single-tone (clay) input: colour by region (skin head/hands, boots, suit panels) from --palette-image",
     )
     p.add_argument("--material", default="Suit_Primary")
     p.add_argument("--renders", default="")
@@ -102,7 +109,6 @@ def main() -> None:
     obj.select_set(True)
 
     if a.lowpoly:  # optional: big flat facets + flat palette colours (see trellis_lowpoly.py)
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
         import trellis_lowpoly as lp
 
         ref = lp.copy_obj(obj, "_ref")  # keeps the texture for colour lookups
@@ -135,6 +141,11 @@ def main() -> None:
         v.co.y -= (lo.y + hi.y) / 2
         v.co.z -= lo.z
     obj.location = (0, 0, 0)
+
+    if a.clay_regions:
+        import trellis_lowpoly as lp
+
+        lp.apply_face_colors(obj, lp.region_colors(obj, lp.source_palette(a.palette_image)))
 
     bpy.ops.object.shade_flat()  # 5. flat shading, standard slot name
     for m in obj.data.materials:

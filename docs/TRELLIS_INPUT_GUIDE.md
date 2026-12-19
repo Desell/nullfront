@@ -42,3 +42,30 @@ For helmeted or EVA characters, generate the **bare suited body** this way and a
 1. One figure, full body, A-pose, front view, plain background, 1,000+ px.
 2. Run seeds 1 to 6 (and 42) through `scripts/trellis_generate.py`, score with `tools/blender/trellis_seed_sweep.py`, pick by eye (silhouette IoU alone is too flat to decide).
 3. `tools/blender/trellis_cleanup.py ... --palette-image <the input image>`.
+
+## Round 2: seven male candidates + female (what changed the advice)
+Each input ran with seeds 42, 1, 2 through the default low-poly step (`docs/art/trellis_test/male_candidates_sheet.png`).
+
+| Rank | Input | Silhouette IoU (best seed) | Hands | Verdict |
+|---|---|---|---|---|
+| 1 | **G** clay, wide A-pose, open spread hands | 0.944 | Five separated fingers, open palm: the only input whose hands survive | Best base. Needs colouring afterwards. |
+| 2 | A coloured, black hair, open palms | 0.927 (best of its 3: 0.928 but 11,200 tris) | Three to four fingers read | Good hands and hair, but black patches around the eyes and rough face |
+| 3 | D coloured, chest plate + knee panels, no seams | 0.942 | Hand curls into a mitten | Best of the coloured suits: chest plate and knees survive |
+| 4 | E clay, relaxed hands | 0.947 | Curled, fingers merge | Clean body, poor hands |
+| 5 | B coloured, seams + knee pads | 0.926 | Curled | Seams vanish |
+| 6 | C coloured, loose flight suit | 0.921 | Curled | Loose cloth merges the legs |
+| 7 | F clay, relaxed hands | 0.902 | Curled | Worst: lumpy, face artefact |
+
+What the winning image did right:
+- **Hands held out, flat, fingers spread.** Fingers against the body or curled merge into one mass. This is the biggest single factor, bigger than clay vs coloured.
+- **Wide A-pose** (legs apart, arms about 30 degrees) gives clean limb separation.
+- **Clay (one uniform grey) is the best shape input**: the model puts its effort into form, not texture noise. The cost is that you must colour it afterwards.
+- A suit with **large, simple panels** (D) keeps some of them; thin seam lines (B) and loose cloth (C) do not survive.
+- Silhouette overlap barely separates candidates (0.90 to 0.947); judge hands, face and artefacts by eye.
+
+## Colouring a clay result
+`tools/blender/trellis_cleanup.py ... --clay-regions --palette-image <a coloured candidate>`: faces get colours by region (head above the neck and hands = skin, lowest 8.5 percent = boots, chest plate / knees / shoulder tops = light suit tone, rest = suit tone), with the tones taken from the palette image. Result on clay E and G: clean head, hands and boots in one pass, no texture needed, about 40 lines of code.
+Limits: provisional palette (not yet the project `pal_` materials), tuned for an A-pose body (forearms can pick up skin colour in a relaxed pose, a dark facet appears under the chin), panel placement is approximate. Projecting colours from a coloured candidate image was not tried: the poses and proportions differ, so arms and hands would misalign.
+
+## Female base (seed sweep, `female_seed_sweep.png`)
+Six seeds at 1.70 m: IoU 0.914 to 0.935. Failure modes seen: whole suit coloured as skin (seed 1), dark mask over the face (seed 3), fused thumb, softer feminine face lost, skin darker than source. Use the clay + spread-hands prompt for women too and add features in Blender.

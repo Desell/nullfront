@@ -103,6 +103,42 @@ def map_to_palette(cols, palette, suit_k=4, skin_k=2):
     return out**2.2
 
 
+def region_colors(o, palette, hand_x=0.72):
+    """Colour a single-tone (clay) body by region. Run after scaling/origin/facing (+Y forward, Z up, origin at feet).
+
+    skin  = head above the neck + hands (outer 28% of arm reach, below chest height)
+    boots = lowest 8.5% of the height, darkest suit tone
+    plates = lighter suit tone on shoulders, a chest plate, knees (front-facing faces only)
+    rest  = mid-dark suit tone
+    """
+    suit, suit_frac = palette[0]
+    skin, skin_frac = palette[1]
+    c = np.array([v.co[:] for v in o.data.vertices])
+    hz = c[:, 2].max()
+    xmax = np.abs(c[:, 0]).max()
+    out = np.zeros((len(o.data.polygons), 3), np.float32)
+    dark, mid, light = suit[0], suit[len(suit) // 2 - 1], suit[-1]
+    skin_c = skin[len(skin) // 2]
+    for p in o.data.polygons:
+        x, y, z = p.center
+        nx, ny, nz = p.normal
+        ax = abs(x)
+        if z > 0.865 * hz or (ax > hand_x * xmax and z < 0.62 * hz):
+            col = skin_c
+        elif z < 0.085 * hz:
+            col = dark
+        elif (0.64 * hz < z < 0.79 * hz and ax < 0.075 * hz and ny > 0.3) or (
+            0.22 * hz < z < 0.30 * hz and 0.03 * hz < ax < 0.12 * hz and ny > 0.2
+        ):
+            col = light  # chest plate, knee pads
+        elif 0.78 * hz < z < 0.855 * hz and ax > 0.09 * hz and nz > 0.35:
+            col = light  # shoulder tops
+        else:
+            col = mid
+        out[p.index] = col
+    return out**2.2
+
+
 def apply_face_colors(o, cols):
     """Flat per-face colour on a corner colour attribute + a vertex-colour material."""
     for a in list(o.data.color_attributes):
