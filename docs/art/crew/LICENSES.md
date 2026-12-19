@@ -15,3 +15,6 @@ Caveats: the MPFB extension is installed in the local Blender user config (`~/.c
 
 ## Dressed figure (gear)
 `build_gear.py` builds all gear parts from our own code (lofts) on the stylised body; no third-party geometry, textures or code. The white/yellow/cyan look is inspired by screenshots of a paid Unity sci-fi pack (refs 51-56, CONCEPT ART, style only): nothing from that pack is used. Body base licence caveats are unchanged (Quaternius CC0 hands; MPFB add-on GPL-3.0, CC0 base mesh and rig weights, shape/target data licence unconfirmed). Materials are provisional `pal_*` names only.
+
+## Character asset provided by Michael (2026-12-19)
+A single-mesh textured .glb (exported by THREE.GLTFExporter, no author or licence metadata) was provided by Michael as a candidate crew base. **Provenance and licence: to confirm.** Third-party content must be allowed for redistribution inside the game before it is used. The .glb and any derived .blend are kept outside the repo (scratch folder) and are not committed; only renders (`docs/art/crew/provided_*.png`) are.
