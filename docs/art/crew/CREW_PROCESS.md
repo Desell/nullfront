@@ -41,3 +41,6 @@ Third-party bases, kept outside the repo (see `LICENSES.md`); only our derived `
 
 ## Gear (step 2)
 `build_gear.py <stylised_L2.blend> <dressed.blend>`: separate named parts (`GEAR_PARTS`): boots, gauntlets, belt, pouches, chest plate + cyan strip, collar, shoulder pads, knee pads, backpack + strip. Pouch, shoulder pad and knee pad pairs share one mesh (instanced; pads are symmetric about local x, mirrored by rotation). Test: `tests/test_crew_gear.py`. Render with `render_model.py ... --color`, sheets via `compare_stylised.py <dir> <out> dressed`.
+
+## Planar body (PRIMARY style, ref 57; bare body, no gear)
+`build_planar.py <stylised_tunable.blend> <out>`: dense stylised parts -> eye band smoothed (blank face) -> hair and beard shells derived from the dense head faces (pushed out 2.2 cm / 1.2 cm) -> per part a seam-protected collapse Decimate (ratio bisected to the tri target) + planar Decimate (20 deg body, 22 deg head, 16 deg others), applied, sliver weld, triangulated, flat shaded. `crew_male_planar_tunable.blend` keeps the modifiers (Simplify, Planar) exposed. Sheets via `compare_planar.py`. Test: `tests/test_crew_planar.py`.
