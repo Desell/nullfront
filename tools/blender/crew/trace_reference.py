@@ -1,0 +1,72 @@
+"""Segment the filled figure from reference 22 (dark grid background) and measure cross-sections.
+python3 trace_reference.py <out_masks_dir>  -> writes masks_ref22.npz-like PNGs + prints/writes silhouette JSON"""
+import sys, os, json
+import numpy as np
+from PIL import Image, ImageFilter, ImageDraw
+here = os.path.dirname(os.path.abspath(__file__))
+P = json.load(open(os.path.join(here, "crew_params_male.json")))["render"]
+REF = os.path.join(here, "../../../docs/art/reference/22_CONCEPT_crew_onboard_male.png")
+WIN = {"front": (110, 520), "side": (560, 790), "back": (860, 1260)}
+def fill_holes(m):
+    im = Image.fromarray((m * 255).astype(np.uint8)); pad = Image.new("L", (im.width + 2, im.height + 2), 0); pad.paste(im, (1, 1))
+    inv = Image.eval(pad, lambda v: 255 - v); ImageDraw.floodfill(inv, (0, 0), 0, thresh=0)
+    holes = np.asarray(inv)[1:-1, 1:-1] > 0
+    return m | holes
+def segment(view):
+    a = Image.open(REF).convert("L"); g = np.asarray(a)
+    x0, x1 = WIN[view]; m = np.zeros(g.shape, bool)
+    sub = (g[:, x0:x1] > 68)
+    sub[:75] = False; sub[686:] = False
+    im = Image.fromarray((sub * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+    im = im.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.MinFilter(13))   # close small gaps
+    s = np.asarray(im) > 0
+    s = fill_holes(s)
+    m[:, x0:x1] = s
+    # keep the largest 4-connected blob via simple labeling
+    lab = np.zeros(m.shape, int); n = 0; best = (0, 0)
+    ys, xs = np.nonzero(m)
+    seen = np.zeros(m.shape, bool)
+    for y, x in zip(ys, xs):
+        if seen[y, x]: continue
+        n += 1; st = [(y, x)]; seen[y, x] = True; cnt = 0; pts = []
+        while st:
+            cy, cx = st.pop(); pts.append((cy, cx)); cnt += 1
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ny, nx = cy + dy, cx + dx
+                if 0 <= ny < m.shape[0] and 0 <= nx < m.shape[1] and m[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True; st.append((ny, nx))
+        if cnt > best[0]: best = (cnt, pts)
+    out = np.zeros(m.shape, bool)
+    for y, x in best[1]: out[y, x] = True
+    return out
+if __name__ == "__main__":
+    od = sys.argv[1]; os.makedirs(od, exist_ok=True)
+    ppm, gy = P["px_per_m"], P["ground_y"]
+    res = {}
+    for v in WIN:
+        m = segment(v); Image.fromarray((m * 255).astype(np.uint8)).save(os.path.join(od, f"mask_ref_{v}.png"))
+        cx = P["view_cx"][v]; rows = {}
+        for y in range(80, 684, 3):
+            xs = np.nonzero(m[y])[0]
+            if len(xs) == 0: continue
+            # runs
+            runs = []; s = xs[0]; p = xs[0]
+            for x in xs[1:]:
+                if x != p + 1: runs.append((s, p)); s = x
+                p = x
+            runs.append((s, p))
+            rows[round((gy - y) / ppm, 3)] = [[round((a - cx) / ppm, 3), round((b - cx) / ppm, 3)] for a, b in runs]
+        res[v] = rows
+    json.dump(res, open(os.path.join(od, "ref22_profile.json"), "w"))
+    # cross-sections at landmark heights (metres from figure axis; side view +x = forward)
+    L = {"crown": 1.78, "eyes": 1.60, "chin": 1.50, "shoulders": 1.40, "chest": 1.25, "elbows": 1.15, "waist": 1.05,
+         "belt": 1.00, "hips": 0.92, "crotch": 0.85, "mid_thigh": 0.68, "knees": 0.50, "calf": 0.35, "ankles": 0.17, "sole": 0.03}
+    meas = {}
+    for name, z in L.items():
+        meas[name] = {"z": z}
+        for v in res:
+            k = min(res[v], key=lambda kk: abs(float(kk) - z)); meas[name][v] = res[v][k]
+    json.dump({"source": "docs/art/reference/22_CONCEPT_crew_onboard_male.png (CONCEPT ART), filled-figure mask, 321.7 px/m",
+               "note": "front/back: x runs left-right; side: x runs back..front (+x = facing direction). Arms merge with torso in side view.",
+               "sections": meas}, open(os.path.join(here, "crew_ref22_measurements.json"), "w"), indent=1)
+    print({v: len(r) for v, r in res.items()})
