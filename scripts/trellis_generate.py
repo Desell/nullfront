@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -20,21 +21,35 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--out-dir", type=Path, default=Path("assets/models/raw"), help="batch mode output folder"
     )
-    parser.add_argument("--overwrite", action="store_true", help="batch mode: redo existing outputs")
+    parser.add_argument(
+        "--overwrite", action="store_true", help="batch mode: redo existing outputs"
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--decimation", type=int, default=15000, help="target face count")
     parser.add_argument("--texture-size", type=int, default=1024)
     return parser
 
 
-def collect_jobs(args: argparse.Namespace, parser: argparse.ArgumentParser) -> list[tuple[Path, Path]]:
+def collect_jobs(
+    args: argparse.Namespace, parser: argparse.ArgumentParser
+) -> list[tuple[Path, Path]]:
     if args.input:
+        if not args.input.is_file():
+            parser.error(f"input image not found: {args.input}")
+        if args.input.suffix.lower() not in IMAGE_EXTS:
+            parser.error(f"unsupported input type (use png/jpg/jpeg): {args.input}")
         if not args.output:
             parser.error("--input requires --output")
+        if args.output.suffix.lower() != ".glb":
+            parser.error(f"--output must end in .glb: {args.output}")
         return [(args.input, args.output)]
     if args.output:
         parser.error("--output is only for --input; use --out-dir with --batch-dir")
+    if not args.batch_dir.is_dir():
+        parser.error(f"batch folder not found: {args.batch_dir}")
     images = sorted(p for p in args.batch_dir.iterdir() if p.suffix.lower() in IMAGE_EXTS)
+    if not images:
+        parser.error(f"no .png/.jpg/.jpeg images in {args.batch_dir}")
     return [(p, args.out_dir / f"{p.stem}.glb") for p in images]
 
 
@@ -51,14 +66,25 @@ def main() -> int:
         return 0
 
     # Heavy imports are deferred so --help and skip-only runs stay fast.
+    # trellis2 is not pip-installed: it lives in the TRELLIS.2 checkout.
+    home = Path(os.environ.get("TRELLIS2_HOME", Path.home() / "ai-3d" / "TRELLIS.2"))
+    sys.path.insert(0, str(home))
+    import o_voxel
     from PIL import Image
     from trellis2.pipelines import Trellis2ImageTo3DPipeline
-    import o_voxel
 
     pipeline = Trellis2ImageTo3DPipeline.from_pretrained("microsoft/TRELLIS.2-4B")
     pipeline.cuda()
+    failed = 0
     for src, dst in todo:
-        mesh = pipeline.run(Image.open(src), seed=args.seed)[0]
+        try:
+            image = Image.open(src)
+            image.load()
+        except Exception as err:  # noqa: BLE001 - report and keep the batch going
+            print(f"[ERROR] cannot read {src}: {err}", file=sys.stderr)
+            failed += 1
+            continue
+        mesh = pipeline.run(image, seed=args.seed)[0]
         glb = o_voxel.postprocess.to_glb(
             vertices=mesh.vertices,
             faces=mesh.faces,
@@ -77,7 +103,7 @@ def main() -> int:
         dst.parent.mkdir(parents=True, exist_ok=True)
         glb.export(str(dst), extension_webp=True)
         print(f"[TRELLIS.2] {src} -> {dst}")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

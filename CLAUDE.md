@@ -38,9 +38,12 @@ The Game Design Document, docs/GDD.md, is the source of truth for the game: read
 - Conda env `trellis2` (`$HOME/ai-3d/TRELLIS.2`). No `flash_attn`: dense attention is `sdpa`, sparse is `xformers` (with `mslk`), `transformers==4.57.6`.
 - Single: `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONNOUSERSITE=1 ATTN_BACKEND=sdpa SPARSE_ATTN_BACKEND=xformers conda run -n trellis2 python scripts/trellis_generate.py --input <img> --output assets/models/raw/<name>_raw.glb`
 - Batch (one model load; skips existing, `--overwrite` to redo): same prefix, then `--batch-dir <folder> --out-dir assets/models/raw`. Optional `--seed 42 --decimation 15000 --texture-size 1024`.
+- Measured (RTX 5080, weights cached): model load ~40 s, then ~30-45 s per image; the 3-image batch took 100 s total. Peak VRAM only ~3-4 GB above desktop use, so Ollama/llama-server need not be stopped unless they hold >10 GB. Output is ~1 m tall, Z-up, centred, **faces -Y** (any input view, even back/side shots, comes out as a front-facing figure). Same seed does not give identical geometry (GPU nondeterminism).
+- `trellis2` is not pip-installed: the script adds `$TRELLIS2_HOME` (default `~/ai-3d/TRELLIS.2`) to `sys.path`. A bad image in a batch is reported as `[ERROR]` and the batch exits 1 after finishing the rest.
 - Input: one isolated object/character on a plain background. Never multi-view sheets, grids or labeled collages: crop first.
 
 ## Mandatory Blender Cleanup Pass (after every TRELLIS.2 export)
+Steps 1-5 and 7 are scripted: `blender -b --python tools/blender/trellis_cleanup.py -- --input <raw.glb> --name <asset> --category <cat> --height 1.80 --renders <dir>` (turns the model to face +Y; a glTF-imported object needs `rotation_mode = "XYZ"` before Euler edits). Decimating a face to 2,400 tris wrecks it: build heads/hands in `bpy` or keep a higher budget there. Multi-view merging experiment: `tools/blender/trellis_conform_views.py` (conform one main result to the others by shrinkwrap, then score silhouettes); results in docs/art/trellis_test/.
 1. Import `assets/models/raw/<asset_name>_raw.glb`.
 2. Scale to exact metric size (1 Blender unit = 1 m; e.g. 1.80 m male, 1.70 m female, or `docs/specs/<asset_name>.md`).
 3. Origin at bottom-center (0, 0, 0), facing +Y, +Z up.
