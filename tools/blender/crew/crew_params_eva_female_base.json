@@ -1,0 +1,38 @@
+{
+ "name": "crew_female_eva_base",
+ "trace": {
+  "win": {
+   "front": [
+    715,
+    938
+   ],
+   "side": [
+    942,
+    1100
+   ],
+   "back": [
+    1100,
+    1312
+   ]
+  },
+  "ymin": 182,
+  "thr": 52,
+  "close": 5,
+  "close0": 5
+ },
+ "render": {
+  "px_per_m": 276.3,
+  "w": 1344,
+  "h": 756,
+  "ground_y": 685,
+  "view_cx": {
+   "front": 829,
+   "side": 1014,
+   "back": 1203.5
+  }
+ },
+ "landmarks": {
+  "crown": 1.7
+ },
+ "flip_side": true
+}
