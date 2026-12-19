@@ -42,7 +42,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/planner_screen.tscn" id="52_planner"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
-size = Vector3(2.6, 1.1, 1.0)
+size = Vector3(3.0, 1.2, 1.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2"]
 size = Vector3(1.6, 1.0, 0.8)
@@ -421,7 +421,7 @@ readout = NodePath("../DriveScreen")
 [node name="Model" parent="Bridge/HelmConsole" instance=ExtResource("62_pilot_model")]
 
 [node name="Shape" type="CollisionShape3D" parent="Bridge/HelmConsole"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.0)
 shape = SubResource("BoxShape3D_1")
 
 [node name="ConsolePort" type="StaticBody3D" parent="Bridge"]

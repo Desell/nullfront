@@ -3,6 +3,7 @@
   "version": 1,
   "colors": {
     "metal_grey":    { "hex": "#6b6e70", "roughness": 0.70, "metallic": 0.20, "emission": 0.0, "group": "hard_surface", "notes": "Default hull and prop panels." },
+    "hull_light":    { "hex": "#9da3a7", "roughness": 0.70, "metallic": 0.15, "emission": 0.0, "group": "hard_surface", "notes": "Light grey console and bulkhead panels (pilot console concept art)." },
     "gunmetal":      { "hex": "#3a3f44", "roughness": 0.60, "metallic": 0.30, "emission": 0.0, "group": "hard_surface", "notes": "Darker structural metal, frames, trims." },
     "olive_khaki":   { "hex": "#6e6b4f", "roughness": 0.80, "metallic": 0.15, "emission": 0.0, "group": "hard_surface", "notes": "Grey-olive / khaki panels, worn military-industrial." },
     "amber":         { "hex": "#e8891c", "roughness": 0.60, "metallic": 0.10, "emission": 0.0, "group": "accent", "notes": "Cables, suit trims, painted accents." },
