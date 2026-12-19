@@ -1,0 +1,13 @@
+# Concept references (from Michael)
+- ingame-target/: the look wanted IN GAME: detailed low poly, soft painterly lighting, no ink outlines.
+- cartoon-ink-style/: earlier outlined cartoon concepts. Layout/content reference only, NOT the render style.
+- 13_bridge_blueprint_layout.png: bridge plan. Hull drawn ~2:1 but labelled 9.4 x 7.2 x 3.1 m; Michael chose 7.2 m wide.
+- 14_bridge_interior_target_view.png: the bridge look to match (angled wrap-around consoles, wide faceted canopy, ceiling pipes, stools, floor strips).
+- 15: Blender drawer review sheet (good prop standard). 16: current in-game bridge (what NOT to ship).
+Rule: handcrafted, no copy-pasted details; compare every render to these before showing Michael.
+- 17_CONCEPT_bridge_blueprint_v2_labelled.png: CONCEPT ART. Labelled 4-player bridge blueprint (pilot helm, co-pilot/drop console, sensor & comms array, bridge power & shields, central holo-nav table, aft bulkhead to planning room). Layout reference; Michael's written notes are in 17_notes.md.
+- 20_CONCEPT_pilot_cockpit.png: CONCEPT ART. Low-poly flat-shaded cockpit: angled grey console wings, flush green CRT screens, yoke, twin throttle levers, hazard-striped central lever, orange trim, faceted canopy. Style AND layout reference for the pilot helm console.
+- 21_CONCEPT_cockpit_structural_blueprint.png: CONCEPT ART. Orthographic cockpit structural blueprint (top, front, side, rear, isometric; 4.2 x 4.5 x 2.8 m). Layout and structure reference for the cockpit shell with real measurements; use 20_ for look and detail. Note: top plan draws the pilot at the top with nose left (mirror of the port label); trust the rear elevation.
+- 22_CONCEPT_crew_onboard_male.png: CONCEPT ART. CREW_ONBOARD_M_01, 1.80 m male crew, orthographic front/side/back, monochrome wireframe and clay, height markers (crown 1.80, eyes 1.60, chin 1.50, shoulders 1.40, elbows 1.15, belt 1.00, crotch 0.85, knees 0.50). Modelling reference for PROPORTIONS AND MEASUREMENTS (not render style).
+- 23_CONCEPT_crew_onboard_female.png: CONCEPT ART. CREW_ONBOARD_F_01, 1.70 m female equivalent (crown 1.70, eyes 1.52, chin 1.42, shoulders 1.35, elbows 1.10, belt 0.96, crotch 0.80, knees 0.46). Modelling reference for proportions and measurements.
+- 24_CONCEPT_crew_eva_suit_spec.png: CONCEPT ART. NULLFRONT spec sheet CREW_EVA_SUIT_M01 (1.80 m, ~2,400 tris) and F01 (1.70 m, ~2,350 tris): orange pressurised suit, white/grey armour, gold visor, chest diagnostic panel, belt pouches, modular life-support backpack, hazard EVA boots. STYLE AND SPEC target for the EVA suit. Note: the onboard sheets (22/23) show faces/uncovered heads; GDD says crew are always fully suited and helmeted, so treat those as the indoor flight-suit variant and confirm with Michael.
