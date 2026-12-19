@@ -132,6 +132,14 @@ if "--shade" in a:
     # left hand close-up: camera along +Y, rolled so the forearm axis (wrist -> fingers) points up like the reference
     d = Vector((0.44 - 0.355, 0.0, 0.95 - 1.11)).normalized()
     centre = Vector((0.44, -0.045, 0.95)) + d * 0.09
+    hp = bpy.data.objects.get("hand_L")
+    if (
+        hp is not None
+    ):  # model with a separate left hand: frame its own hand (axis = shoulder -> hand centroid)
+        pts = [hp.matrix_world @ v.co for v in hp.data.vertices]
+        centre = sum(pts, Vector()) / len(pts)
+        d = Vector((centre.x - 0.19, 0.0, centre.z - 1.36)).normalized()
+        centre = centre + d * 0.0
     aim(Vector((centre.x, -10, centre.z)), (0, 1, 0), (d.x, 0, d.z))
     render(os.path.join(out_dir, "hand_L.png"), False, 1024, 1024, 1024 / 4133.0)
 print("RENDERED", out_dir)

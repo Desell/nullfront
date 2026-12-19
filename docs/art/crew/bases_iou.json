@@ -1,0 +1,14 @@
+{
+ "Quaternius": {
+  "front": 0.807,
+  "side": 0.856,
+  "back": 0.806,
+  "mean": 0.823
+ },
+ "MPFB": {
+  "front": 0.805,
+  "side": 0.797,
+  "back": 0.802,
+  "mean": 0.801
+ }
+}

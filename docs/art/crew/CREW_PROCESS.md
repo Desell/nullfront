@@ -26,3 +26,9 @@ Same input for both: clay front `37_CONCEPT_trellis_input_male_candidate.png` (=
 - Compare: `render_model.py` (registered ortho cameras, `--glb` for TRELLIS), `compare_clay.py` (sheets + IoU). Output: `clay_h2h_{front,side,back,all}.png`, `clay_face_closeup.png`, `clay_hand_closeup.png`, `clay_h2h_iou.json`.
 - Numbers (silhouette IoU vs the clay mask): TRELLIS cleanup seed 1: 0.928 / 0.911 / 0.929 (front/side/back); hand-built: 0.897 / 0.957 / 0.897. Seeds 42 and 2 reach 0.946 front but only 0.83-0.86 side.
 - Tris: hand-built 4,396 (body 2,016, head 1,140, hands 384 each, feet 236 each); TRELLIS 7,904 (cleanup) / 14,956 (raw).
+
+## Free human bases fitted to the clay (Quaternius Standard vs MPFB 2.0.18)
+Third-party bases, kept outside the repo (see `LICENSES.md`); only our derived `.blend` files are committed.
+- `build_human_base.py <quaternius|mpfb> <out.blend> <scratch>`: load, (Quaternius only) pose T-pose -> clay A-pose with weighted bone-group rotations (palms forward, arms ~27 deg, fingers spread), abduct legs, scale to 1.80 m (feet z=0), weighted collapse-decimate to <= 9.8k tris, flat shading, split into `body`, `head`, `hand_L`, `hand_R`, `foot_L`, `foot_R` (static meshes, no rig, no subdivision). Fit values (`FIT`) were swept against the clay masks.
+- `register_clay.py` finds the x/y shift with best silhouette IoU against the clay masks and applies it. `compare_bases.py` writes the sheets (`bases_{front,side,back,all}.png`), close-ups (`bases_face_closeup.png`, `bases_hand_closeup.png`) and `bases_iou.json`. `tests/test_crew_bases.py` checks parts, budget, height and flat shading.
+- Result: see the ranking in the report; IoU Quaternius 0.807 / 0.856 / 0.806, MPFB 0.805 / 0.797 / 0.802 (front / side / back). Tris: Quaternius 9,799 (12,566 before), MPFB 9,800 (26,756 before).
