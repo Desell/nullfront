@@ -1,7 +1,7 @@
 {
   "_doc": "Blueprint panels (docs/art/reference/21_CONCEPT_cockpit_structural_blueprint.png, cropped 3x) as orthographic image planes at TRUE SCALE. size_m is the labelled width x height of each view (the AI drawing is not scale-consistent between axes, so each view is stretched to its labelled metres). Frame: x lateral (port -x), y forward (rear wall y=0, nose y=4.5), z up.",
   "views": {
-    "top":   {"file": "top.png",   "size_m": [4.5, 4.2], "pos": [0.0, 2.25, -0.04], "rot_deg": [0, 0, -90],  "note": "nose left in the drawing; rotated so the nose points +y"},
+    "top":   {"file": "top.png",   "size_m": [4.5, 4.2], "pos": [0.0, 2.25, -0.04], "rot_deg": [180, 0, -90], "note": "nose left in the drawing; rotated so the nose points +y, and flipped (seen from below) because the drawing labels PILOT PORT on its +x side after rotation, and port must be -x"},
     "side":  {"file": "side.png",  "size_m": [4.5, 2.8], "pos": [2.3, 2.25, 1.4],   "rot_deg": [90, 0, -90], "note": "port elevation, seen from -x, nose at +y"},
     "front": {"file": "front.png", "size_m": [4.2, 2.8], "pos": [0.0, -0.3, 1.4],   "rot_deg": [90, 0, 180], "note": "seen from the nose looking aft; placed behind the rear wall"},
     "rear":  {"file": "rear.png",  "size_m": [4.2, 2.8], "pos": [0.0, 4.8, 1.4],    "rot_deg": [90, 0, 0],   "note": "seen from the rear looking forward; placed beyond the nose"}

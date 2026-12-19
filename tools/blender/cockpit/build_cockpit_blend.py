@@ -33,7 +33,7 @@ from gen_cockpit_shell import build_shell  # noqa: E402
 PAL = {
     "floor": "gunmetal", "dash": "metal_grey", "ped": "gunmetal", "seat": "olive_khaki", "frame": "gunmetal",
     "glass": "teal_glow", "roof": "gunmetal", "hull": "metal_grey", "screen": "screen_green",
-    "hazard": "hazard_yellow", "dark": "hazard_black",
+    "hazard": "hazard_yellow", "dark": "hazard_black", "red": "alert_red", "lamp": "star_white",
 }  # fmt: skip
 NOSE_EXTRAS = {"nose_corner": {"len": 0.16, "nose_w": 1.25}, "nose_bottom": {"len": 0.45, "z": 0.46}}
 
