@@ -28,3 +28,4 @@ The Game Design Document, docs/GDD.md, is the source of truth for the game: read
 - Engine: Godot 4.8-stable (pinned in `.godot-version`). Setup, layout and commands: README.md.
 - Repo settings, branch rules, CI, LFS, PR titles (`<Scope>: <summary>`) and releases: docs/REPO.md.
 - Tests: `godot --headless -s res://addons/gut/gut_cmdln.gd`; Blender: `python -m unittest discover -s tools/blender/tests`.
+- **Spec first:** before modelling any ship or prop asset from a concept image, the `concept-to-spec` agent (`.claude/agents/concept-to-spec.md`) writes `docs/specs/<asset_name>.md`; the modeller must build from that spec, not from the image.

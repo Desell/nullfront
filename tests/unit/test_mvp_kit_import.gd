@@ -10,15 +10,15 @@ const MODELS := {
 	"res://assets/models/ship/ship_floor_2m.glb": Vector3(2.0, 0.108, 2.0),
 	"res://assets/models/ship/ship_floor_grate_2m.glb": Vector3(2.0, 0.1, 2.0),
 	"res://assets/models/ship/ship_corridor_2m.glb": Vector3(2.0, 2.8, 2.0),
-	"res://assets/models/props/prop_helm_console.glb": Vector3.ZERO,
+	"res://assets/models/props/prop_pilot_console.glb": Vector3.ZERO,
 	"res://assets/models/props/prop_star_map_table.glb": Vector3.ZERO,
 	"res://assets/models/crew/crew_suit_standing.glb": Vector3.ZERO,
 }
 
 const MOVING_PARTS := {
 	"res://assets/models/ship/ship_door_2m.glb": ["door_leaf"],
-	"res://assets/models/props/prop_helm_console.glb":
-	["lever_throttle_l", "lever_throttle_r", "lever_emergency_jump"],
+	"res://assets/models/props/prop_pilot_console.glb":
+	["lever_throttle_l", "lever_throttle_r", "lever_emergency_jump", "yoke"],
 	"res://assets/models/props/prop_star_map_table.glb": ["hologram"],
 }
 
@@ -81,7 +81,7 @@ func test_kit_pieces_fit_the_2m_grid() -> void:
 
 func test_props_sit_on_the_floor_at_human_scale() -> void:
 	for path: String in [
-		"res://assets/models/props/prop_helm_console.glb",
+		"res://assets/models/props/prop_pilot_console.glb",
 		"res://assets/models/props/prop_star_map_table.glb",
 		"res://assets/models/crew/crew_suit_standing.glb"
 	]:

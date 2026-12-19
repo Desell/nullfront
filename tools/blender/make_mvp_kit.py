@@ -19,7 +19,7 @@ Kit metrics (see docs/BLENDER_PIPELINE.md, "MVP ship kit"):
   * Props face -Y in Blender (the operator stands at -Y), which is +Z in Godot.
   * Moving parts are child objects with their pivot at the joint, so the game
     can animate them: door_leaf, lever_throttle_l/r, lever_emergency_jump,
-    hologram.
+    yoke, hologram.
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nullfront_export  # noqa: E402
+from pilot_console import build_pilot_console  # noqa: E402
 
 # Shared kit metrics, in metres.
 GRID_M = 2.0
@@ -470,109 +471,6 @@ def build_corridor() -> bpy.types.Object:
 # --------------------------------------------------------------------------
 
 
-def _lever(name: str, parent, pivot: Matrix, grip: str, arm_len: float = 0.24) -> None:
-    lever = MeshBuilder()
-    lever.prism((0, 0, 0), 0.03, 0.07, "gunmetal", segments=6, axis="X")
-    lever.box((-0.018, -0.018, 0.0), (0.018, 0.018, arm_len), "metal_grey", bevel=0.006)
-    lever.box((-0.05, -0.03, arm_len), (0.05, 0.03, arm_len + 0.06), grip, bevel=0.01, trim=grip)
-    lever.to_object(name, parent=parent, matrix=pivot)
-
-
-def build_helm_console() -> bpy.types.Object:
-    mb = MeshBuilder()
-    # Recessed kick plate, main body, front panels.
-    mb.box((-0.82, -0.3, 0.0), (0.82, 0.38, 0.1), "hazard_black", bevel=0.0)
-    mb.box((-0.9, -0.38, 0.1), (0.9, 0.42, 0.78), "metal_grey", bevel=0.025)
-    for x0, x1 in ((-0.84, -0.3), (-0.26, 0.26), (0.3, 0.84)):
-        mb.box((x0, -0.4, 0.16), (x1, -0.38, 0.72), "olive_khaki", bevel=0.01)
-
-    # Slanted desk: a frame tilted 18 degrees toward the operator.
-    tilt = math.radians(18)
-    desk = Matrix.Translation((0.0, -0.02, 0.85)) @ Matrix.Rotation(tilt, 4, "X")
-    mb.box((-0.92, -0.42, -0.04), (0.92, 0.38, 0.03), "metal_grey", bevel=0.025, frame=desk)
-    mb.box(
-        (-0.88, -0.4, 0.03), (0.88, -0.36, 0.05), "gunmetal", bevel=0.008, frame=desk
-    )  # palm rest
-
-    # Left: button bank and a small green readout.
-    keys = ("hazard_yellow", "amber", "alert_red", "metal_grey", "hazard_yellow")
-    for row in range(2):
-        for col, entry in enumerate(keys):
-            x = -0.8 + col * 0.075
-            y = -0.25 + row * 0.09
-            mb.box(
-                (x, y, 0.03),
-                (x + 0.055, y + 0.06, 0.055),
-                entry if row == 0 else "metal_grey",
-                bevel=0.006,
-                frame=desk,
-            )
-    mb.box((-0.82, 0.0, 0.03), (-0.42, 0.25, 0.05), "gunmetal", bevel=0.01, frame=desk)
-    mb.box((-0.79, 0.03, 0.05), (-0.45, 0.22, 0.056), "screen_green", bevel=0.0, frame=desk)
-
-    # Centre: throttle slots (the levers are children).
-    for x in (-0.13, 0.13):
-        mb.box((x - 0.06, -0.25, 0.03), (x + 0.06, 0.1, 0.06), "gunmetal", bevel=0.01, frame=desk)
-        mb.box(
-            (x - 0.015, -0.22, 0.06),
-            (x + 0.015, 0.07, 0.062),
-            "hazard_black",
-            bevel=0.0,
-            frame=desk,
-        )
-
-    # Right: rotary knobs, sliders and the hazard-boxed emergency jump lever.
-    for i, x in enumerate((0.32, 0.42, 0.52)):
-        mb.prism(
-            (x, 0.18, 0.06), 0.03, 0.05, "metal_grey" if i != 1 else "amber", segments=8, frame=desk
-        )
-    for x in (0.3, 0.38, 0.46, 0.54):
-        mb.box(
-            (x - 0.008, -0.28, 0.03), (x + 0.008, 0.05, 0.04), "hazard_black", bevel=0.0, frame=desk
-        )
-        mb.box(
-            (x - 0.02, -0.15 + x * 0.2, 0.04),
-            (x + 0.02, -0.11 + x * 0.2, 0.065),
-            "metal_grey",
-            bevel=0.005,
-            frame=desk,
-        )
-    for i in range(6):  # hazard frame around the jump lever
-        x0 = 0.62 + i * 0.04
-        entry = "hazard_yellow" if i % 2 == 0 else "hazard_black"
-        mb.box(
-            (x0, -0.27, 0.03), (x0 + 0.04, 0.2, 0.05), entry, bevel=0.004, trim=entry, frame=desk
-        )
-    mb.box((0.67, -0.2, 0.05), (0.81, 0.12, 0.07), "gunmetal", bevel=0.008, frame=desk)
-
-    # Rear tower with the main CRT (Time & Fuel Planner) and side readouts.
-    mb.box((-0.5, 0.26, 0.78), (0.5, 0.44, 1.48), "metal_grey", bevel=0.03)
-    mb.box((-0.44, 0.24, 0.88), (0.44, 0.26, 1.42), "gunmetal", bevel=0.01)
-    mb.box((-0.4, 0.235, 0.92), (0.4, 0.24, 1.38), "screen_green", bevel=0.0)
-    mb.box((-0.36, 0.232, 1.04), (0.2, 0.236, 1.08), "alert_red", bevel=0.0)  # alert bar
-    mb.box((-0.36, 0.232, 1.22), (0.1, 0.236, 1.25), "amber_glow", bevel=0.0)  # time bar
-    for sx in (-1, 1):
-        x0, x1 = sorted((sx * 0.55, sx * 0.88))
-        mb.box((x0, 0.3, 0.78), (x1, 0.44, 1.08), "metal_grey", bevel=0.02)
-        xa, xb = sorted((sx * 0.6, sx * 0.83))
-        mb.box(
-            (xa, 0.295, 0.85), (xb, 0.3, 1.02), "teal_glow" if sx < 0 else "screen_green", bevel=0.0
-        )
-    root = mb.to_object("prop_helm_console")
-
-    # Moving parts: pivots sit in the desk frame at the joint.
-    for name, x in (("lever_throttle_l", -0.13), ("lever_throttle_r", 0.13)):
-        _lever(name, root, desk @ Matrix.Translation((x, -0.06, 0.06)), "amber")
-    _lever(
-        "lever_emergency_jump",
-        root,
-        desk @ Matrix.Translation((0.74, -0.04, 0.07)),
-        "alert_red",
-        arm_len=0.2,
-    )
-    return root
-
-
 def build_star_map_table() -> bpy.types.Object:
     mb = MeshBuilder()
     mb.prism((0, 0, 0.04), 0.5, 0.08, "gunmetal", bevel=0.02)  # foot
@@ -691,7 +589,7 @@ ASSETS: dict[str, tuple] = {
         build_floor_grate,
         build_corridor,
     ),
-    "props/prop_helm_console.blend": (build_helm_console,),
+    "props/prop_pilot_console.blend": (build_pilot_console,),
     "props/prop_star_map_table.blend": (build_star_map_table,),
     "crew/crew_suit_standing.blend": (build_suit,),
 }

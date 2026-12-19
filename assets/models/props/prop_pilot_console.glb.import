@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://pk077331qxpw"
-path="res://.godot/imported/prop_helm_console.glb-3a31e56f13a6e678ce2698c8f009a136.scn"
+uid="uid://dxaaauwp66de"
+path="res://.godot/imported/prop_pilot_console.glb-205494effacec3936a2b40757f2ccadd.scn"
 
 [deps]
 
-source_file="res://assets/models/props/prop_helm_console.glb"
-dest_files=["res://.godot/imported/prop_helm_console.glb-3a31e56f13a6e678ce2698c8f009a136.scn"]
+source_file="res://assets/models/props/prop_pilot_console.glb"
+dest_files=["res://.godot/imported/prop_pilot_console.glb-205494effacec3936a2b40757f2ccadd.scn"]
 
 [params]
 

@@ -27,7 +27,20 @@ EXPECTED_SIZE = {
 }
 EXPECTED_CHILDREN = {
     "ship_door_2m": {"door_leaf"},
-    "prop_helm_console": {"lever_throttle_l", "lever_throttle_r", "lever_emergency_jump"},
+    "prop_pilot_console": {
+        "lever_throttle_l",
+        "lever_throttle_r",
+        "lever_emergency_jump",
+        "yoke",
+        "screen_nav",
+        "screen_left",
+        "screen_status",
+        "screen_main",
+        "screen_aux_l",
+        "screen_right",
+        "screen_aux_r",
+        "screen_graph",
+    },
     "prop_star_map_table": {"hologram"},
 }
 
@@ -115,7 +128,7 @@ class MvpKitTest(unittest.TestCase):
     def test_console_details_sit_on_or_above_the_desk(self) -> None:
         """Every hazard stripe and control is up on the console, none at its feet
         (the kick plate is the only hazard_black part below the desk)."""
-        console = self.roots["prop_helm_console"]
+        console = self.roots["prop_pilot_console"]
         names = [m.name for m in console.data.materials]
         for p in console.data.polygons:
             entry = names[p.material_index]
