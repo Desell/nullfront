@@ -46,8 +46,6 @@ const SCREEN_PATTERNS := {
 const READOUT_LIFT := 0.009
 ## Readout text size on the main screen, metres per font pixel.
 const READOUT_PIXEL_SIZE := 0.0012
-## Label offset in text pixels that centres the three-line readout on the glass.
-const READOUT_OFFSET := Vector2.ZERO
 
 ## The visual shell (the instanced model).
 @export var model: Node3D
@@ -113,5 +111,4 @@ func _place_readout() -> void:
 	readout.global_transform = screen.global_transform.translated_local(Vector3(0, 0, READOUT_LIFT))
 	readout.modulate = Palette.color("screen_green")
 	readout.outline_size = 0
-	readout.offset = READOUT_OFFSET
 	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
