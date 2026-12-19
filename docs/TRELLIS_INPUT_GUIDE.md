@@ -69,3 +69,14 @@ Limits: provisional palette (not yet the project `pal_` materials), tuned for an
 
 ## Female base (seed sweep, `female_seed_sweep.png`)
 Six seeds at 1.70 m: IoU 0.914 to 0.935. Failure modes seen: whole suit coloured as skin (seed 1), dark mask over the face (seed 3), fused thumb, softer feminine face lost, skin darker than source. Use the clay + spread-hands prompt for women too and add features in Blender.
+
+## Hosted trellis3d (Trellis v1) vs local TRELLIS.2: what actually differs
+The hosted settings (texture 2048, sparse-structure guidance 7.5 / 12 steps, latent guidance 3 / 12 steps, simplification 0.95) are the TRELLIS v1 defaults. Local TRELLIS.2 defaults are already 7.5 / 12 steps for the sparse structure and 7.5 / 12 for the latents. Tested on clay input G (`docs/art/trellis_test/hosted_gap_raw.png`, `hosted_gap_decimation.png`), all at about 95k tris, texture 2048:
+- **Triangle count is the gap, not the sampler settings.** At about 95k tris the local result is smooth and faithful: clear face, five separated fingers. Hosted simplification 0.95 keeps a big mesh. Our pipeline cut to 15,000 tris in TRELLIS and then to about 7,000 to 10,000 flat-shaded facets for the game, which is where the face and hands degrade.
+- **Latent guidance 3 (hosted value) instead of 7.5** removes the beard-like artefact on the chin seen at the default and gives a softer, cleaner face.
+- **Pipeline type:** 1536_cascade gave the cleanest face (about twice the run time of 1024_cascade), 512 is soft and loses fingertip detail, 1024 is in between.
+- **Texture 2048** only matters for coloured inputs; clay is one tone.
+- New flags on `scripts/trellis_generate.py`: `--pipeline-type`, `--ss-guidance`, `--ss-steps`, `--slat-guidance`, `--slat-steps`.
+- Not tested: the TRELLIS v1 model itself (separate code, not installed locally), and the hosted output (not available here).
+
+Recommended local run for a base body: clay input, `--decimation 100000 --texture-size 2048 --slat-guidance 3 --pipeline-type 1536_cascade`, then reduce to the game budget in Blender.

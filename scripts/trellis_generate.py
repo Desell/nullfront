@@ -27,7 +27,41 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--decimation", type=int, default=15000, help="target face count")
     parser.add_argument("--texture-size", type=int, default=1024)
+    parser.add_argument(
+        "--pipeline-type",
+        choices=["512", "1024", "1024_cascade", "1536_cascade"],
+        default=None,
+        help="TRELLIS.2 resolution pipeline (default: the model's own, 1024_cascade)",
+    )
+    parser.add_argument(
+        "--ss-guidance",
+        type=float,
+        default=None,
+        help="sparse-structure guidance (model default 7.5)",
+    )
+    parser.add_argument(
+        "--ss-steps", type=int, default=None, help="sparse-structure steps (model default 12)"
+    )
+    parser.add_argument(
+        "--slat-guidance",
+        type=float,
+        default=None,
+        help="shape/texture latent guidance (model default 7.5)",
+    )
+    parser.add_argument(
+        "--slat-steps", type=int, default=None, help="shape/texture latent steps (model default 12)"
+    )
     return parser
+
+
+def sampler_params(guidance: float | None, steps: int | None) -> dict:
+    """Only the overrides the user gave; everything else keeps the model's own defaults."""
+    params: dict = {}
+    if guidance is not None:
+        params["guidance_strength"] = guidance
+    if steps is not None:
+        params["steps"] = steps
+    return params
 
 
 def collect_jobs(
@@ -84,7 +118,14 @@ def main() -> int:
             print(f"[ERROR] cannot read {src}: {err}", file=sys.stderr)
             failed += 1
             continue
-        mesh = pipeline.run(image, seed=args.seed)[0]
+        mesh = pipeline.run(
+            image,
+            seed=args.seed,
+            pipeline_type=args.pipeline_type,
+            sparse_structure_sampler_params=sampler_params(args.ss_guidance, args.ss_steps),
+            shape_slat_sampler_params=sampler_params(args.slat_guidance, args.slat_steps),
+            tex_slat_sampler_params=sampler_params(args.slat_guidance, args.slat_steps),
+        )[0]
         glb = o_voxel.postprocess.to_glb(
             vertices=mesh.vertices,
             faces=mesh.faces,
