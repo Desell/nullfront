@@ -122,14 +122,15 @@ for flat in (True, False) if "--shade" in a else (True,):
             R["w"] / ppm,
         )
 if "--shade" in a:
-    zh = 1.661
+    zh = float(a[a.index("--head-zc") + 1]) if "--head-zc" in a else 1.661
+    ho = float(a[a.index("--head-ortho") + 1]) if "--head-ortho" in a else 1024 / 3182.0
     for name, pos, fwd in (
         ("head_front", (0, -10, zh), (0, 1, 0)),
         ("head_side", (-10, 0, zh), (1, 0, 0)),
     ):
         aim(Vector(pos), fwd, (0, 0, 1))
-        render(os.path.join(out_dir, f"{name}.png"), False, 1024, 1024, 1024 / 3182.0)
-        render(os.path.join(out_dir, f"{name}_flat.png"), True, 1024, 1024, 1024 / 3182.0)
+        render(os.path.join(out_dir, f"{name}.png"), False, 1024, 1024, ho)
+        render(os.path.join(out_dir, f"{name}_flat.png"), True, 1024, 1024, ho)
     # left hand close-up: camera along +Y, rolled so the forearm axis (wrist -> fingers) points up like the reference
     d = Vector((0.44 - 0.355, 0.0, 0.95 - 1.11)).normalized()
     centre = Vector((0.44, -0.045, 0.95)) + d * 0.09
