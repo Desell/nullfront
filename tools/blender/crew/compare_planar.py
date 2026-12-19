@@ -23,12 +23,14 @@ def row(ims, h):
 
 
 def views(d, tag):
-    side = lambda k: (
-        Image.open(d / f"studio_{k}.png")
-        .resize((800, 800))
-        .crop((60, 0, 740, 800))
-        .resize((640, 800))
-    )  # noqa: E731
+    def side(k):
+        return (
+            Image.open(d / f"studio_{k}.png")
+            .resize((800, 800))
+            .crop((60, 0, 740, 800))
+            .resize((640, 800))
+        )
+
     return row(
         [
             label(Image.open(d / "style_front.png"), f"{tag} front"),
