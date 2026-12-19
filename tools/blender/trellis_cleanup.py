@@ -30,6 +30,18 @@ def parse() -> argparse.Namespace:
         action="store_true",
         help="skip the 180 deg Z turn (TRELLIS.2 faces -Y after import)",
     )
+    p.add_argument(
+        "--lowpoly",
+        type=float,
+        default=0.0,
+        metavar="DEG",
+        help="optional faceted look: merge near-coplanar faces (try 8), flat per-face colours instead of the texture",
+    )
+    p.add_argument(
+        "--palette-image",
+        default="",
+        help="with --lowpoly: take the colour palette from this concept image",
+    )
     p.add_argument("--material", default="Suit_Primary")
     p.add_argument("--renders", default="")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
@@ -89,9 +101,23 @@ def main() -> None:
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
 
-    mod = obj.modifiers.new("decimate", "DECIMATE")  # 4. decimate first so the final size is exact
-    mod.ratio = min(1.0, a.tris / max(tri_count(obj), 1))
-    bpy.ops.object.modifier_apply(modifier=mod.name)
+    if a.lowpoly:  # optional: big flat facets + flat palette colours (see trellis_lowpoly.py)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import trellis_lowpoly as lp
+
+        ref = lp.copy_obj(obj, "_ref")  # keeps the texture for colour lookups
+        lp.collapse(obj, int(a.tris * 1.4))
+        lp.dissolve_planar(obj, a.lowpoly)
+        cols = lp.face_colors_from(ref, obj)
+        pal = lp.source_palette(a.palette_image) if a.palette_image else None
+        lp.apply_face_colors(obj, lp.map_to_palette(cols, pal) if pal else lp.quantise(cols, 5))
+        bpy.data.objects.remove(ref)
+    else:
+        mod = obj.modifiers.new(
+            "decimate", "DECIMATE"
+        )  # 4. decimate first so the final size is exact
+        mod.ratio = min(1.0, a.tris / max(tri_count(obj), 1))
+        bpy.ops.object.modifier_apply(modifier=mod.name)
 
     if not a.keep_facing:  # 3. facing +Y
         obj.rotation_mode = "XYZ"  # glTF import leaves it on quaternion, which ignores Euler edits
