@@ -1,0 +1,21 @@
+{
+ "L": 4.5,
+ "W": 4.2,
+ "H": 2.8,
+ "taper_y": 2.3,
+ "nose_w": 1.4,
+ "roof_y": 1.55,
+ "nose_top": 1.1,
+ "nose_bot": 0.3,
+ "shoulder_lo": 0.8,
+ "shoulder_hi_drop": 0.9,
+ "bot_hw": 1.37,
+ "top_hw": 1.05,
+ "side_glass": false,
+ "rib_r": 0.04,
+ "door_w": 1.1,
+ "dash_from_nose": 1.8,
+ "seat_from_nose": 2.95,
+ "ped_from_nose": 2.84,
+ "seat_x": 0.8
+}
