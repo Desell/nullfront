@@ -95,7 +95,7 @@ def render(path, flat, w, h, ortho):
         sc.render.film_transparent = True
     else:
         sc.display.shading.light = "STUDIO"
-        sc.display.shading.color_type = "SINGLE"
+        sc.display.shading.color_type = "MATERIAL" if "--color" in a else "SINGLE"
         sc.display.shading.single_color = (0.62, 0.62, 0.62)
         sc.display.shading.show_cavity = False
         sc.render.film_transparent = False

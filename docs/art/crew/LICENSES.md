@@ -12,3 +12,6 @@ Caveats: the MPFB extension is installed in the local Blender user config (`~/.c
 
 ## Hybrid (2026-12-19)
 `crew_male_hybrid_L1.blend` and `crew_male_hybrid_tunable.blend` combine the MPFB body and head with the Quaternius hands. Both are derived meshes only. Licence status is unchanged: Quaternius CC0; MPFB add-on GPL-3.0, base mesh and rig weights marked CC0, **MPFB shape (target) data licence not confirmed**. Check that before shipping the hybrid.
+
+## Dressed figure (gear)
+`build_gear.py` builds all gear parts from our own code (lofts) on the stylised body; no third-party geometry, textures or code. The white/yellow/cyan look is inspired by screenshots of a paid Unity sci-fi pack (refs 51-56, CONCEPT ART, style only): nothing from that pack is used. Body base licence caveats are unchanged (Quaternius CC0 hands; MPFB add-on GPL-3.0, CC0 base mesh and rig weights, shape/target data licence unconfirmed). Materials are provisional `pal_*` names only.
