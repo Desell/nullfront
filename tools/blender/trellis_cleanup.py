@@ -33,9 +33,9 @@ def parse() -> argparse.Namespace:
     p.add_argument(
         "--lowpoly",
         type=float,
-        default=0.0,
+        default=8.0,
         metavar="DEG",
-        help="optional faceted look: merge near-coplanar faces (try 8), flat per-face colours instead of the texture",
+        help="faceted look (default 8): merge near-coplanar faces, flat per-face colours instead of the texture; 0 = plain decimate + texture",
     )
     p.add_argument(
         "--palette-image",
