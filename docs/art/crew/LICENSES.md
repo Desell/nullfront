@@ -18,3 +18,6 @@ Caveats: the MPFB extension is installed in the local Blender user config (`~/.c
 
 ## Character asset provided by Michael (2026-12-19)
 A single-mesh textured .glb (exported by THREE.GLTFExporter, no author or licence metadata) was provided by Michael as a candidate crew base. **Provenance and licence: to confirm.** Third-party content must be allowed for redistribution inside the game before it is used. The .glb and any derived .blend are kept outside the repo (scratch folder) and are not committed; only renders (`docs/art/crew/provided_*.png`) are.
+
+### Provided asset, fitted (2026-12-19)
+`tools/blender/crew/fit_provided.py` fits the provided .glb (scale to 1.80 m, part split, flat `pal_*` colours, planar dissolve, hair and beard shells). **Provenance and licence are unconfirmed, and nothing derived from it is committed**: the .glb and the fitted .blend files live only in `/run/media/michael/Code/_downloads/crew_bases/` (outside the repo). Only the script and renders (`docs/art/crew/provided_fit_*.png`) are in the repo.

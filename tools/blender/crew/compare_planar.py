@@ -44,24 +44,25 @@ def views(d, tag):
 
 def main():
     col, clay, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-    views(col, "planar colour").save(out / "planar_views_colour.png")
-    views(clay, "planar clay").save(out / "planar_views_clay.png")
+    px = sys.argv[4] if len(sys.argv) > 4 else "planar"
+    views(col, f"{px} colour").save(out / f"{px}_views_colour.png")
+    views(clay, f"{px} clay").save(out / f"{px}_views_clay.png")
     r57 = Image.open(RR / "57_CONCEPT_lowpoly_character_PRIMARY_style.png").convert("RGB")
     r50 = Image.open(RR / "50_CONCEPT_lowpoly_character_style.png").convert("RGB")
     row(
         [
             label(r57, "CONCEPT 57 PRIMARY"),
             label(r50, "CONCEPT 50"),
-            label(Image.open(col / "style_34_left.png"), "planar 3/4"),
-            label(Image.open(col / "style_front.png"), "planar front"),
+            label(Image.open(col / "style_34_left.png"), f"{px} 3/4"),
+            label(Image.open(col / "style_front.png"), f"{px} front"),
         ],
         800,
-    ).save(out / "planar_style_check.png")
+    ).save(out / f"{px}_style_check.png")
     crops = [
-        label(Image.open(col / f"{k}.png").resize((512, 512)), f"planar {k}")
+        label(Image.open(col / f"{k}.png").resize((512, 512)), f"{px} {k}")
         for k in ("head_front", "head_side", "hand_L")
     ]
-    row(crops, 512).save(out / "planar_face_hand_crops.png")
+    row(crops, 512).save(out / f"{px}_face_hand_crops.png")
 
 
 if __name__ == "__main__":
