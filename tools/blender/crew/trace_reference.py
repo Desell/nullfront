@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter, ImageDraw
 here = os.path.dirname(os.path.abspath(__file__))
 P = json.load(open(os.path.join(here, "crew_params_male.json")))["render"]
 REF = os.path.join(here, "../../../docs/art/reference/22_CONCEPT_crew_onboard_male.png")
-WIN = {"front": (110, 520), "side": (560, 790), "back": (860, 1260)}
+WIN = {"front": (128, 520), "side": (560, 790), "back": (860, 1260)}
 def fill_holes(m):
     im = Image.fromarray((m * 255).astype(np.uint8)); pad = Image.new("L", (im.width + 2, im.height + 2), 0); pad.paste(im, (1, 1))
     inv = Image.eval(pad, lambda v: 255 - v); ImageDraw.floodfill(inv, (0, 0), 0, thresh=0)
@@ -17,8 +17,10 @@ def segment(view):
     x0, x1 = WIN[view]; m = np.zeros(g.shape, bool)
     sub = (g[:, x0:x1] > 68)
     sub[:75] = False; sub[686:] = False
-    im = Image.fromarray((sub * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
-    im = im.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.MinFilter(13))   # close small gaps
+    im = Image.fromarray((sub * 255).astype(np.uint8))
+    im = im.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))   # close gaps between clay facets / fingers
+    im = im.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))   # open: drop grid lines, dashed markers and text
+    im = im.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.MinFilter(13))
     s = np.asarray(im) > 0
     s = fill_holes(s)
     m[:, x0:x1] = s
