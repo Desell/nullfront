@@ -43,11 +43,11 @@ The Game Design Document, docs/GDD.md, is the source of truth for the game: read
 - Input: one isolated object/character on a plain background. Never multi-view sheets, grids or labeled collages: crop first.
 
 ## Mandatory Blender Cleanup Pass (after every TRELLIS.2 export)
-Steps 1-5 and 7 are scripted: `blender -b --python tools/blender/trellis_cleanup.py -- --input <raw.glb> --name <asset> --category <cat> --height 1.80 --renders <dir>` (turns the model to face +Y; a glTF-imported object needs `rotation_mode = "XYZ"` before Euler edits). Decimating a face to 2,400 tris wrecks it: build heads/hands in `bpy` or keep a higher budget there. Multi-view merging experiment: `tools/blender/trellis_conform_views.py` (conform one main result to the others by shrinkwrap, then score silhouettes); results in docs/art/trellis_test/.
+Steps 1-5 and 7 are scripted: `blender -b --python tools/blender/trellis_cleanup.py -- --input <raw.glb> --name <asset> --category <cat> --height 1.80 --renders <dir>` (turns the model to face +Y; a glTF-imported object needs `rotation_mode = "XYZ"` before Euler edits). Decimating to 2,400 tris wrecked faces and hands, hence the 10,000 crew target. Multi-view merging experiment: `tools/blender/trellis_conform_views.py` (conform one main result to the others by shrinkwrap, then score silhouettes); results in docs/art/trellis_test/.
 1. Import `assets/models/raw/<asset_name>_raw.glb`.
 2. Scale to exact metric size (1 Blender unit = 1 m; e.g. 1.80 m male, 1.70 m female, or `docs/specs/<asset_name>.md`).
 3. Origin at bottom-center (0, 0, 0), facing +Y, +Z up.
-4. Decimate to budget: under 2,000 tris for props/modules; ~1,800–2,400 for crew/EVA base meshes.
+4. Decimate to budget: under 2,000 tris for props/modules; crew/EVA base meshes target ~10,000, hard cap 12,000 (`tools/perf/budgets.json`), flat-shaded so the faceted look holds.
 5. `shade_flat()` (no smooth shading); standardize material slots (`Hull_Primary`, `Hull_Trim`, `Screen_Main`, `Screen_Aux`, `Light_Cyan`, `Light_Amber`, `Glass_Canopy`, or suit equivalents).
 6. Add crisp hard-surface details (headsets, pouches, chest panels, backpacks, brackets) in `bpy` as clean child objects.
 7. Export to `assets/models/<category>/<asset_name>.glb`; render front + 3/4 check views.

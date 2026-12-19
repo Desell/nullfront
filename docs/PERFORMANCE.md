@@ -78,7 +78,7 @@ Checked on export by `tools/blender/nullfront_export.py` (refuses to export) and
 |---|---|---|---|---|
 | `ship_` modular kit | 6,000 | 12 | 8 | Repeated hundreds of times, but identical pieces are instanced, so surfaces matter more than triangles: the scene budget (§4) is what limits how many fit. |
 | `prop_` | 6,000 | 24 | 12 | Mostly one-off hero props (helm console) with moving child parts. |
-| `crew_` | 8,000 | 12 | 8 | Up to 4 on screen, plus displays. |
+| `crew_` | 12,000 | 12 | 8 | Up to 4 on screen, plus displays. Target ~10,000 so faces and hands keep their facets. |
 | `equip_` | 3,000 | 8 | 6 | Held in first person, close to camera. |
 | `terrain_` kit pieces | 5,000 | 4 | 4 | Rocks/cliffs scattered by the hundreds; use MultiMesh. |
 | `world_` | 10,000 | 10 | 8 | Large set pieces (rig platforms, cranes); need LODs. |

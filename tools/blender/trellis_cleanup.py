@@ -2,7 +2,7 @@
 
     blender -b --python tools/blender/trellis_cleanup.py -- \
         --input assets/models/raw/<name>_raw.glb --name crew_<name> \
-        --category crew --height 1.80 [--tris 2400] [--keep-facing] [--material Suit_Primary]
+        --category crew --height 1.80 [--tris 10000] [--keep-facing] [--material Suit_Primary]
 
 Step 6 (hard-surface add-ons built in bpy) is asset specific and done afterwards.
 Writes assets/models/<category>/<name>.glb, art/blender/<category>/<name>.blend and
@@ -24,7 +24,7 @@ def parse() -> argparse.Namespace:
     p.add_argument("--name", required=True)
     p.add_argument("--category", required=True)
     p.add_argument("--height", type=float, required=True, help="metres")
-    p.add_argument("--tris", type=int, default=2400)
+    p.add_argument("--tris", type=int, default=10000)
     p.add_argument(
         "--keep-facing",
         action="store_true",
