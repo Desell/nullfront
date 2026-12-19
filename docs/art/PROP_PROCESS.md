@@ -8,3 +8,5 @@ Michael supplies reference images. Everything visible in them is a requirement, 
 4. **Show the table with the result.** Mismatches that need Michael's call go first, with a recommendation.
 
 Worked example: `docs/art/bridge_room/BLUEPRINT_CHECK.md`.
+
+**Before step 1: a spec from `docs/specs/<name>.md` is required** (one concept image in, written by the `concept-to-spec` agent). The modeller builds to it and does not model from the image directly.
