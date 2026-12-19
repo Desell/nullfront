@@ -20,7 +20,6 @@ import sys
 from pathlib import Path
 
 import bpy  # must come before bmesh
-import bmesh  # noqa: I001
 from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
@@ -35,7 +34,10 @@ PAL = {
     "glass": "teal_glow", "roof": "gunmetal", "hull": "metal_grey", "screen": "screen_green",
     "hazard": "hazard_yellow", "dark": "hazard_black", "red": "alert_red", "lamp": "star_white",
 }  # fmt: skip
-NOSE_EXTRAS = {"nose_corner": {"len": 0.16, "nose_w": 1.25}, "nose_bottom": {"len": 0.45, "z": 0.46}}
+NOSE_EXTRAS = {
+    "nose_corner": {"len": 0.16, "nose_w": 1.25},
+    "nose_bottom": {"len": 0.45, "z": 0.46},
+}
 
 
 def make_object(d: dict, offset=(0.0, 0.0, 0.0)) -> bpy.types.Object:
@@ -55,13 +57,20 @@ def make_object(d: dict, offset=(0.0, 0.0, 0.0)) -> bpy.types.Object:
         o.rotation_euler = [math.radians(a) for a in d.get("rot", [0, 0, 0])]
     elif t == "cyl":
         a, b = Vector(d["from"]), Vector(d["to"])
-        bpy.ops.mesh.primitive_cylinder_add(location=(a + b) / 2 + off, radius=d["r"], depth=(b - a).length, vertices=d.get("verts", 12))
+        bpy.ops.mesh.primitive_cylinder_add(
+            location=(a + b) / 2 + off,
+            radius=d["r"],
+            depth=(b - a).length,
+            vertices=d.get("verts", 12),
+        )
         o = bpy.context.object
         o.rotation_mode = "QUATERNION"
         o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(b - a)
     else:  # quad / polygon
         me = bpy.data.meshes.new("q")
-        me.from_pydata([tuple(Vector(p) + off) for p in d["pts"]], [], [tuple(range(len(d["pts"])))])
+        me.from_pydata(
+            [tuple(Vector(p) + off) for p in d["pts"]], [], [tuple(range(len(d["pts"])))]
+        )
         me.update()
         o = bpy.data.objects.new("q", me)
         bpy.context.scene.collection.objects.link(o)
@@ -70,13 +79,20 @@ def make_object(d: dict, offset=(0.0, 0.0, 0.0)) -> bpy.types.Object:
     o.select_set(True)
     if "bevel" in d:
         m = o.modifiers.new("bv", "BEVEL")
-        m.width, m.segments, m.limit_method, m.angle_limit = d["bevel"], d.get("bevel_seg", 1), "ANGLE", math.radians(30)
+        m.width, m.segments, m.limit_method, m.angle_limit = (
+            d["bevel"],
+            d.get("bevel_seg", 1),
+            "ANGLE",
+            math.radians(30),
+        )
         bpy.ops.object.modifier_apply(modifier=m.name)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     return o
 
 
-def build_root(name: str, groups: dict[str, list[dict]], mats: dict, rot_z: float = 0.0) -> bpy.types.Object:
+def build_root(
+    name: str, groups: dict[str, list[dict]], mats: dict, rot_z: float = 0.0
+) -> bpy.types.Object:
     """Root empty `name` with one joined child mesh per group (e.g. Hull, Glow), one material slot per palette entry."""
     root = bpy.data.objects.new(name, None)
     bpy.context.scene.collection.objects.link(root)
@@ -139,7 +155,12 @@ def build_props_blend() -> Path:
     parts, _ = build_props(p)
     seats_face_nose = {"crew_seat"}  # generator frame faces +Y; the pipeline wants fronts toward -Y
     for name, items in parts.items():
-        build_root(f"prop_cockpit_{name}", {"body": items}, mats, rot_z=180.0 if name in seats_face_nose else 0.0)
+        build_root(
+            f"prop_cockpit_{name}",
+            {"body": items},
+            mats,
+            rot_z=180.0 if name in seats_face_nose else 0.0,
+        )
     out = nullfront_export.BLENDER_SOURCE_ROOT / "props" / "prop_cockpit_kit.blend"
     out.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(out))

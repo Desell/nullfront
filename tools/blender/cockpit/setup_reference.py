@@ -47,7 +47,12 @@ def add_floor_grid(half: float = 3.0, step: float = 0.5) -> bpy.types.Object:
     verts, edges = [], []
     for i in range(-n, n + 1):
         a = i * step
-        verts += [(a, -half, -0.05), (a, half + 2.0, -0.05), (-half, a + 2.0, -0.05), (half, a + 2.0, -0.05)]
+        verts += [
+            (a, -half, -0.05),
+            (a, half + 2.0, -0.05),
+            (-half, a + 2.0, -0.05),
+            (half, a + 2.0, -0.05),
+        ]
         k = len(verts)
         edges += [(k - 4, k - 3), (k - 2, k - 1)]
     me = bpy.data.meshes.new("_grid")
@@ -74,7 +79,10 @@ def main(argv: list[str]) -> None:
         objs = b.build_shell(p, b.NOSE_EXTRAS)
         b.build_root(
             "ship_cockpit_shell",
-            {"hull": [o for o in objs if o["mat"] != "glass"], "glow": [o for o in objs if o["mat"] == "glass"]},
+            {
+                "hull": [o for o in objs if o["mat"] != "glass"],
+                "glow": [o for o in objs if o["mat"] == "glass"],
+            },
             mats,
         )
     if "--save" in argv:
