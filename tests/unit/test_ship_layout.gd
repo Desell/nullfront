@@ -115,6 +115,9 @@ func test_props_use_palette_materials_only() -> void:
 		for i in mesh.get_surface_count():
 			var mat: Material = mesh_instance.get_active_material(i)
 			var path: String = mat.resource_path if mat else ""
+			var shader: Shader = (mat as ShaderMaterial).shader if mat is ShaderMaterial else null
+			if shader and shader.resource_path == PilotConsole.CRT_SHADER:
+				continue  # the pilot console's glass runs the shared CRT shader
 			if not (path.begins_with(Palette.MATERIAL_DIR) or path == ShipGreybox.WINDOW_MATERIAL):
 				bad.append("%s surface %d (%s)" % [mesh_instance.get_path(), i, path])
 	assert_eq(bad, [], "every surface is a flat-shaded palette material")

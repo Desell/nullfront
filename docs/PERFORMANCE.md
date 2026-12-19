@@ -91,7 +91,7 @@ Checked on export by `tools/blender/nullfront_export.py` (refuses to export) and
 * **Materials** are palette entries (12 exist). The palette needs no textures, so every material is cheap; the limit is about surfaces, not memory.
 * **Textures** (screens, decals, UI): largest side **1024 px**, **2048 px** under `assets/ui/`. Models use none.
 
-The MVP kit in PR #5 fits: its largest are `prop_helm_console` (2,060 triangles, 19 of 24 surfaces) and `ship_door_2m` (12 of 12 surfaces, so a door is at its limit).
+The MVP kit in PR #5 fits: its largest are `prop_pilot_console` (24 of 24 surfaces) and `ship_door_2m` (12 of 12 surfaces, so a door is at its limit).
 
 ## 4. Per-scene budgets (everything in one scene)
 

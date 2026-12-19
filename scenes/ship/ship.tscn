@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://systems/ship/power_grid.gd" id="4"]
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_console_bank.glb" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/props/helm.tscn" id="6"]
+[ext_resource type="Script" path="res://systems/ship/pilot_console.gd" id="61_pilot"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_pilot_console.glb" id="62_pilot_model"]
 [ext_resource type="Script" path="res://systems/flight/ship_flight.gd" id="40_flight"]
 [ext_resource type="Resource" path="res://data/ship/flight_model.tres" id="41_model"]
 [ext_resource type="PackedScene" path="res://scenes/props/cage_lamp.tscn" id="7"]
@@ -40,7 +42,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/planner_screen.tscn" id="52_planner"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
-size = Vector3(1.6, 1.0, 0.8)
+size = Vector3(2.6, 1.1, 1.0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2"]
 size = Vector3(1.6, 1.0, 0.8)
@@ -407,15 +409,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -4.5)
 
 [node name="Bridge" type="Node3D" parent="."]
 
-[node name="HelmConsole" type="StaticBody3D" parent="Bridge"]
+[node name="HelmConsole" type="StaticBody3D" parent="Bridge" node_paths=PackedStringArray("model", "helm", "readout")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23.4)
 collision_layer = 1
 collision_mask = 0
+script = ExtResource("61_pilot")
+model = NodePath("Model")
+helm = NodePath("../Helm")
+readout = NodePath("../DriveScreen")
 
-[node name="Model" parent="Bridge/HelmConsole" instance=ExtResource("5")]
+[node name="Model" parent="Bridge/HelmConsole" instance=ExtResource("62_pilot_model")]
 
 [node name="Shape" type="CollisionShape3D" parent="Bridge/HelmConsole"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.05)
 shape = SubResource("BoxShape3D_1")
 
 [node name="ConsolePort" type="StaticBody3D" parent="Bridge"]

@@ -148,7 +148,7 @@ python tools/blender/render_mvp_previews.py       # PNGs in docs/previews/mvp_ki
 | Source | Exports | Moving parts (child nodes) |
 |---|---|---|
 | `art/blender/ship/ship_kit.blend` | `ship_wall_2m`, `ship_wall_viewport_2m`, `ship_door_2m`, `ship_floor_2m`, `ship_floor_grate_2m`, `ship_corridor_2m` | `door_leaf` |
-| `art/blender/props/prop_helm_console.blend` | `prop_helm_console` | `lever_throttle_l`, `lever_throttle_r`, `lever_emergency_jump` |
+| `art/blender/props/prop_pilot_console.blend` | `prop_pilot_console` | `lever_throttle_l`, `lever_throttle_r`, `lever_emergency_jump`, `yoke` |
 | `art/blender/props/prop_star_map_table.blend` | `prop_star_map_table` | `hologram` |
 | `art/blender/crew/crew_suit_standing.blend` | `crew_suit_standing` (static display suit, scale reference) | |
 

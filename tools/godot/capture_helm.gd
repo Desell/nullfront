@@ -1,7 +1,8 @@
 extends SceneTree
 ## Renders the pilot helm console from a few angles for review.
 ##
-##   xvfb-run -s "-screen 0 1600x900x24" godot --path . -s res://tools/godot/capture_helm.gd -- <out_dir>
+##   xvfb-run -s "-screen 0 1600x900x24" godot --path . -s \
+##       res://tools/godot/capture_helm.gd -- <out_dir>
 ##
 ## Each shot: [file, player position, yaw degrees, pitch degrees].
 
@@ -31,6 +32,11 @@ func _run() -> void:
 		await _frames(30)
 		root.get_texture().get_image().save_png("%s/%s.png" % [out_dir, shot[0]])
 		print("saved ", shot[0])
+	# Flying: take the helm, hold full thrust for a moment, look from the pilot's seat.
+	main.ship.helm.set_state({"pilot": player.peer_id})
+	await _frames(60)
+	root.get_texture().get_image().save_png("%s/helm_pilot_view.png" % out_dir)
+	print("saved helm_pilot_view")
 	quit()
 
 

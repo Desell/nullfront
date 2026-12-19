@@ -1,19 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://systems/flight/helm_control.gd" id="1_helm"]
-[ext_resource type="PackedScene" path="res://assets/models/props/prop_drive_lever.glb" id="2_lever"]
 
 [sub_resource type="BoxShape3D" id="Box_hit"]
-size = Vector3(1.6, 0.5, 0.9)
+size = Vector3(2.0, 0.5, 0.7)
 
-[node name="Helm" type="Node3D" node_paths=PackedStringArray("throttle_node")]
+[node name="Helm" type="Node3D"]
 script = ExtResource("1_helm")
-throttle_node = NodePath("Throttle/prop_drive_lever/lever_handle")
 label = "Helm"
 verb = "Take"
-
-[node name="Throttle" parent="." instance=ExtResource("2_lever")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, 1)
 
 [node name="HitBox" type="StaticBody3D" parent="."]
 collision_layer = 4
