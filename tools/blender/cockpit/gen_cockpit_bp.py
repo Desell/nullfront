@@ -5,7 +5,7 @@ from gen_cockpit_shell import build_shell
 from gen_cockpit_props import build_props
 def build(p,extras=None,props=True):
     L,Wd,Ht=p['L'],p['W'],p['H']; r=lambda v:int(v*100)
-    mats={'floor':[.05,.05,.06],'dash':[.3,.32,.34],'ped':[.2,.22,.24],'seat':[.3,.15,.07],'frame':[.18,.2,.21],'glass':[.2,.15,.35],'roof':[.12,.14,.15],'hull':[.22,.24,.26],'screen':[.1,1,.5,2.5],'hazard':[.7,.55,0],'dark':[.03,.035,.04]}
+    mats={'floor':[.05,.05,.06],'dash':[.3,.32,.34],'ped':[.2,.22,.24],'seat':[.3,.15,.07],'frame':[.18,.2,.21],'glass':[.2,.15,.35],'roof':[.12,.14,.15],'hull':[.22,.24,.26],'screen':[.1,1,.5,2.5],'hazard':[.7,.55,0],'dark':[.03,.035,.04],'lamp':[.9,.95,1,6],'red':[.8,.05,.03,1]}
     O=build_shell(p,extras); parts,inst=build_props(p) if props else ({},[])
     ort=lambda pos,rot,res,sc:{"ortho":sc,"pos":pos,"rot":rot,"res":res}
     iso=lambda **k:dict({"fov":30,"pos":[-7,L+6,5.5],"look":[0,L/2,1.2],"rot":[0,0,0],"res":[960,540]},**k)
