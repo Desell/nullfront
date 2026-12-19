@@ -9,3 +9,6 @@ Nothing third-party is committed. The downloads live outside the repo (`/run/med
 | MPFB (MakeHuman Plugin For Blender), Blender extension `mpfb` | 2.0.18 | add-on code GPL-3.0-or-later (manifest); `data/3dobjs/base.obj` and the rig weight files in the zip carry CC0 | https://extensions.blender.org/add-ons/mpfb/ | generated base male (macro sliders), helper geometry removed, game-engine rig weights as vertex groups |
 
 Caveats: the MPFB extension is installed in the local Blender user config (`~/.config/blender/5.2/extensions/user_default/mpfb`) and must not be redistributed with the game; only the generated mesh is ours to use. The MPFB zip has no single licence file for its target (shape) data in the places we looked, only the CC0 notes in `base.obj` and the weights, so confirm on the extension page before shipping. Quaternius also sells a paid Source version; we used only the free Standard download and paid nothing.
+
+## Hybrid (2026-12-19)
+`crew_male_hybrid_L1.blend` and `crew_male_hybrid_tunable.blend` combine the MPFB body and head with the Quaternius hands. Both are derived meshes only. Licence status is unchanged: Quaternius CC0; MPFB add-on GPL-3.0, base mesh and rig weights marked CC0, **MPFB shape (target) data licence not confirmed**. Check that before shipping the hybrid.

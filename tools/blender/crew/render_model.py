@@ -4,6 +4,7 @@ Writes flat_{front,side,back}.png (transparent, for masks), and with --shade stu
 hand_L.png close-ups registered to reference planes 42/43/44 (3200 px/m head, 4133 px/m hand)."""
 
 import json
+import math
 import os
 import sys
 
@@ -139,7 +140,18 @@ if "--shade" in a:
         pts = [hp.matrix_world @ v.co for v in hp.data.vertices]
         centre = sum(pts, Vector()) / len(pts)
         d = Vector((centre.x - 0.19, 0.0, centre.z - 1.36)).normalized()
-        centre = centre + d * 0.0
+        centre = centre + d * 0.045
     aim(Vector((centre.x, -10, centre.z)), (0, 1, 0), (d.x, 0, d.z))
     render(os.path.join(out_dir, "hand_L.png"), False, 1024, 1024, 1024 / 4133.0)
 print("RENDERED", out_dir)
+if (
+    "--style" in a
+):  # 3/4 view for the style check against reference 50 (grey clay, flat per-face shading)
+    for name, az in (("style_34_left", -35.0), ("style_34_right", 35.0), ("style_front", 0.0)):
+        t = math.radians(az)
+        aim(
+            Vector((math.sin(t) * 10, -math.cos(t) * 10, 0.9)),
+            (-math.sin(t), math.cos(t), 0),
+            (0, 0, 1),
+        )
+        render(os.path.join(out_dir, f"{name}.png"), False, 640, 800, 2.0)
