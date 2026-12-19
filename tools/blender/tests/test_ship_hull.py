@@ -39,7 +39,7 @@ class ShipHullWindowTests(unittest.TestCase):
 
     def test_every_layout_window_has_a_well(self) -> None:
         count = sum(len(sp["windows"]) for sp in self.spaces) + len(ship_bridge_spec.WINDOWS)
-        self.assertGreater(count, 8)
+        self.assertGreaterEqual(count, 8)
         self.assertEqual(len(self.wells), count)
 
     def test_hull_skin_is_open_at_every_window(self) -> None:

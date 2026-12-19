@@ -4,7 +4,7 @@
   "tags": [
     "ci"
   ],
-  "why": "M2 console focus (#71): walk to the bridge, use the star map console, leave it with the leave key, and walk on. A mode that takes the controls must have a bot exit (CODING_STANDARDS §8).",
+  "why": "M2 console focus (#71): walk to the bridge, use the star map console, leave it with the leave key, and walk on. A mode that takes the controls must have a bot exit (CODING_STANDARDS \u00a78).",
   "requires": [
     "consoles"
   ],
@@ -17,13 +17,19 @@
     {
       "do": "walk_to",
       "x": 0,
-      "z": -16,
+      "z": -14.8,
       "why": "through the fore hatch to the bridge"
     },
     {
       "do": "walk_to",
-      "x": -1.8,
-      "z": -22.2,
+      "x": 1.5,
+      "z": -16.0,
+      "why": "round the holo table"
+    },
+    {
+      "do": "walk_to",
+      "x": -2.2,
+      "z": -18.7,
       "why": "step up to the star map console"
     },
     {
