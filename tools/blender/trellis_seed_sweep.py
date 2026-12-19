@@ -54,6 +54,7 @@ def main():
     p.add_argument("--palette-image", default="")
     p.add_argument("--out-dir", required=True)
     p.add_argument("--tris", type=int, default=10000)
+    p.add_argument("--height", type=float, default=1.8)
     a = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -65,7 +66,7 @@ def main():
         bpy.ops.import_scene.gltf(filepath=str(glb))
         o = next(x for x in bpy.context.scene.objects if x.type == "MESH")
         o.parent = None
-        lp.normalise(o, 1.8)
+        lp.normalise(o, a.height)
         r = lp.copy_obj(o, "_ref")
         lp.collapse(o, int(a.tris * 1.4))
         lp.dissolve_planar(o, 8)
