@@ -4,7 +4,7 @@ import json, os, sys, bpy
 from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 here = os.path.dirname(os.path.abspath(__file__))
-R = json.load(open(argv[1] if len(argv) > 1 and argv[1] != "planes" else os.path.join(here, "crew_params_L2.json")))["render"]
+R = json.load(open(next((a for a in argv[1:] if a.endswith(".json")), os.path.join(here, "crew_params_L2.json"))))["render"]
 od = argv[0]; os.makedirs(od, exist_ok=True)
 ppm = R["px_per_m"]; sc = bpy.context.scene
 sc.render.engine = 'BLENDER_WORKBENCH'

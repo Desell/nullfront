@@ -9,3 +9,6 @@ Reference images are CONCEPT ART (`docs/art/reference/22_*`). The plane crops `r
 5. **Iterate** by editing the fit script or params, re-running, and looking at the error map. Run: `python3 fit_crew_L2.py <masks>; blender -b --python make_crew_L2.py; blender -b crew_male_L2.blend --python render_blend.py -- <out>; python3 evaluate_crew_L2.py <prev> <new> <masks> <out>`.
 
 Caveat: the IoU target is our own segmentation of a concept image (closing fills small concavities such as armpits, and stray ruler ticks at the left edge of the front view add a few blue pixels), so use it to compare levels, not as an absolute quality score.
+
+## Female (sheet 23, 1.70 m)
+Same pipeline and the same generator (`make_crew_L2.py`); only the params differ. `trace_reference.py <out> <sheet> <params> <measurements>` with `TRACE_LINEOPEN=1` (sheet 23's brighter dashed height lines need an axis-wise opening), `fit_crew_female_L2.py <masks>` -> `crew_params_female_L2.json` (px/m 340.6; planes prefix `ref23`), `render_blend.py -- out <params>` and `evaluate_crew_subject.py` (sheet: reference | model | ghost | error map, plus IoU). Part names match the male, except `hair` (bob-cut cap) replaces `helmet`.

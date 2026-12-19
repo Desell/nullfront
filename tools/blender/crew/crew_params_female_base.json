@@ -1,0 +1,24 @@
+{
+ "name": "crew_female_base",
+ "render": {
+  "px_per_m": 340.6,
+  "w": 1344,
+  "h": 756,
+  "ground_y": 683,
+  "view_cx": {
+   "front": 303,
+   "side": 672,
+   "back": 1057
+  }
+ },
+ "landmarks": {
+  "crown": 1.7,
+  "eyes": 1.52,
+  "chin": 1.42,
+  "shoulders": 1.35,
+  "elbows": 1.1,
+  "belt": 0.96,
+  "crotch": 0.8,
+  "knees": 0.46
+ }
+}

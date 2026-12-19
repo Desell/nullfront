@@ -96,7 +96,7 @@ if P.get("planes"):
     for view, (loc, rot) in {"front": ((0, 0.6, 0), (math.radians(90), 0, 0)),
                              "side": ((0.6, 0, 0), (math.radians(90), 0, math.radians(-90))),
                              "back": ((0, -0.6, 0), (math.radians(90), 0, math.radians(180)))}.items():
-        img = bpy.data.images.load(os.path.abspath(os.path.join(here, PL["dir"], f"ref22_plane_{view}.png")))
+        img = bpy.data.images.load(os.path.abspath(os.path.join(here, PL["dir"], f"{PL.get('prefix', 'ref22')}_plane_{view}.png")))
         w, h = PL["w"] / ppm, PL["h"] / ppm
         zc = PL["z0"] + h / 2
         bpy.ops.mesh.primitive_plane_add(size=1)
